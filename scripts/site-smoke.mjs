@@ -626,6 +626,10 @@ function verifyPrivacyPage(result, locale) {
   const privacyPath = isChinese ? "/zh/privacy" : "/privacy";
   const canonicalHref = `${canonicalUrl}${privacyPath}`;
   const title = isChinese ? "隐私说明。" : "Privacy, in plain terms.";
+  const shareTitle = isChinese ? "隐私说明 | Xentra" : "Privacy | Xentra";
+  const shareDescription = isChinese
+    ? "Xentra 集团主页如何处理信息的简明说明。"
+    : "A plain-language note on how the Xentra group homepage handles information.";
   const evidence = isChinese
     ? "本页没有嵌入式分析工具、广告像素或账号系统。"
     : "The page does not use embedded analytics, advertising pixels, or an account system.";
@@ -653,6 +657,19 @@ function verifyPrivacyPage(result, locale) {
     `<link rel="canonical" href="${canonicalHref}"`,
     `${label} canonical`,
   );
+  for (const [attribute, name, value] of [
+    ["property", "og:title", shareTitle],
+    ["property", "og:description", shareDescription],
+    ["property", "og:url", canonicalHref],
+    ["property", "og:locale", isChinese ? "zh_CN" : "en_US"],
+    ["name", "twitter:card", "summary"],
+    ["name", "twitter:title", shareTitle],
+    ["name", "twitter:description", shareDescription],
+  ]) {
+    assertIncludes(result.body, `<meta ${attribute}="${name}" content="${value}"`, `${label} ${name}`);
+  }
+  assert(!/<meta (?:property|name)="(?:og|twitter):image\b/.test(result.body),
+    `${label}: should not use the homepage share image`);
   assertIncludes(
     result.body,
     `hrefLang="zh-CN" href="${canonicalUrl}/zh/privacy"`,

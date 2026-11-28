@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { PrivacyPage } from "@/components/PrivacyPage";
 
+const title = "Privacy | Xentra";
+const description =
+  "A plain-language note on how the Xentra group homepage handles information.";
+
 export const metadata: Metadata = {
-  title: "Privacy | Xentra",
-  description:
-    "A plain-language note on how the Xentra group homepage handles information.",
+  title,
+  description,
   alternates: {
     canonical: "/privacy",
     languages: {
@@ -14,12 +17,17 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Privacy | Xentra",
-    description:
-      "A plain-language note on how the Xentra group homepage handles information.",
+    title,
+    description,
     siteName: "Xentra",
     type: "website",
     url: "/privacy",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title,
+    description,
   },
 };
 

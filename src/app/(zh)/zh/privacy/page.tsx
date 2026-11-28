@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { PrivacyPage } from "@/components/PrivacyPage";
 
+const title = "隐私说明 | Xentra";
+const description = "Xentra 集团主页如何处理信息的简明说明。";
+
 export const metadata: Metadata = {
-  title: "隐私说明 | Xentra",
-  description: "Xentra 集团主页如何处理信息的简明说明。",
+  title,
+  description,
   other: {
     "content-language": "zh-CN",
   },
@@ -16,12 +19,17 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "隐私说明 | Xentra",
-    description: "Xentra 集团主页如何处理信息的简明说明。",
+    title,
+    description,
     siteName: "Xentra",
     type: "website",
     url: "/zh/privacy",
     locale: "zh_CN",
+  },
+  twitter: {
+    card: "summary",
+    title,
+    description,
   },
 };
 
