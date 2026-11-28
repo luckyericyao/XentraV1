@@ -4,6 +4,7 @@ import { FounderLetterPage } from "@/components/FounderLetterPage";
 const title = "Founder Letter | Xentra";
 const description =
   "Why Xentra sees the same trust problem across AI adoption, private travel, and laboratory sourcing.";
+const image = { url: "/letter/share-image", width: 1200, height: 630, alt: "Xentra founder letter" };
 
 export const metadata: Metadata = {
   title,
@@ -24,20 +25,13 @@ export const metadata: Metadata = {
     url: "/letter",
     locale: "en_US",
     publishedTime: "2026-08-13T00:00:00.000Z",
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Xentra founder letter",
-      },
-    ],
+    images: [image],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/twitter-image"],
+    images: [image],
   },
 };
 

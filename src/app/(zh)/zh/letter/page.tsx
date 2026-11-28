@@ -3,6 +3,7 @@ import { FounderLetterPage } from "@/components/FounderLetterPage";
 
 const title = "创始人手记 | Xentra";
 const description = "为什么企业 AI、私人旅行与生命科学采购，面对的是同一种信任与交付问题。";
+const image = { url: "/zh/letter/share-image", width: 1200, height: 630, alt: "Xentra 创始人手记" };
 
 export const metadata: Metadata = {
   title,
@@ -26,20 +27,13 @@ export const metadata: Metadata = {
     url: "/zh/letter",
     locale: "zh_CN",
     publishedTime: "2026-08-13T00:00:00.000Z",
-    images: [
-      {
-        url: "/zh/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Xentra 创始人手记",
-      },
-    ],
+    images: [image],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/zh/twitter-image"],
+    images: [image],
   },
 };
 

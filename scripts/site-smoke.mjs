@@ -707,6 +707,8 @@ function verifyFounderLetter(result, locale) {
   const expectedLang = isChinese ? "zh-CN" : "en";
   const letterPath = isChinese ? "/zh/letter" : "/letter";
   const canonicalHref = `${canonicalUrl}${letterPath}`;
+  const shareImage = `${canonicalHref}/share-image`;
+  const shareImageAlt = isChinese ? "Xentra 创始人手记" : "Xentra founder letter";
   const pageTitle = isChinese ? "创始人手记 | Xentra" : "Founder Letter | Xentra";
   const headline = isChinese
     ? "一家公司，应该在变大以后，更值得信任。"
@@ -808,6 +810,10 @@ function verifyFounderLetter(result, locale) {
     `hrefLang="en" href="${canonicalUrl}/letter"`,
     `${label} English alternate`,
   );
+  assertIncludes(result.body, `<meta property="og:image" content="${shareImage}"`, `${label} cover`);
+  assertIncludes(result.body, `<meta property="og:image:alt" content="${shareImageAlt}"`, `${label} cover alt`);
+  assertIncludes(result.body, `<meta name="twitter:image" content="${shareImage}"`, `${label} Twitter cover`);
+  assertIncludes(result.body, `<meta name="twitter:image:alt" content="${shareImageAlt}"`, `${label} Twitter cover alt`);
   assert(!result.body.includes("<form"), `${label}: unexpected form`);
   assert(
     !result.body.includes("contact@xentra.ai"),
@@ -1018,6 +1024,7 @@ function verifyScriptFreeNavigation(pages) {
 async function verifyImageAssets(homepages) {
   const sharePaths = [
     "/opengraph-image", "/zh/opengraph-image", "/twitter-image", "/zh/twitter-image",
+    "/letter/share-image", "/zh/letter/share-image",
   ];
   const shareImages = await Promise.all(sharePaths.map((path) => get(path, { binary: true })));
   for (const [index, result] of shareImages.entries()) {

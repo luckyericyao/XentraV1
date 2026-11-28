@@ -8,6 +8,7 @@ export const socialImageSize = {
 };
 
 type SocialImageLocale = "en" | "zh";
+type SocialImageKind = "home" | "letter";
 
 const socialImageCopy: Record<
   SocialImageLocale,
@@ -29,10 +30,28 @@ const socialImageCopy: Record<
   },
 };
 
-export async function createSocialImage(locale: SocialImageLocale = "en") {
-  const copy = socialImageCopy[locale];
+const letterImageCopy = {
+  en: {
+    eyebrow: "Founder Letter / 01",
+    title: ["A company should become", "more trusted as it grows."],
+    tags: "13 Aug 2026",
+  },
+  zh: {
+    eyebrow: "创始人手记 / 01",
+    title: ["一家公司，", "应该在变大以后，更值得信任。"],
+    tags: "2026.08.13",
+  },
+};
+
+export async function createSocialImage(
+  locale: SocialImageLocale = "en",
+  kind: SocialImageKind = "home",
+) {
+  const copy = (kind === "letter" ? letterImageCopy : socialImageCopy)[locale];
   const chineseFont = locale === "zh" ? await readFile(
-    join(process.cwd(), "src/app/fonts/noto-sans-sc-social.ttf"),
+    join(process.cwd(), "src/app/fonts", kind === "letter"
+      ? "noto-sans-sc-letter.ttf"
+      : "noto-sans-sc-social.ttf"),
   ) : undefined;
 
   return new ImageResponse(
@@ -123,7 +142,7 @@ export async function createSocialImage(locale: SocialImageLocale = "en") {
               display: "flex",
               flexDirection: "column",
               fontFamily: chineseFont ? "Noto Sans SC" : "serif",
-              fontSize: 78,
+              fontSize: kind === "letter" ? 68 : 78,
               fontWeight: 400,
               letterSpacing: "-0.025em",
               lineHeight: 1.02,
