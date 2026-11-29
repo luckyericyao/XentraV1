@@ -486,6 +486,10 @@ function verifyPage(result, locale) {
       entryCount >= 2,
       `${label}: expected overview and architecture links for ${company}`,
     );
+    assertIncludes(result.body, `<nav aria-label="${company}: ${isChinese ? "章节链接" : "Chapter links"}"`,
+      `${label} named chapter navigation for ${company}`);
+    assertIncludes(result.body, `<ul aria-label="${company}: ${isChinese ? "公开产品入口" : "Public product paths"}"`,
+      `${label} named product links for ${company}`);
   }
   for (const marker of companyCopyMarkers) {
     assertIncludes(result.body, marker, `${label} native company copy`);

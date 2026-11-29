@@ -282,7 +282,7 @@ export function PortfolioChapters({
                   </a>
                   <div className="border-t border-[rgba(242,239,232,0.1)]">
                     <ul
-                      aria-label={copy.proofLabel}
+                      aria-label={`${company.title}: ${copy.proofLabel}`}
                       className="grid sm:grid-cols-3"
                     >
                       {company.evidence.proof.map((item) => (
@@ -316,7 +316,7 @@ export function PortfolioChapters({
                 </figure>
               </div>
               <nav
-                aria-label={copy.chapterNavLabel}
+                aria-label={`${company.title}: ${copy.chapterNavLabel}`}
                 className="relative z-10 mx-auto mt-10 flex w-full max-w-7xl items-stretch justify-between gap-6 border-t border-[#2A2D33] pt-5 sm:mt-12 sm:pt-6"
               >
                 <a
