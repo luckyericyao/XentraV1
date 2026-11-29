@@ -1,11 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-
-export const socialImageSize = {
-  width: 1200,
-  height: 630,
-};
+import { socialImageSize } from "@/lib/site-meta";
 
 type SocialImageLocale = "en" | "zh";
 type SocialImageKind = "home" | "letter";

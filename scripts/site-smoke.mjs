@@ -232,11 +232,15 @@ function assertContactSurface(html, label) {
   }
 }
 
-function assertSecurityHeaders(result, label) {
+function assertReleaseRevision(result, label) {
   if (expectedRevision) {
     assert(result.headers.get("x-xentra-revision") === expectedRevision,
       `${label}: public response does not match release ${expectedRevision}`);
   }
+}
+
+function assertSecurityHeaders(result, label) {
+  assertReleaseRevision(result, label);
 
   const required = {
     "cross-origin-opener-policy": "same-origin",
@@ -824,6 +828,11 @@ function verifyFounderLetter(result, locale) {
   assert(structuredData["@type"] === "Article", `${label}: invalid schema type`);
   assert(structuredData.headline === headline, `${label}: invalid schema headline`);
   assert(
+    Array.isArray(structuredData.image) && structuredData.image.length === 1 &&
+      structuredData.image[0] === shareImage,
+    `${label}: article image must match the localized share cover`,
+  );
+  assert(
     structuredData.datePublished === "2026-08-13",
     `${label}: invalid publication date`,
   );
@@ -1030,6 +1039,7 @@ async function verifyImageAssets(homepages) {
   for (const [index, result] of shareImages.entries()) {
     const label = sharePaths[index];
     assertStatus(result, 200, label);
+    assertReleaseRevision(result, label);
     assertIncludes(contentType(result), "image/png", `${label} content type`);
     assert(result.body.byteLength > 1_000, `${label}: image body is too small`);
     const png = new DataView(result.body.buffer, result.body.byteOffset, result.body.byteLength);

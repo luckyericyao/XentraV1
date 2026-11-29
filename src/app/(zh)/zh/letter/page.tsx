@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { FounderLetterPage } from "@/components/FounderLetterPage";
+import { letterShareImages } from "@/lib/site-meta";
 
 const title = "创始人手记 | Xentra";
 const description = "为什么企业 AI、私人旅行与生命科学采购，面对的是同一种信任与交付问题。";
-const image = { url: "/zh/letter/share-image", width: 1200, height: 630, alt: "Xentra 创始人手记" };
+const image = letterShareImages.zh;
 
 export const metadata: Metadata = {
   title,

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { FounderLetterPage } from "@/components/FounderLetterPage";
+import { letterShareImages } from "@/lib/site-meta";
 
 const title = "Founder Letter | Xentra";
 const description =
   "Why Xentra sees the same trust problem across AI adoption, private travel, and laboratory sourcing.";
-const image = { url: "/letter/share-image", width: 1200, height: 630, alt: "Xentra founder letter" };
+const image = letterShareImages.en;
 
 export const metadata: Metadata = {
   title,

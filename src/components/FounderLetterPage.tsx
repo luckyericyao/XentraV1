@@ -1,7 +1,7 @@
 import { Header } from "@/components/Header";
 import { siteContent } from "@/lib/content";
 import type { Locale } from "@/lib/content";
-import { sitePageDates } from "@/lib/site-meta";
+import { letterShareImages, sitePageDates } from "@/lib/site-meta";
 import { getSiteUrl } from "@/lib/site-url";
 
 type LetterCopy = {
@@ -171,6 +171,7 @@ export function FounderLetterPage({ locale }: FounderLetterPageProps) {
     "@type": "Article",
     headline: copy.title,
     description: copy.deck,
+    image: [new URL(letterShareImages[locale].url, siteUrl).href],
     datePublished: publicationDate,
     dateModified: sitePageDates.letter,
     inLanguage: copy.lang,
