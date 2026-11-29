@@ -1059,7 +1059,11 @@ async function verifyImageAssets(homepages) {
       const image = page.body.match(/<img\b[^>]*>/g)?.find((tag) => tag.includes(htmlEscape(variant)));
       const label = `${locale} ${slug}`;
       assertHref(page.body, path, `${label} full-size screenshot link`);
+      assertIncludes(page.body, `aria-describedby="${slug}-evidence-image ${slug}-capture-date"`,
+        `${label} screenshot link description`);
+      assertIncludes(page.body, `id="${slug}-capture-date"`, `${label} capture date description target`);
       assert(image, `${label}: missing responsive image candidate`);
+      assertIncludes(image, `id="${slug}-evidence-image"`, `${label} image description target`);
       assertIncludes(image, 'loading="lazy"', `${label} lazy chapter image`);
       assertIncludes(image, 'sizes="(min-width: 84rem) 48rem,', `${label} bounded desktop image size`);
     }

@@ -253,7 +253,7 @@ export function PortfolioChapters({
                         />
                         {company.title}
                       </span>
-                      <span className="text-[9px] font-normal text-[#8D97A5] sm:text-[10px]">
+                      <span id={`${company.slug}-capture-date`} className="text-[9px] font-normal text-[#8D97A5] sm:text-[10px]">
                         {copy.evidenceVerifiedLabel}
                       </span>
                     </span>
@@ -263,9 +263,11 @@ export function PortfolioChapters({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${copy.screenshotLabel}: ${company.title} (${externalLinkLabel})`}
+                    aria-describedby={`${company.slug}-evidence-image ${company.slug}-capture-date`}
                     className="group block overflow-hidden"
                   >
                     <Image
+                      id={`${company.slug}-evidence-image`}
                       src={company.evidence.image}
                       alt={company.evidence.imageAlt}
                       width={1440}
