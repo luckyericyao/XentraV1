@@ -27,14 +27,14 @@ export function localCheckEnvironment(source = process.env) {
   };
 }
 
-function isDarwinTeardown(child, error) {
+function isDarwinTeardown(child, error, afterSignal = false) {
   return error.code === "EPERM" && process.platform === "darwin" &&
-    (child.exitCode !== null || child.signalCode !== null);
+    (afterSignal || child.exitCode !== null || child.signalCode !== null);
 }
 
-function groupIsGone(child, error) {
+function groupIsGone(child, error, afterSignal = false) {
   if (error.code === "ESRCH") return true;
-  if (!isDarwinTeardown(child, error)) return false;
+  if (!isDarwinTeardown(child, error, afterSignal)) return false;
 
   // Darwin can deny a group probe while its last member is disappearing.
   // A denial alone does not prove that any still-running process was stopped.
@@ -58,7 +58,7 @@ function signalOwned(child, signal = "SIGTERM") {
   }
 }
 
-async function ownedIsRunning(child) {
+async function ownedIsRunning(child, afterSignal = false) {
   if (!child.pid) return false;
   if (process.platform === "win32") {
     return child.exitCode === null && child.signalCode === null;
@@ -69,8 +69,8 @@ async function ownedIsRunning(child) {
       process.kill(-child.pid, 0);
       return true;
     } catch (error) {
-      if (groupIsGone(child, error)) return false;
-      if (!isDarwinTeardown(child, error) || performance.now() >= deadline) throw error;
+      if (groupIsGone(child, error, afterSignal)) return false;
+      if (!isDarwinTeardown(child, error, afterSignal) || performance.now() >= deadline) throw error;
       await delay(25);
     }
   }
@@ -78,7 +78,8 @@ async function ownedIsRunning(child) {
 
 async function waitForOwnedExit(child, timeoutMs) {
   const deadline = performance.now() + timeoutMs;
-  while (await ownedIsRunning(child)) {
+  // A signal can take effect before Node delivers the child's exit event.
+  while (await ownedIsRunning(child, true)) {
     if (performance.now() >= deadline) return false;
     await delay(25);
   }

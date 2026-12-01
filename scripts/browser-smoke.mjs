@@ -19,8 +19,12 @@ const companies = [
 ];
 const browser = await chromium.launch({ executablePath: process.env.SMOKE_BROWSER_EXECUTABLE || undefined });
 
-async function visit(path, options, inspect) {
+async function visit(path, name, options, inspect, status = 200) {
+  const { width, height } = options.viewport;
+  const label = `${path} ${name} (${width} x ${height})`;
+  console.log(`RUN ${label}`);
   const page = await browser.newPage({ serviceWorkers: "block", ...options });
+  let phase = "loading the page";
   try {
     // No other origins, form submissions, or logged-in browser state.
     await page.route("**/*", (route) => {
@@ -31,9 +35,14 @@ async function visit(path, options, inspect) {
     });
     page.setDefaultTimeout(10_000);
     const response = await page.goto(new URL(path, base).href, { waitUntil: "load", timeout: 25_000 });
-    assert.equal(response?.status(), 200, path);
+    phase = "checking the response";
+    assert.equal(response?.status(), status, path);
     if (expectedRevision) assert.equal(await response.headerValue("x-xentra-revision"), expectedRevision, path);
+    phase = "checking the browser interaction";
     await inspect(page);
+    console.log(`PASS ${label}`);
+  } catch (cause) {
+    throw new Error(`${label} failed while ${phase}`, { cause });
   } finally {
     await page.close();
   }
@@ -130,18 +139,51 @@ async function verifyPortfolio(page, path) {
   }
 }
 
+async function verifyRecovery(page, zh) {
+  const home = zh ? "/zh" : "/";
+  const alternate = zh ? "/" : "/zh";
+  assert.equal(await page.locator("html").getAttribute("lang"), zh ? "zh-CN" : "en");
+
+  await page.keyboard.press("Tab");
+  const skip = page.locator('.recovery-skip[href="#not-found-main"]');
+  assert.equal(await skip.evaluate((link) => link === document.activeElement && link.matches(":focus-visible")), true);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => location.hash === "#not-found-main" &&
+    document.activeElement?.id === "not-found-main");
+
+  assert.equal(await page.locator("header a[hreflang]").getAttribute("href"), alternate);
+  await page.keyboard.press("Tab");
+  const recovery = page.locator(".recovery-home");
+  assert.equal(await recovery.getAttribute("href"), home);
+  assert.equal(await recovery.evaluate((link) => link === document.activeElement), true);
+  const arrived = page.waitForNavigation({ waitUntil: "load", timeout: 25_000 });
+  await page.keyboard.press("Enter");
+  const response = await arrived;
+  assert.equal(response?.status(), 200, home);
+  assert.equal(page.url(), new URL(home, base).href);
+  if (expectedRevision) assert.equal(await response.headerValue("x-xentra-revision"), expectedRevision, home);
+}
+
+let passed = 0;
 try {
   for (const path of routes) {
-    await visit(path, { forcedColors: "active", viewport: { width: 740, height: 190 } }, verifyMobileMenu);
-    console.log(`PASS ${path} high-contrast mobile menu (740 x 190)`);
+    await visit(path, "high-contrast mobile menu", {
+      forcedColors: "active", viewport: { width: 740, height: 190 },
+    }, verifyMobileMenu);
+    passed += 1;
     for (const width of [390, 1280]) {
-      await visit(path, {
+      await visit(path, "script-free portfolio", {
         javaScriptEnabled: false, reducedMotion: "reduce", viewport: { width, height: 844 },
       }, (page) => verifyPortfolio(page, path));
-      console.log(`PASS ${path} script-free portfolio (${width} x 844)`);
+      passed += 1;
     }
+    const zh = path === "/zh";
+    await visit(`${zh ? "/zh" : ""}/smoke-missing-route/browser-recovery`, "script-free 404 recovery", {
+      javaScriptEnabled: false, reducedMotion: "reduce", viewport: { width: 390, height: 844 },
+    }, (page) => verifyRecovery(page, zh), 404);
+    passed += 1;
   }
-  console.log(`PASS 6 Chromium scenarios against ${base.origin}`);
+  console.log(`PASS ${passed} Chromium scenarios against ${base.origin}`);
 } finally {
   await browser.close();
 }

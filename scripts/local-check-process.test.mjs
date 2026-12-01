@@ -214,6 +214,38 @@ test("the local server is stopped after successful inspection", async () => {
   assert(serverProcess.exitCode !== null || serverProcess.signalCode !== null);
 });
 
+test("Darwin retries a denied post-signal probe before the server exit event", {
+  skip: process.platform !== "darwin",
+}, async (t) => {
+  const kill = process.kill.bind(process);
+  let serverProcess;
+  let signalled = false;
+  let deniedBeforeExit = false;
+  t.mock.method(process, "kill", (pid, signal) => {
+    if (pid === -serverProcess?.pid && signal === 0 && signalled) {
+      if (serverProcess.exitCode === null && serverProcess.signalCode === null) deniedBeforeExit = true;
+      throw Object.assign(new Error("synthetic pre-exit denial"), { code: "EPERM" });
+    }
+    const result = kill(pid, signal);
+    if (pid === -serverProcess?.pid && signal === "SIGTERM") signalled = true;
+    return result;
+  });
+
+  const result = await withLocalServer((port) => ["--input-type=module", "-e", `
+    import { createServer } from 'node:http';
+    process.on('SIGTERM', () => setTimeout(() => process.exit(0), 75));
+    createServer((request, response) => response.end('ready')).listen(${port}, '127.0.0.1');
+  `], async ({ child }) => {
+    serverProcess = child;
+    return "inspected";
+  });
+
+  assert.equal(result, "inspected");
+  assert(deniedBeforeExit);
+  assert.equal(serverProcess.exitCode, 0);
+  assert.equal(processExists(serverProcess.pid), false);
+});
+
 test("the local server is stopped when inspection fails", async () => {
   let serverProcess;
   await assert.rejects(withLocalServer(serverArguments, async ({ child }) => {
