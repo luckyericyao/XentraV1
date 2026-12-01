@@ -71,12 +71,27 @@ SMOKE_BASE_URL=http://127.0.0.1:3101 pnpm smoke
 ```
 
 Run `pnpm start --hostname 127.0.0.1 --port 3101` after building and before smoke.
-Unit tests use Node 24's built-in TypeScript support, with no additional test
-dependencies. They cover navigation state, local link validation, and public
+Unit tests use Node 24's built-in TypeScript support and do not require a
+browser. They cover navigation state, local link validation, and public
 configuration. Smoke checks generated bilingual routes, script-free 404 recovery,
 local link targets, metadata, security headers, referenced CSS, scripts and
 preloaded fonts, and share and optimized image responses. It does not simulate
 a browser.
+
+Run the separate read-only Chromium check for the short-viewport mobile menu
+and bilingual portfolio. It exercises keyboard focus and the browser accessibility
+tree, including with JavaScript disabled, without following external links.
+Start a local production build first, or pass the production origin and
+full release SHA to check an existing deployment.
+
+```bash
+pnpm exec playwright-core install chromium
+SMOKE_BASE_URL=http://127.0.0.1:3101 pnpm smoke:browser
+```
+
+Set `SMOKE_BROWSER_EXECUTABLE` to the path of an installed Chromium or Chrome
+binary to reuse it instead of downloading a test browser. This is an optional
+development check; it uses a fresh browser context and does not send inquiries.
 
 Set `SMOKE_EXTERNAL=1` to check live operating-company homepages, product
 paths, and the public build record when shown. The external pass is read-only

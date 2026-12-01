@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "test": "node --test scripts/*.test.mjs",
     "check:local": "node scripts/check-local.mjs",
-    "smoke": "node scripts/site-smoke.mjs"
+    "smoke": "node scripts/site-smoke.mjs",
+    "smoke:browser": "node scripts/browser-smoke.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -24,6 +25,7 @@
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.1",
     "eslint-config-next": "16.4.6",
+    "playwright-core": "1.62.1",
     "tailwindcss": "4.3.1",
     "typescript": "5.9.2"
   }
