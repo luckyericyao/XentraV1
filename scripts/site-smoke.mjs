@@ -1036,12 +1036,12 @@ function verifyScriptFreeNavigation(pages) {
   }
 }
 
-async function verifyImageAssets(homepages) {
-  const sharePaths = [
-    "/opengraph-image", "/zh/opengraph-image", "/twitter-image", "/zh/twitter-image",
-    "/letter/share-image", "/zh/letter/share-image",
-  ];
-  const shareImages = await Promise.all(sharePaths.map((path) => get(path, { binary: true })));
+const sharePaths = [
+  "/opengraph-image", "/zh/opengraph-image", "/twitter-image", "/zh/twitter-image",
+  "/letter/share-image", "/zh/letter/share-image",
+];
+
+async function verifyImageAssets(homepages, shareImages) {
   for (const [index, result] of shareImages.entries()) {
     const label = sharePaths[index];
     assertStatus(result, 200, label);
@@ -1090,21 +1090,21 @@ async function verifyImageAssets(homepages) {
   }
 }
 
-function readDocuments() {
+function readPublicSnapshot() {
   const paths = [
     "/", "/zh",
     "/smoke-missing-route/smoke-not-found-input",
     "/zh/smoke-missing-route?probe=smoke-not-found-input",
     "/privacy", "/zh/privacy", "/letter", "/zh/letter",
+    ...sharePaths,
   ];
-  if (!expectedRevision) return Promise.all(paths.map((path) => get(path)));
+  const read = (path, attempt) => get(path, {
+    binary: sharePaths.includes(path),
+    cacheKey: attempt === undefined ? undefined : `${runId}-release-${attempt}`,
+  });
+  if (!expectedRevision) return Promise.all(paths.map((path) => read(path)));
 
-  return readReleaseSnapshot(
-    paths,
-    expectedRevision,
-    (path, attempt) => get(path, { cacheKey: `${runId}-release-${attempt}` }),
-    { attempts: releaseAttempts },
-  );
+  return readReleaseSnapshot(paths, expectedRevision, read, { attempts: releaseAttempts });
 }
 
 async function run() {
@@ -1117,7 +1117,8 @@ async function run() {
     chinesePrivacy,
     englishLetter,
     chineseLetter,
-  ] = await readDocuments();
+    ...shareImages
+  ] = await readPublicSnapshot();
   const [
     englishManifest,
     chineseManifest,
@@ -1181,7 +1182,7 @@ async function run() {
   const homepages = [["en", english], ["zh", chinese]];
   verifyScriptFreeNavigation(applicationPages);
   await verifyPageAssets(applicationPages);
-  await verifyImageAssets(homepages);
+  await verifyImageAssets(homepages, shareImages);
 
   assertStatus(robots, 200, "Robots");
   assertIncludes(robots.body, "User-Agent: *", "Robots rules");

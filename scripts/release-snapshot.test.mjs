@@ -9,13 +9,15 @@ const page = (revision, status = 200) => ({
   response: { status },
 });
 
-test("every document must match in the same attempt, including 404 routes", async () => {
+test("documents, 404 routes and binary share images must match in the same attempt", async () => {
   const calls = [];
   const waits = [];
-  const paths = ["/", "/zh/privacy", "/zh/missing"];
-  const first = [page(current), page(older), page(current, 404)];
-  const second = [page(older), page(current), page(current, 404)];
-  const third = [page(current), page(current), page(current, 404)];
+  const paths = ["/", "/zh/privacy", "/zh/missing", "/zh/letter/share-image"];
+  const readyImage = { ...page(current), body: new Uint8Array([0x89, 0x50, 0x4e, 0x47]) };
+  const earlyImage = { ...readyImage, body: readyImage.body.slice() };
+  const first = [page(current), page(current), page(current, 404), page(older)];
+  const second = [page(older), page(current), page(current, 404), earlyImage];
+  const third = [page(current), page(current), page(current, 404), readyImage];
   const snapshots = [first, second, third];
   const result = await readReleaseSnapshot(paths, current, async (path, attempt) => {
     calls.push([path, attempt]);
@@ -29,6 +31,7 @@ test("every document must match in the same attempt, including 404 routes", asyn
   assert.deepEqual(waits, [4000, 4000]);
   assert.deepEqual(result, third);
   assert.equal(result[2], third[2]);
+  assert.equal(result[3].body, readyImage.body);
 });
 
 test("a bounded wait names every remaining old, missing, or invalid revision", async () => {

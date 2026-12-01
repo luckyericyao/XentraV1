@@ -115,9 +115,10 @@ To verify a release, run smoke with `SMOKE_BASE_URL` set to the public URL and
 returns `X-Xentra-Revision` using Vercel's system-provided Git SHA when available;
 the check fails if the header is absent or a different revision is serving.
 Immediately after a rollout, optionally set `SMOKE_RELEASE_ATTEMPTS=6` to
-recheck the whole bilingual page and recovery-page set at four-second
-intervals. It proceeds only once every page returns the requested revision in
-the same check, and still validates the status, links, and content. A route
+recheck the bilingual documents, recovery pages, and six share images at
+four-second intervals. It proceeds only once all of them return the requested
+revision in the same check, and validates the status, links, and content of
+those exact responses. A route
 that cannot be reached counts as a mismatch for that snapshot; the final
 diagnostic lists unavailable routes along with any stale or missing revisions.
 
