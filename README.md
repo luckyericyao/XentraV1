@@ -50,8 +50,8 @@ It tests, lints, and builds a temporary copy of the current source under
 dependencies without copying dotenv files or replacing the checkout's `.next`.
 An existing preview can remain running. The command cleans up its workspace
 and servers and atomically writes `artifacts/local-checks/latest.json`.
-It does not run browser checks, deploy, verify external company sites, or use
-public deployment configuration inherited from your shell.
+It does not deploy, verify external company sites, or use public deployment
+configuration inherited from your shell. Browser checks are opt-in.
 
 Run `pnpm check:local --fixtures` to also rehearse the custom build-record and
 email-rendering modes using reserved `.test` addresses. It neither visits these
@@ -92,6 +92,9 @@ SMOKE_BASE_URL=http://127.0.0.1:3101 pnpm smoke:browser
 Set `SMOKE_BROWSER_EXECUTABLE` to the path of an installed Chromium or Chrome
 binary to reuse it instead of downloading a test browser. This is an optional
 development check; it uses a fresh browser context and does not send inquiries.
+To run it on the same isolated build as the local HTTP check, use
+`pnpm check:local --browser`. The local report records browser status and the
+number of completed scenarios separately from the HTTP assertions.
 
 Set `SMOKE_EXTERNAL=1` to check live operating-company homepages, product
 paths, and the public build record when shown. The external pass is read-only

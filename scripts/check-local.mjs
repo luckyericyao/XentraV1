@@ -9,10 +9,11 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const reportDirectory = new URL("../artifacts/local-checks/", import.meta.url);
 const environment = localCheckEnvironment();
 const args = process.argv.slice(2);
-if (args.some((arg) => arg !== "--fixtures")) {
-  throw new Error("Usage: node scripts/check-local.mjs [--fixtures]");
+if (args.some((arg) => !["--fixtures", "--browser"].includes(arg))) {
+  throw new Error("Usage: node scripts/check-local.mjs [--fixtures] [--browser]");
 }
 const includeFixtures = args.includes("--fixtures");
+const includeBrowser = args.includes("--browser");
 const controller = new AbortController();
 const abort = () => controller.abort();
 process.once("SIGINT", abort);
@@ -49,18 +50,37 @@ async function buildAndSmoke(cwd, env, { prefix = "", expected = {} } = {}) {
   await stage(`${prefix}build-and-types`, () => command(
     cwd, ["node_modules/next/dist/bin/next", "build"], "Build", env,
   ));
-  return stage(`${prefix}production-smoke`, () => withLocalServer(
+  return withLocalServer(
     (port) => ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "-p", String(port)],
     async ({ baseUrl }) => {
-      const { stdout } = await command(cwd, ["scripts/site-smoke.mjs"], "Smoke", {
-        ...env, ...expected, SMOKE_BASE_URL: baseUrl,
+      const count = await stage(`${prefix}production-smoke`, async () => {
+        const { stdout } = await command(cwd, ["scripts/site-smoke.mjs"], "Smoke", {
+          ...env, ...expected, SMOKE_BASE_URL: baseUrl,
+        });
+        const assertions = Number(stdout.match(/^PASS (\d+) assertions/m)?.[1] || 0);
+        if (!assertions) throw new Error("Smoke did not report completed assertions.");
+        return assertions;
       });
-      const count = Number(stdout.match(/^PASS (\d+) assertions/m)?.[1] || 0);
-      if (!count) throw new Error("Smoke did not report completed assertions.");
+      if (!prefix) {
+        report.smokeAssertions = count;
+        if (includeBrowser) {
+          report.browserChecks = "failed";
+          report.browserScenarios = await stage("browser-smoke", async () => {
+            const { stdout } = await command(cwd, ["scripts/browser-smoke.mjs"], "Browser smoke", {
+              ...env, SMOKE_BASE_URL: baseUrl,
+              SMOKE_BROWSER_EXECUTABLE: process.env.SMOKE_BROWSER_EXECUTABLE || "",
+            });
+            const scenarios = Number(stdout.match(/^PASS (\d+) Chromium scenarios/m)?.[1] || 0);
+            if (!scenarios) throw new Error("Browser smoke did not report completed scenarios.");
+            return scenarios;
+          });
+          report.browserChecks = "passed";
+        }
+      }
       return count;
     },
     { cwd, env, signal: controller.signal },
-  ));
+  );
 }
 
 async function checkFixtures(cwd) {
@@ -101,7 +121,7 @@ try {
       .map((name) => `scripts/${name}`);
     await stage("unit-tests", () => command(cwd, ["--test", ...tests], "Unit tests"));
     await stage("lint", () => command(cwd, ["node_modules/eslint/bin/eslint.js", "."], "Lint"));
-    report.smokeAssertions = await buildAndSmoke(cwd, environment);
+    await buildAndSmoke(cwd, environment);
     if (includeFixtures) await checkFixtures(cwd);
   }, { signal: controller.signal });
   controller.signal.throwIfAborted();
