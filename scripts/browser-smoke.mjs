@@ -139,6 +139,44 @@ async function verifyPortfolio(page, path) {
   }
 }
 
+async function followFocusedLink(page, path) {
+  const target = new URL(path, base);
+  const documentUrl = new URL(target);
+  documentUrl.hash = "";
+  const [response] = await Promise.all([
+    page.waitForResponse((item) => item.request().isNavigationRequest() && item.url() === documentUrl.href, {
+      timeout: 25_000,
+    }),
+    page.waitForURL(target.href, { waitUntil: "load", timeout: 25_000 }),
+    page.keyboard.press("Enter"),
+  ]);
+  assert.equal(response.status(), 200, path);
+  if (expectedRevision) assert.equal(await response.headerValue("x-xentra-revision"), expectedRevision, path);
+}
+
+async function verifyReadingLanguage(page, zh, suffix, section, expanded = false) {
+  if (expanded) {
+    await page.locator("#directions summary").focus();
+    await page.keyboard.press("Enter");
+    await page.locator("#directions[open]").waitFor({ state: "attached" });
+  }
+  await page.locator(`#${section}`).evaluate((target) => target.scrollIntoView({ behavior: "instant" }));
+
+  const alternate = `${zh ? "" : "/zh"}${suffix}` || "/";
+  const destination = `${alternate}#${section}`;
+  const switcher = page.locator(`header a[hreflang][href="${destination}"]:visible`);
+  await switcher.evaluate((link) => link.focus({ preventScroll: true }));
+  await followFocusedLink(page, destination);
+  assert.equal(await page.locator("html").getAttribute("lang"), zh ? "en" : "zh-CN");
+
+  await page.waitForFunction((id) => {
+    const bounds = document.getElementById(id)?.getBoundingClientRect();
+    const header = document.querySelector("header")?.getBoundingClientRect();
+    return bounds && header && bounds.top < innerHeight && bounds.bottom > header.bottom;
+  }, section);
+  if (expanded) await page.locator("#directions[open]").waitFor({ state: "attached" });
+}
+
 async function verifyRecovery(page, zh) {
   const home = zh ? "/zh" : "/";
   const alternate = zh ? "/" : "/zh";
@@ -156,12 +194,7 @@ async function verifyRecovery(page, zh) {
   const recovery = page.locator(".recovery-home");
   assert.equal(await recovery.getAttribute("href"), home);
   assert.equal(await recovery.evaluate((link) => link === document.activeElement), true);
-  const arrived = page.waitForNavigation({ waitUntil: "load", timeout: 25_000 });
-  await page.keyboard.press("Enter");
-  const response = await arrived;
-  assert.equal(response?.status(), 200, home);
-  assert.equal(page.url(), new URL(home, base).href);
-  if (expectedRevision) assert.equal(await response.headerValue("x-xentra-revision"), expectedRevision, home);
+  await followFocusedLink(page, home);
 }
 
 let passed = 0;
@@ -182,6 +215,16 @@ try {
       javaScriptEnabled: false, reducedMotion: "reduce", viewport: { width: 390, height: 844 },
     }, (page) => verifyRecovery(page, zh), 404);
     passed += 1;
+    for (const [name, suffix, section, width, expanded] of [
+      ["portfolio language handoff", "", "localhost-chapter", 390, false],
+      ["letter language handoff", "/letter", "letter-delivery", 1280, false],
+      ["expanded section language handoff", "", "directions-content", 390, true],
+    ]) {
+      const startingPath = `${zh ? "/zh" : ""}${suffix}` || "/";
+      await visit(startingPath, name, { reducedMotion: "reduce", viewport: { width, height: 844 } },
+        (page) => verifyReadingLanguage(page, zh, suffix, section, expanded));
+      passed += 1;
+    }
   }
   console.log(`PASS ${passed} Chromium scenarios against ${base.origin}`);
 } finally {

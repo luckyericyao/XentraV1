@@ -79,9 +79,10 @@ preloaded fonts, and share and optimized image responses. It does not simulate
 a browser.
 
 Run the separate read-only Chromium check for the short-viewport mobile menu,
-bilingual portfolio, and keyboard recovery from a 404. It exercises focus and
-the browser accessibility tree, including with JavaScript disabled, without
-following external links. Failures identify the scenario and the failed phase.
+bilingual portfolio, and keyboard recovery from a 404. It also checks that
+switching languages keeps the current portfolio chapter, founder-letter
+section, or expanded directions in view. It does not follow external links.
+Failures identify the scenario and the failed phase.
 Start a local production build first, or pass the production origin and
 full release SHA to check an existing deployment.
 
