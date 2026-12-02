@@ -83,6 +83,7 @@ bilingual portfolio, and keyboard recovery from a 404. It also checks that
 switching languages keeps the current portfolio chapter, founder-letter
 section, or expanded directions in view, and that browser history closes an
 open mobile menu and restores section focus. It does not follow external links.
+The native mobile menu is also exercised with JavaScript disabled and with script requests blocked.
 Failures identify the scenario and the failed phase.
 Start a local production build first, or pass the production origin and
 full release SHA to check an existing deployment.

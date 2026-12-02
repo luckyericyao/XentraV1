@@ -21,16 +21,18 @@ const executablePath = process.env.SMOKE_BROWSER_EXECUTABLE || undefined;
 const browser = await chromium.launch({ executablePath });
 
 async function visit(path, name, options, inspect, status = 200, engine = browser) {
+  const { blockScripts, ...contextOptions } = options;
   const { width, height } = options.viewport;
   const label = `${path} ${name} (${width} x ${height})`;
   console.log(`RUN ${label}`);
-  const page = await engine.newPage({ serviceWorkers: "block", ...options });
+  const page = await engine.newPage({ serviceWorkers: "block", ...contextOptions });
   let phase = "loading the page";
   try {
     // No other origins, form submissions, or logged-in browser state.
     await page.route("**/*", (route) => {
       const request = route.request();
-      return request.method() === "GET" && new URL(request.url()).origin === base.origin
+      return request.method() === "GET" && new URL(request.url()).origin === base.origin &&
+        (!blockScripts || request.resourceType() !== "script")
         ? route.continue()
         : route.abort();
     });
@@ -70,9 +72,31 @@ async function assertFocusRing(page, boundary) {
 }
 
 async function openMobileMenu(page) {
-  await page.locator(".mobile-navigation-trigger").evaluate((button) => button.focus({ preventScroll: true }));
+  const trigger = page.locator(".mobile-navigation-trigger");
+  await trigger.waitFor({ state: "visible" });
+  await trigger.evaluate((button) => button.focus({ preventScroll: true }));
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => document.querySelector("main").inert && document.activeElement?.hash === "#thesis");
+}
+
+async function verifyNativeMenu(page, path) {
+  const fallback = page.locator(".mobile-navigation-fallback");
+  const summary = fallback.locator("summary");
+  const firstLink = fallback.locator('a[href="#thesis"]');
+  assert.equal(await page.locator(".mobile-navigation-trigger").isVisible(), false);
+  assert.equal(await firstLink.isVisible(), false);
+  await summary.press("Enter");
+  await firstLink.waitFor({ state: "visible" });
+
+  await page.keyboard.press("Tab");
+  assert.equal(await firstLink.evaluate((link) => link === document.activeElement), true);
+  await page.keyboard.press("Enter");
+  await page.waitForURL(new URL(`${path}#thesis`, base).href);
+  assert.equal(await page.locator("main").evaluate((main) => main.inert), false);
+
+  await summary.evaluate((control) => control.focus({ preventScroll: true }));
+  await page.keyboard.press("Enter");
+  await firstLink.waitFor({ state: "hidden" });
 }
 
 async function verifyMobileMenu(page) {
@@ -91,6 +115,7 @@ async function verifyMobileMenu(page) {
   await assertFocusRing(page, "#mobile-navigation");
 
   const companyLink = menu.locator('a[aria-current="location"][href="#companies"]');
+  assert.equal(await page.locator(".mobile-navigation-fallback").isVisible(), false);
   assert.equal(await companyLink.evaluate((link) => getComputedStyle(link).textDecorationLine), "underline");
   for (const [direction, order] of [
     ["Tab", ["#companies", "#model", "#contact", null, "#thesis"]],
@@ -141,13 +166,15 @@ async function verifyNarrowHeader(page) {
     text.selectNodeContents(brand);
     const lines = [...text.getClientRects()].filter(({ width, height }) => width && height);
     const language = document.querySelector(".mobile-header-actions a").getBoundingClientRect();
-    const trigger = document.querySelector(".mobile-navigation-trigger").getBoundingClientRect();
+    const controls = [...document.querySelectorAll(".mobile-navigation-trigger, .mobile-navigation-summary")]
+      .filter((control) => control.getClientRects().length > 0);
+    const trigger = controls[0]?.getBoundingClientRect();
     return {
       rootFont: getComputedStyle(document.documentElement).fontSize,
       oneLine: lines.length === 1,
       textFits: lines.length === 1 && lines[0].left >= 0 && lines[0].right <= language.left,
-      controlsFit: language.right <= trigger.left && trigger.right <= innerWidth,
-      touchTargets: language.height >= 44 && trigger.height >= 44 && trigger.width >= 44,
+      controlsFit: controls.length === 1 && language.right <= trigger.left && trigger.right <= innerWidth,
+      touchTargets: !!trigger && language.height >= 44 && trigger.height >= 44 && trigger.width >= 44,
       noOverflow: document.documentElement.scrollWidth === innerWidth,
     };
   });
@@ -259,6 +286,13 @@ try {
       forcedColors: "active", viewport: { width: 740, height: 190 },
     }, verifyMobileMenu);
     passed += 1;
+    for (const disabled of [false, true]) {
+      await visit(path, disabled ? "mobile navigation without JavaScript" : "mobile navigation with blocked scripts", {
+        javaScriptEnabled: !disabled, blockScripts: !disabled, reducedMotion: "reduce",
+        viewport: { width: 390, height: 844 },
+      }, (page) => verifyNativeMenu(page, path));
+      passed += 1;
+    }
     await visit(`${path}#companies`, "mobile menu browser history", {
       reducedMotion: "reduce", viewport: { width: 390, height: 844 },
     }, verifyMobileHistory);

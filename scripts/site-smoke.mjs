@@ -1020,9 +1020,10 @@ function verifyLanguageLink(html, path) {
 function verifyScriptFreeNavigation(pages) {
   for (const { path, html } of pages) {
     const fallback = html.match(
-      /<noscript><nav\b[^>]*\bmobile-navigation-fallback\b[^>]*>([\s\S]*?)<\/nav><\/noscript>/,
+      /<details\b[^>]*\bmobile-navigation-fallback\b[^>]*>([\s\S]*?)<\/details>/,
     )?.[1];
     assert(fallback, `${path}: missing native mobile links for script-free browsing`);
+    assertIncludes(fallback, "<summary", `${path} native navigation control`);
 
     const home = path.startsWith("/zh") ? "/zh" : "/";
     const destinations = path.endsWith("/privacy")

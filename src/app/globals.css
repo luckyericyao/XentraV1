@@ -90,7 +90,14 @@ body > footer {
   }
 }
 
-body:has(.mobile-navigation-fallback) .mobile-navigation-trigger {
+/* Keep the native menu in place if a visitor started using it before hydration. */
+.site-header[data-navigation-ready] .mobile-navigation-fallback:not([open], :focus-within),
+.site-header:not([data-navigation-ready]) .mobile-navigation-trigger,
+.site-header:has(.mobile-navigation-fallback:is([open], :focus-within)) .mobile-navigation-trigger {
+  display: none;
+}
+
+.mobile-navigation-summary::-webkit-details-marker {
   display: none;
 }
 
@@ -101,12 +108,14 @@ body:has(.mobile-navigation-fallback) .mobile-navigation-trigger {
   }
 
   .site-header a[hreflang],
-  .mobile-navigation-trigger {
+  .mobile-navigation-trigger,
+  .mobile-navigation-summary {
     min-height: min(2.75rem, 44px);
     height: min(2.75rem, 44px);
   }
 
-  .mobile-navigation-trigger {
+  .mobile-navigation-trigger,
+  .mobile-navigation-summary {
     width: min(2.75rem, 44px);
   }
 }
@@ -130,16 +139,16 @@ body:has(.mobile-navigation-fallback) .mobile-navigation-trigger {
 }
 
 @media (max-height: 260px) and (width < 48rem) {
-  #mobile-navigation {
+  .mobile-navigation-panel {
     top: calc(100% + min(0.65rem, 10px));
     max-height: calc(100dvh - var(--site-header-height) - 24px);
   }
 
-  #mobile-navigation > div {
+  .mobile-navigation-panel > div {
     padding: min(0.5rem, 8px);
   }
 
-  #mobile-navigation a {
+  .mobile-navigation-panel a {
     min-height: min(3rem, 56px);
   }
 }
@@ -157,6 +166,7 @@ summary:focus-visible {
 
 .portfolio-evidence > a:focus-visible,
 .portfolio-evidence li > a:focus-visible,
+.mobile-navigation-fallback a:focus-visible,
 #mobile-navigation a:focus-visible {
   outline-offset: -4px;
 }

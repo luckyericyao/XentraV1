@@ -10,17 +10,34 @@ type HeaderProps = {
   languageSwitch: { label: string; href: string; lang: string };
 };
 
+const triggerClass =
+  "flex size-11 items-center justify-center rounded-md border border-[#2A2D33] text-[#F2EFE8] transition hover:border-[rgba(198,161,91,0.46)]";
+const panelClass =
+  "mobile-navigation-panel absolute left-4 right-4 top-[calc(100%+0.65rem)] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-lg border border-[rgba(198,161,91,0.2)] bg-[#101214]/98 shadow-[0_26px_80px_rgba(0,0,0,0.48)] md:hidden";
+
+function MenuIcon({ open = false }: { open?: boolean }) {
+  return (
+    <span className="relative block h-[14px] w-[16px]" aria-hidden="true">
+      <span className={`absolute left-0 top-0 block h-px w-full border-t border-current transition ${open ? "translate-y-[6px] rotate-45" : ""}`} />
+      <span className={`absolute left-0 top-[6px] block h-px w-full border-t border-current transition ${open ? "opacity-0" : ""}`} />
+      <span className={`absolute left-0 top-[12px] block h-px w-full border-t border-current transition ${open ? "-translate-y-[6px] -rotate-45" : ""}`} />
+    </span>
+  );
+}
+
 export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState("");
   const [readingHash, setReadingHash] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuNavigationRef = useRef<HTMLDivElement>(null);
   const menuSessionRef = useRef<ReturnType<typeof openMobileNavigation> | null>(null);
   const isChinese = languageSwitch.lang === "en";
   const languageName = isChinese ? "English" : "中文";
   const navigationLabel = isChinese ? "主导航" : "Primary navigation";
+  const fallbackLabel = isChinese ? "页面导航" : "Page navigation";
   const skipLabel = isChinese ? "跳到主要内容" : "Skip to content";
   const menuLabel = menuOpen
     ? isChinese
@@ -29,6 +46,10 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
     : isChinese
       ? "打开导航"
       : "Open navigation";
+
+  useEffect(() => {
+    headerRef.current?.setAttribute("data-navigation-ready", "");
+  }, []);
 
   useEffect(() => {
     const button = menuButtonRef.current;
@@ -153,6 +174,7 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
         {skipLabel}
       </a>
       <header
+        ref={headerRef}
         className={`site-header sticky top-0 z-50 border-b backdrop-blur-md ${
           scrolled
             ? "border-[rgba(42,45,51,0.92)] bg-[#070809]/92 shadow-[0_12px_35px_rgba(0,0,0,0.16)]"
@@ -225,33 +247,39 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
                 setMenuOpen(true);
               }
             }}
-            className="mobile-navigation-trigger flex size-11 items-center justify-center rounded-md border border-[#2A2D33] text-[#F2EFE8] transition hover:border-[rgba(198,161,91,0.46)]"
+            className={`mobile-navigation-trigger ${triggerClass}`}
           >
-            <span className="relative block h-[14px] w-[16px]" aria-hidden="true">
-              <span
-                className={`absolute left-0 top-0 block h-px w-full border-t border-current transition ${
-                  menuOpen ? "translate-y-[6px] rotate-45" : ""
-                }`}
-              />
-              <span
-                className={`absolute left-0 top-[6px] block h-px w-full border-t border-current transition ${
-                  menuOpen ? "opacity-0" : ""
-                }`}
-              />
-              <span
-                className={`absolute left-0 top-[12px] block h-px w-full border-t border-current transition ${
-                  menuOpen ? "-translate-y-[6px] -rotate-45" : ""
-                }`}
-              />
-            </span>
+            <MenuIcon open={menuOpen} />
           </button>
+          <details className="mobile-navigation-fallback" suppressHydrationWarning>
+            <summary
+              aria-label={fallbackLabel}
+              title={fallbackLabel}
+              className={`mobile-navigation-summary cursor-pointer list-none ${triggerClass}`}
+            >
+              <MenuIcon />
+            </summary>
+            <div role="navigation" aria-label={fallbackLabel} className={panelClass}>
+              <div className="grid p-2">
+                {navItems.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    className="flex min-h-12 items-center border-b border-[#2A2D33] px-4 text-sm text-[#F2EFE8] last:border-b-0 hover:bg-[#17191D]"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </details>
         </div>
         <div
           id="mobile-navigation"
           ref={menuNavigationRef}
           aria-hidden={!menuOpen}
           inert={!menuOpen}
-          className={`absolute left-4 right-4 top-[calc(100%+0.65rem)] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-lg border border-[rgba(198,161,91,0.2)] bg-[#101214]/98 shadow-[0_26px_80px_rgba(0,0,0,0.48)] transition duration-300 md:hidden ${
+          className={`${panelClass} transition duration-300 ${
             menuOpen
               ? "visible translate-y-0 opacity-100"
               : "invisible -translate-y-2 opacity-0"
@@ -299,22 +327,6 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
         </div>
       </nav>
       </header>
-      <noscript>
-        <nav
-          aria-label={isChinese ? "页面导航" : "Page navigation"}
-          className="mobile-navigation-fallback flex flex-wrap justify-center gap-x-3 border-b border-[#2A2D33] bg-[#101214] px-4 md:hidden"
-        >
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="inline-flex min-h-11 items-center px-2 text-sm text-[#F2EFE8]"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      </noscript>
       {menuOpen ? (
         <button
           type="button"
