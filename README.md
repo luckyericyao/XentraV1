@@ -78,7 +78,7 @@ local link targets, metadata, security headers, referenced CSS, scripts and
 preloaded fonts, and share and optimized image responses. It does not simulate
 a browser.
 
-Run the separate read-only Chromium check for the short-viewport mobile menu,
+Run the separate read-only Chromium check for the short-viewport mobile menu with enlarged text,
 bilingual portfolio, and keyboard recovery from a 404. It also checks that
 switching languages keeps the current portfolio chapter, founder-letter
 section, or expanded directions in view, and that browser history closes an

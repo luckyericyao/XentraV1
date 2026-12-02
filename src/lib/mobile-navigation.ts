@@ -35,6 +35,21 @@ export function openMobileNavigation({
     onClose();
   };
 
+  const focusMenuItem = (target: HTMLElement) => {
+    target.focus({ preventScroll: true });
+    if (target === button) return;
+
+    // Native focus scrolling can move the document underneath the sticky menu.
+    const item = target.getBoundingClientRect();
+    const top = navigation.getBoundingClientRect().top + navigation.clientTop;
+    const bottom = top + navigation.clientHeight;
+    if (item.top < top || item.height > navigation.clientHeight) {
+      navigation.scrollTop += item.top - top;
+    } else if (item.bottom > bottom) {
+      navigation.scrollTop += item.bottom - bottom;
+    }
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -42,20 +57,17 @@ export function openMobileNavigation({
       return;
     }
 
-    if (event.key !== "Tab") {
+    if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
 
+    const count = focusOrder.length;
     const index = focusOrder.indexOf(document.activeElement as HTMLElement);
-
-    if (index === -1 || (event.shiftKey && index === 0)) {
-      event.preventDefault();
-      const target = focusOrder[event.shiftKey ? focusOrder.length - 1 : 0];
-      target.focus({ preventScroll: target === button });
-    } else if (!event.shiftKey && index === focusOrder.length - 1) {
-      event.preventDefault();
-      button.focus({ preventScroll: true });
-    }
+    const next = index < 0
+      ? event.shiftKey ? count - 1 : 0
+      : (index + (event.shiftKey ? -1 : 1) + count) % count;
+    event.preventDefault();
+    focusMenuItem(focusOrder[next]);
   };
 
   const onViewportChange = () => {

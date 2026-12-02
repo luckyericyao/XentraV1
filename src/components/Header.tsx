@@ -161,7 +161,7 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
       >
       <nav
         aria-label={navigationLabel}
-        className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8"
+        className="relative mx-auto flex h-[var(--site-header-height)] max-w-7xl items-center justify-between px-4 sm:px-8"
       >
         <a
           href={homeHref}
@@ -227,19 +227,19 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
             }}
             className="mobile-navigation-trigger flex size-11 items-center justify-center rounded-md border border-[#2A2D33] text-[#F2EFE8] transition hover:border-[rgba(198,161,91,0.46)]"
           >
-            <span className="relative block h-3.5 w-4" aria-hidden="true">
+            <span className="relative block h-[14px] w-[16px]" aria-hidden="true">
               <span
-                className={`absolute left-0 top-0 block h-px w-4 border-t border-current transition ${
+                className={`absolute left-0 top-0 block h-px w-full border-t border-current transition ${
                   menuOpen ? "translate-y-[6px] rotate-45" : ""
                 }`}
               />
               <span
-                className={`absolute left-0 top-[6px] block h-px w-4 border-t border-current transition ${
+                className={`absolute left-0 top-[6px] block h-px w-full border-t border-current transition ${
                   menuOpen ? "opacity-0" : ""
                 }`}
               />
               <span
-                className={`absolute left-0 top-3 block h-px w-4 border-t border-current transition ${
+                className={`absolute left-0 top-[12px] block h-px w-full border-t border-current transition ${
                   menuOpen ? "-translate-y-[6px] -rotate-45" : ""
                 }`}
               />
@@ -320,7 +320,7 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
           type="button"
           aria-label={isChinese ? "关闭导航背景" : "Close navigation backdrop"}
           onClick={() => menuSessionRef.current?.close()}
-          className="fixed inset-x-0 bottom-0 top-16 z-40 bg-[#070809]/64 backdrop-blur-[2px] md:hidden"
+          className="fixed inset-x-0 bottom-0 top-[var(--site-header-height)] z-40 bg-[#070809]/64 backdrop-blur-[2px] md:hidden"
         />
       ) : null}
     </>

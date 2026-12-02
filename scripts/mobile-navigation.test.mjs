@@ -18,6 +18,7 @@ function createFixture({ overflow = "", desktop = false, linkCount = 4, footerIn
       inert: false,
       isConnected: true,
       focusCalls: [],
+      getBoundingClientRect: () => ({ top: 10, bottom: 50, height: 40 }),
       focus(options) {
         for (let current = node; current; current = current.parent) {
           assert.equal(current.inert, false, `Cannot focus inert ${current.id}`);
@@ -50,6 +51,9 @@ function createFixture({ overflow = "", desktop = false, linkCount = 4, footerIn
   };
   const navigation = {
     scrollTop: 120,
+    clientTop: 1,
+    clientHeight: 100,
+    getBoundingClientRect: () => ({ top: 0 }),
     querySelectorAll(selector) {
       assert.equal(selector, "a[href]");
       return links;
@@ -67,9 +71,9 @@ function createFixture({ overflow = "", desktop = false, linkCount = 4, footerIn
   return {
     document, viewport, main, footer, language, button, links, navigation, destination, session,
     closeCount: () => closeCount,
-    key(key, shiftKey = false) {
+    key(key, shiftKey = false, modifiers = {}) {
       const event = new Event("keydown", { cancelable: true });
-      Object.assign(event, { key, shiftKey });
+      Object.assign(event, { key, shiftKey, ...modifiers });
       document.dispatchEvent(event);
       return event;
     },
@@ -176,9 +180,23 @@ test("Tab and Shift+Tab include the close button in the focus loop", () => {
   assert.deepEqual(fixture.button.focusCalls.at(-1), { preventScroll: true });
   assert.equal(fixture.key("Tab", true).defaultPrevented, true);
   assert.equal(fixture.document.activeElement, fixture.links.at(-1));
-  assert.deepEqual(fixture.links.at(-1).focusCalls.at(-1), { preventScroll: false });
+  assert.deepEqual(fixture.links.at(-1).focusCalls.at(-1), { preventScroll: true });
   fixture.links[0].focus();
-  assert.equal(fixture.key("Tab").defaultPrevented, false);
+  assert.equal(fixture.key("Tab").defaultPrevented, true);
+  assert.equal(fixture.document.activeElement, fixture.links[1]);
+  assert.equal(fixture.key("Tab", false, { ctrlKey: true }).defaultPrevented, false);
+  fixture.session.dispose();
+});
+
+test("focusing an offscreen menu link scrolls only the menu", () => {
+  const fixture = createFixture();
+  fixture.links[1].getBoundingClientRect = () => ({ top: 110, bottom: 150, height: 40 });
+  fixture.key("Tab");
+  assert.equal(fixture.navigation.scrollTop, 49);
+  assert.deepEqual(fixture.links[1].focusCalls, [{ preventScroll: true }]);
+  fixture.links[0].getBoundingClientRect = () => ({ top: -20, bottom: 20, height: 40 });
+  fixture.key("Tab", true);
+  assert.equal(fixture.navigation.scrollTop, 28);
   fixture.session.dispose();
 });
 

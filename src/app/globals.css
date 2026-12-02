@@ -33,6 +33,7 @@
 }
 
 html {
+  --site-header-height: 4rem;
   scroll-behavior: smooth;
   /* Leave room for the sticky header on anchor jumps and keyboard focus. */
   scroll-padding-top: 5rem;
@@ -91,6 +92,36 @@ body > footer {
 
 body:has(.mobile-navigation-fallback) .mobile-navigation-trigger {
   display: none;
+}
+
+@media (max-height: 260px) and (width < 48rem) {
+  html {
+    --site-header-height: min(4rem, 64px);
+    scroll-padding-top: min(5rem, 80px);
+  }
+
+  .site-header a[hreflang],
+  .mobile-navigation-trigger {
+    min-height: min(2.75rem, 44px);
+    height: min(2.75rem, 44px);
+  }
+
+  .mobile-navigation-trigger {
+    width: min(2.75rem, 44px);
+  }
+
+  #mobile-navigation {
+    top: calc(100% + min(0.65rem, 10px));
+    max-height: calc(100dvh - var(--site-header-height) - 24px);
+  }
+
+  #mobile-navigation > div {
+    padding: min(0.5rem, 8px);
+  }
+
+  #mobile-navigation a {
+    min-height: min(3rem, 56px);
+  }
 }
 
 ::selection {

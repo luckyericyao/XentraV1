@@ -17,13 +17,14 @@ const companies = [
   { slug: "localhost", name: "Localhost", previous: "#ai-agent-coach-chapter", next: "#bioaxis-chapter" },
   { slug: "bioaxis", name: "BioAxis", previous: "#localhost-chapter", next: "#model" },
 ];
-const browser = await chromium.launch({ executablePath: process.env.SMOKE_BROWSER_EXECUTABLE || undefined });
+const executablePath = process.env.SMOKE_BROWSER_EXECUTABLE || undefined;
+const browser = await chromium.launch({ executablePath });
 
-async function visit(path, name, options, inspect, status = 200) {
+async function visit(path, name, options, inspect, status = 200, engine = browser) {
   const { width, height } = options.viewport;
   const label = `${path} ${name} (${width} x ${height})`;
   console.log(`RUN ${label}`);
-  const page = await browser.newPage({ serviceWorkers: "block", ...options });
+  const page = await engine.newPage({ serviceWorkers: "block", ...options });
   let phase = "loading the page";
   try {
     // No other origins, form submissions, or logged-in browser state.
@@ -87,6 +88,7 @@ async function verifyMobileMenu(page) {
   }));
   assert.deepEqual(strokes, [true, true, true], "high-contrast menu icon");
   await openMobileMenu(page);
+  await assertFocusRing(page, "#mobile-navigation");
 
   const companyLink = menu.locator('a[aria-current="location"][href="#companies"]');
   assert.equal(await companyLink.evaluate((link) => getComputedStyle(link).textDecorationLine), "underline");
@@ -99,6 +101,7 @@ async function verifyMobileMenu(page) {
       const target = href ? menu.locator(`a[href="${href}"]`) : trigger;
       assert.equal(await target.evaluate((node) => node === document.activeElement), true, direction);
       await assertFocusRing(page, "#mobile-navigation");
+      assert.equal(await page.evaluate(() => scrollY), originalScroll, `${direction} moved the reading position`);
     }
   }
   await page.keyboard.press("Escape");
@@ -226,6 +229,7 @@ async function verifyRecovery(page, zh) {
 }
 
 let passed = 0;
+let enlargedTextBrowser;
 try {
   for (const path of routes) {
     await visit(path, "high-contrast mobile menu", {
@@ -258,7 +262,18 @@ try {
       passed += 1;
     }
   }
+  enlargedTextBrowser = await chromium.launch({ executablePath, args: ["--blink-settings=defaultFontSize=32"] });
+  for (const path of routes) {
+    await visit(path, "large-text mobile menu", {
+      forcedColors: "active", reducedMotion: "reduce", viewport: { width: 740, height: 190 },
+    }, async (page) => {
+      assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), "32px");
+      await verifyMobileMenu(page);
+    }, 200, enlargedTextBrowser);
+    passed += 1;
+  }
   console.log(`PASS ${passed} Chromium scenarios against ${base.origin}`);
 } finally {
+  await enlargedTextBrowser?.close();
   await browser.close();
 }
