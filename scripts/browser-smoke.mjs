@@ -21,32 +21,44 @@ const executablePath = process.env.SMOKE_BROWSER_EXECUTABLE || undefined;
 const browser = await chromium.launch({ executablePath });
 
 async function visit(path, name, options, inspect, status = 200, engine = browser) {
-  const { blockScripts, ...contextOptions } = options;
+  const { scriptDelivery, ...contextOptions } = options;
   const { width, height } = options.viewport;
   const label = `${path} ${name} (${width} x ${height})`;
   console.log(`RUN ${label}`);
   const page = await engine.newPage({ serviceWorkers: "block", ...contextOptions });
+  let resumeScripts;
+  let interceptedScripts = 0;
+  const scriptGate = scriptDelivery === "delayed"
+    ? new Promise((resolve) => { resumeScripts = resolve; })
+    : null;
   let phase = "loading the page";
   try {
     // No other origins, form submissions, or logged-in browser state.
-    await page.route("**/*", (route) => {
+    await page.route("**/*", async (route) => {
       const request = route.request();
-      return request.method() === "GET" && new URL(request.url()).origin === base.origin &&
-        (!blockScripts || request.resourceType() !== "script")
-        ? route.continue()
-        : route.abort();
+      if (request.method() !== "GET" || new URL(request.url()).origin !== base.origin) return route.abort();
+      if (scriptDelivery && request.resourceType() === "script") {
+        interceptedScripts += 1;
+        if (scriptDelivery === "blocked") return route.abort();
+        await scriptGate;
+      }
+      return route.continue();
     });
     page.setDefaultTimeout(10_000);
-    const response = await page.goto(new URL(path, base).href, { waitUntil: "load", timeout: 25_000 });
+    const response = await page.goto(new URL(path, base).href, {
+      waitUntil: scriptGate ? "commit" : "load", timeout: 25_000,
+    });
     phase = "checking the response";
     assert.equal(response?.status(), status, path);
     if (expectedRevision) assert.equal(await response.headerValue("x-xentra-revision"), expectedRevision, path);
     phase = "checking the browser interaction";
-    await inspect(page);
+    if (scriptDelivery === "blocked") assert.ok(interceptedScripts > 0, "no script requests were blocked");
+    await inspect(page, { resumeScripts, scriptRequests: () => interceptedScripts });
     console.log(`PASS ${label}`);
   } catch (cause) {
     throw new Error(`${label} failed while ${phase}`, { cause });
   } finally {
+    resumeScripts?.();
     await page.close();
   }
 }
@@ -97,6 +109,40 @@ async function verifyNativeMenu(page, path) {
   await summary.evaluate((control) => control.focus({ preventScroll: true }));
   await page.keyboard.press("Enter");
   await firstLink.waitFor({ state: "hidden" });
+}
+
+async function verifyNavigationHandoff(page, { resumeScripts, scriptRequests }) {
+  const native = page.locator(".mobile-navigation-fallback");
+  const summary = native.locator("summary");
+  const button = page.locator(".mobile-navigation-trigger");
+  const language = page.locator(".mobile-header-actions a[hreflang]");
+  const mainTop = () => page.locator("main").evaluate((main) => main.getBoundingClientRect().top);
+  await page.waitForFunction(() => document.querySelector(".mobile-navigation-summary")?.getClientRects().length &&
+    getComputedStyle(document.querySelector(".site-header")).position === "sticky");
+  assert.equal(await button.isVisible(), false);
+  const before = await mainTop();
+
+  await summary.press("Enter");
+  const link = native.getByRole("link").first();
+  await link.waitFor({ state: "visible" });
+  await page.keyboard.press("Tab");
+  assert.equal(await link.evaluate((node) => node === document.activeElement), true);
+  assert.ok(scriptRequests() > 0, "no script requests were delayed");
+
+  resumeScripts();
+  await page.locator("header[data-navigation-ready]").waitFor();
+  assert.equal(await link.evaluate((node) => node === document.activeElement), true);
+  assert.equal(await button.isVisible(), false);
+  await summary.press("Enter");
+  await page.keyboard.press("Shift+Tab");
+  await button.waitFor({ state: "visible" });
+  assert.equal(await native.isVisible(), false);
+  assert.equal(await language.evaluate((node) => node === document.activeElement), true);
+  assert.equal(await mainTop(), before, "switching controls moved the page content");
+
+  await openMobileMenu(page);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector("main").inert);
 }
 
 async function verifyMobileMenu(page) {
@@ -288,11 +334,15 @@ try {
     passed += 1;
     for (const disabled of [false, true]) {
       await visit(path, disabled ? "mobile navigation without JavaScript" : "mobile navigation with blocked scripts", {
-        javaScriptEnabled: !disabled, blockScripts: !disabled, reducedMotion: "reduce",
+        javaScriptEnabled: !disabled, scriptDelivery: disabled ? undefined : "blocked", reducedMotion: "reduce",
         viewport: { width: 390, height: 844 },
       }, (page) => verifyNativeMenu(page, path));
       passed += 1;
     }
+    await visit(path, "native to enhanced menu handoff", {
+      scriptDelivery: "delayed", reducedMotion: "reduce", viewport: { width: 390, height: 844 },
+    }, verifyNavigationHandoff);
+    passed += 1;
     await visit(`${path}#companies`, "mobile menu browser history", {
       reducedMotion: "reduce", viewport: { width: 390, height: 844 },
     }, verifyMobileHistory);
