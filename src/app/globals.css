@@ -94,7 +94,7 @@ body:has(.mobile-navigation-fallback) .mobile-navigation-trigger {
   display: none;
 }
 
-@media (max-height: 260px) and (width < 48rem) {
+@media (width < 40rem), (max-height: 260px) and (width < 48rem) {
   html {
     --site-header-height: min(4rem, 64px);
     scroll-padding-top: min(5rem, 80px);
@@ -109,7 +109,27 @@ body:has(.mobile-navigation-fallback) .mobile-navigation-trigger {
   .mobile-navigation-trigger {
     width: min(2.75rem, 44px);
   }
+}
 
+@media (width < 40rem) {
+  .site-header > nav {
+    padding-inline: min(1rem, 16px);
+  }
+
+  .site-header > nav > a {
+    white-space: nowrap;
+  }
+
+  .mobile-header-actions {
+    gap: min(0.5rem, 8px);
+  }
+
+  .mobile-header-actions a {
+    padding-inline: min(0.75rem, 12px);
+  }
+}
+
+@media (max-height: 260px) and (width < 48rem) {
   #mobile-navigation {
     top: calc(100% + min(0.65rem, 10px));
     max-height: calc(100dvh - var(--site-header-height) - 24px);

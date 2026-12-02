@@ -200,7 +200,7 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
             {languageSwitch.label}
           </a>
         </div>
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="mobile-header-actions flex items-center gap-2 md:hidden">
           <a
             href={languageHref}
             data-navigation-background

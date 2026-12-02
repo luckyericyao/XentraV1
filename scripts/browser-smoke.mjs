@@ -134,6 +134,29 @@ async function verifyMobileHistory(page) {
   await waitForSection("model");
 }
 
+async function verifyNarrowHeader(page) {
+  const layout = await page.evaluate(() => {
+    const brand = document.querySelector(".site-header nav > a");
+    const text = document.createRange();
+    text.selectNodeContents(brand);
+    const lines = [...text.getClientRects()].filter(({ width, height }) => width && height);
+    const language = document.querySelector(".mobile-header-actions a").getBoundingClientRect();
+    const trigger = document.querySelector(".mobile-navigation-trigger").getBoundingClientRect();
+    return {
+      rootFont: getComputedStyle(document.documentElement).fontSize,
+      oneLine: lines.length === 1,
+      textFits: lines.length === 1 && lines[0].left >= 0 && lines[0].right <= language.left,
+      controlsFit: language.right <= trigger.left && trigger.right <= innerWidth,
+      touchTargets: language.height >= 44 && trigger.height >= 44 && trigger.width >= 44,
+      noOverflow: document.documentElement.scrollWidth === innerWidth,
+    };
+  });
+  assert.deepEqual(layout, {
+    rootFont: "32px", oneLine: true, textFits: true, controlsFit: true, touchTargets: true, noOverflow: true,
+  });
+  await verifyMobileMenu(page);
+}
+
 async function verifyPortfolio(page, path) {
   const zh = path === "/zh";
   const session = await page.context().newCDPSession(page);
@@ -270,6 +293,10 @@ try {
       assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), "32px");
       await verifyMobileMenu(page);
     }, 200, enlargedTextBrowser);
+    passed += 1;
+    await visit(path, "large-text narrow header", {
+      forcedColors: "active", reducedMotion: "reduce", viewport: { width: 320, height: 568 },
+    }, verifyNarrowHeader, 200, enlargedTextBrowser);
     passed += 1;
   }
   console.log(`PASS ${passed} Chromium scenarios against ${base.origin}`);
