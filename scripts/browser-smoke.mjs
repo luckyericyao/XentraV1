@@ -68,6 +68,12 @@ async function assertFocusRing(page, boundary) {
   assert.deepEqual(state, { visible: true, outline: "solid", width: "2px", clipped: false });
 }
 
+async function openMobileMenu(page) {
+  await page.locator(".mobile-navigation-trigger").evaluate((button) => button.focus({ preventScroll: true }));
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector("main").inert && document.activeElement?.hash === "#thesis");
+}
+
 async function verifyMobileMenu(page) {
   const trigger = page.locator('button[aria-controls="mobile-navigation"]');
   const menu = page.locator("#mobile-navigation");
@@ -80,9 +86,7 @@ async function verifyMobileMenu(page) {
     return style.borderTopWidth === "1px" && style.borderTopColor !== getComputedStyle(document.body).backgroundColor;
   }));
   assert.deepEqual(strokes, [true, true, true], "high-contrast menu icon");
-  await trigger.evaluate((button) => button.focus({ preventScroll: true }));
-  await page.keyboard.press("Enter");
-  await page.waitForFunction(() => document.querySelector("main").inert && document.activeElement?.hash === "#thesis");
+  await openMobileMenu(page);
 
   const companyLink = menu.locator('a[aria-current="location"][href="#companies"]');
   assert.equal(await companyLink.evaluate((link) => getComputedStyle(link).textDecorationLine), "underline");
@@ -101,6 +105,30 @@ async function verifyMobileMenu(page) {
   await page.waitForFunction(() => !document.querySelector("main").inert &&
     document.activeElement?.matches(".mobile-navigation-trigger") && document.body.style.overflow !== "hidden");
   assert.equal(await page.evaluate(() => scrollY), originalScroll, "opening the menu changed the reading position");
+}
+
+async function verifyMobileHistory(page) {
+  await page.waitForFunction(() => typeof document.querySelector(".mobile-navigation-trigger")?.onclick === "function");
+  const waitForSection = (section) => page.waitForFunction((id) => {
+    const heading = document.querySelector(`#${id} h2`)?.getBoundingClientRect();
+    const header = document.querySelector("header")?.getBoundingClientRect();
+    return location.hash === `#${id}` && document.activeElement?.id === id &&
+      !document.querySelector("main").inert && !document.querySelector("footer").inert &&
+      document.querySelector(".mobile-navigation-trigger").getAttribute("aria-expanded") === "false" &&
+      document.body.style.overflow !== "hidden" &&
+      heading && header && heading.top < innerHeight && heading.bottom > header.bottom;
+  }, section);
+
+  await openMobileMenu(page);
+  await page.locator('#mobile-navigation a[href="#model"]').focus();
+  await page.keyboard.press("Enter");
+  await waitForSection("model");
+  await openMobileMenu(page);
+  await page.goBack();
+  await waitForSection("companies");
+  await openMobileMenu(page);
+  await page.goForward();
+  await waitForSection("model");
 }
 
 async function verifyPortfolio(page, path) {
@@ -203,6 +231,10 @@ try {
     await visit(path, "high-contrast mobile menu", {
       forcedColors: "active", viewport: { width: 740, height: 190 },
     }, verifyMobileMenu);
+    passed += 1;
+    await visit(`${path}#companies`, "mobile menu browser history", {
+      reducedMotion: "reduce", viewport: { width: 390, height: 844 },
+    }, verifyMobileHistory);
     passed += 1;
     for (const width of [390, 1280]) {
       await visit(path, "script-free portfolio", {
