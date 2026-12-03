@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { homeShareImageAlt } from "@/lib/site-meta";
 import { DocumentLanguage } from "@/components/DocumentLanguage";
 import { getSiteUrl } from "@/lib/site-url";
 import { instrumentSans, newsreader } from "../fonts";
@@ -55,7 +56,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Xentra - AI-native operating group",
+        alt: homeShareImageAlt.en,
       },
     ],
   },
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
     title: "Xentra | AI-native operating group",
     description:
       "An AI-native operating group building vertical companies for markets where trust, judgment, and execution matter.",
-    images: ["/twitter-image"],
+    images: [{ url: "/twitter-image", alt: homeShareImageAlt.en }],
   },
   icons: {
     icon: "/favicon.svg",

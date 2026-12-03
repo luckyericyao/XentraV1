@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { homeShareImageAlt } from "@/lib/site-meta";
 import { HomePage } from "@/components/HomePage";
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
         url: "/zh/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Xentra - 把复杂市场，做成可信系统",
+        alt: homeShareImageAlt.zh,
       },
     ],
   },
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
     title: "Xentra | 把复杂市场，做成可信系统",
     description:
       "Xentra 是一家 AI 原生运营集团，进入信息混乱、判断困难、结果依赖执行的市场，建立垂直运营公司。",
-    images: ["/zh/twitter-image"],
+    images: [{ url: "/zh/twitter-image", alt: homeShareImageAlt.zh }],
   },
 };
 

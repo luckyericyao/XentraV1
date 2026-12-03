@@ -11,6 +11,11 @@ export const privacyReviewDate = {
 
 export const socialImageSize = { width: 1200, height: 630 };
 
+export const homeShareImageAlt = {
+  en: "Xentra: Decision infrastructure for trust-heavy markets. AI capability, local access, and scientific sourcing.",
+  zh: "Xentra：把复杂市场，做成可信系统。企业 AI 能力、本地信任网络、生命科学供应。",
+} as const;
+
 export const letterShareImages = {
   en: { ...socialImageSize, url: "/letter/share-image", alt: "Xentra founder letter" },
   zh: { ...socialImageSize, url: "/zh/letter/share-image", alt: "Xentra 创始人手记" },

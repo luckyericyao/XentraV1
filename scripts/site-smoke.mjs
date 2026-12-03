@@ -552,6 +552,11 @@ function verifyPage(result, locale) {
   assertIncludes(result.body, `<meta property="og:url" content="${canonicalHref}"`, `${label} Open Graph identity`);
   assertIncludes(result.body, `<meta property="og:image" content="${canonicalUrl}${isChinese ? "/zh" : ""}/opengraph-image"`, `${label} Open Graph image origin`);
   assertIncludes(result.body, `<meta name="twitter:image" content="${canonicalUrl}${isChinese ? "/zh" : ""}/twitter-image"`, `${label} Twitter image origin`);
+  const homeCoverAlt = isChinese
+    ? "Xentra：把复杂市场，做成可信系统。企业 AI 能力、本地信任网络、生命科学供应。"
+    : "Xentra: Decision infrastructure for trust-heavy markets. AI capability, local access, and scientific sourcing.";
+  assertIncludes(result.body, `<meta property="og:image:alt" content="${homeCoverAlt}"`, `${label} Open Graph cover alt`);
+  assertIncludes(result.body, `<meta name="twitter:image:alt" content="${homeCoverAlt}"`, `${label} Twitter cover alt`);
   assertIncludes(
     result.body,
     `hrefLang="zh-CN" href="${canonicalUrl}/zh"`,
