@@ -168,8 +168,17 @@ async function verifyNavigationHandoff(page, { resumeScripts, scriptRequests }) 
   assert.equal(await mainTop(), before, "switching controls moved the page content");
 
   await openMobileMenu(page);
+  if (linkTab === "Alt+Tab") {
+    const lastLink = page.locator("#mobile-navigation a").last();
+    await lastLink.evaluate((node) => node.focus({ preventScroll: true }));
+    await page.keyboard.press(linkTab);
+    assert.equal(await button.evaluate((node) => node === document.activeElement), true, "Option+Tab left the menu");
+    await page.keyboard.press(reverseLinkTab);
+    assert.equal(await lastLink.evaluate((node) => node === document.activeElement), true, "reverse Option+Tab left the menu");
+  }
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() => !document.querySelector("main").inert);
+  await page.waitForFunction(() => !document.querySelector("main").inert &&
+    document.activeElement?.matches(".mobile-navigation-trigger"));
 }
 
 async function verifyMobileMenu(page) {

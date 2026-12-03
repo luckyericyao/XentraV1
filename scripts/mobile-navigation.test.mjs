@@ -188,6 +188,21 @@ test("Tab and Shift+Tab include the close button in the focus loop", () => {
   fixture.session.dispose();
 });
 
+test("Option+Tab stays in the menu without trapping browser tab shortcuts", () => {
+  const fixture = createFixture();
+  const lastLink = fixture.links.at(-1);
+  lastLink.focus();
+  assert.equal(fixture.key("Tab", false, { altKey: true }).defaultPrevented, true);
+  assert.equal(fixture.document.activeElement, fixture.button);
+  assert.equal(fixture.key("Tab", true, { altKey: true }).defaultPrevented, true);
+  assert.equal(fixture.document.activeElement, lastLink);
+  for (const modifier of ["ctrlKey", "metaKey"]) {
+    assert.equal(fixture.key("Tab", false, { [modifier]: true }).defaultPrevented, false);
+    assert.equal(fixture.document.activeElement, lastLink);
+  }
+  fixture.session.dispose();
+});
+
 test("focusing an offscreen menu link scrolls only the menu", () => {
   const fixture = createFixture();
   fixture.links[1].getBoundingClientRect = () => ({ top: 110, bottom: 150, height: 40 });

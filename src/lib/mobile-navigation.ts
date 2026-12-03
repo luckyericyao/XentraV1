@@ -57,7 +57,8 @@ export function openMobileNavigation({
       return;
     }
 
-    if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) {
+    // macOS WebKit uses Option+Tab to traverse links as well as controls.
+    if (event.key !== "Tab" || event.ctrlKey || event.metaKey) {
       return;
     }
 
