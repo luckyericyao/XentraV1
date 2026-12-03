@@ -101,6 +101,19 @@ To run it on the same isolated build as the local HTTP check, use
 `pnpm check:local --browser`. The local report records browser status and the
 number of completed scenarios separately from the HTTP assertions.
 
+For the native mobile menu on WebKit, install the optional engine and run the
+six bilingual script-delivery scenarios. On macOS this pass uses Option+Tab to
+reach links and does not change Safari or system keyboard settings. This
+engine check does not replace testing on a physical iPhone.
+
+```bash
+pnpm exec playwright-core install webkit
+SMOKE_BASE_URL=http://127.0.0.1:3101 pnpm smoke:browser --webkit
+```
+
+Use `SMOKE_BROWSER_EXECUTABLE` only if you need to point at a different
+executable for the selected engine.
+
 Set `SMOKE_EXTERNAL=1` to check live operating-company homepages, product
 paths, and the public build record when shown. The external pass is read-only
 and reports all destination differences together, without submitting forms.

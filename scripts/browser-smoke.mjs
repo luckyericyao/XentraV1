@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright-core";
+import { chromium, webkit } from "playwright-core";
 
 const base = new URL(process.env.SMOKE_BASE_URL || "http://127.0.0.1:3101");
 const expectedRevision = process.env.SMOKE_RELEASE_SHA;
+const args = process.argv.slice(2);
+assert(args.length === 0 || (args.length === 1 && args[0] === "--webkit"), "Expected no arguments or --webkit.");
+const webkitOnly = args[0] === "--webkit";
+const browserName = webkitOnly ? "WebKit" : "Chromium";
+// macOS WebKit uses Option+Tab to include links in sequential focus.
+const linkTab = webkitOnly && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+const reverseLinkTab = webkitOnly && process.platform === "darwin" ? "Alt+Shift+Tab" : "Shift+Tab";
 const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(base.hostname);
 assert(
   (base.protocol === "https:" || (loopback && base.protocol === "http:")) &&
@@ -18,7 +25,7 @@ const companies = [
   { slug: "bioaxis", name: "BioAxis", previous: "#localhost-chapter", next: "#model" },
 ];
 const executablePath = process.env.SMOKE_BROWSER_EXECUTABLE || undefined;
-const browser = await chromium.launch({ executablePath });
+const browser = await (webkitOnly ? webkit : chromium).launch({ executablePath });
 
 async function visit(path, name, options, inspect, status = 200, engine = browser) {
   const { scriptDelivery, ...contextOptions } = options;
@@ -100,7 +107,7 @@ async function verifyNativeMenu(page, path) {
   await summary.press("Enter");
   await firstLink.waitFor({ state: "visible" });
 
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(linkTab);
   assert.equal(await firstLink.evaluate((link) => link === document.activeElement), true);
   await page.keyboard.press("Enter");
   await page.waitForURL(new URL(`${path}#thesis`, base).href);
@@ -125,7 +132,7 @@ async function verifyNavigationHandoff(page, { resumeScripts, scriptRequests }) 
   await summary.press("Enter");
   const link = native.getByRole("link").first();
   await link.waitFor({ state: "visible" });
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(linkTab);
   assert.equal(await link.evaluate((node) => node === document.activeElement), true);
   assert.ok(scriptRequests() > 0, "no script requests were delayed");
 
@@ -134,7 +141,7 @@ async function verifyNavigationHandoff(page, { resumeScripts, scriptRequests }) 
   assert.equal(await link.evaluate((node) => node === document.activeElement), true);
   assert.equal(await button.isVisible(), false);
   await summary.press("Enter");
-  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press(reverseLinkTab);
   await button.waitFor({ state: "visible" });
   assert.equal(await native.isVisible(), false);
   assert.equal(await language.evaluate((node) => node === document.activeElement), true);
@@ -326,23 +333,28 @@ async function verifyRecovery(page, zh) {
 
 let passed = 0;
 let enlargedTextBrowser;
-try {
+
+async function verifyNativeNavigation(path) {
+  for (const disabled of [false, true]) {
+    await visit(path, disabled ? "mobile navigation without JavaScript" : "mobile navigation with blocked scripts", {
+      javaScriptEnabled: !disabled, scriptDelivery: disabled ? undefined : "blocked", reducedMotion: "reduce",
+      viewport: { width: 390, height: 844 },
+    }, (page) => verifyNativeMenu(page, path));
+    passed += 1;
+  }
+  await visit(path, "native to enhanced menu handoff", {
+    scriptDelivery: "delayed", reducedMotion: "reduce", viewport: { width: 390, height: 844 },
+  }, verifyNavigationHandoff);
+  passed += 1;
+}
+
+async function verifyChromium() {
   for (const path of routes) {
     await visit(path, "high-contrast mobile menu", {
       forcedColors: "active", viewport: { width: 740, height: 190 },
     }, verifyMobileMenu);
     passed += 1;
-    for (const disabled of [false, true]) {
-      await visit(path, disabled ? "mobile navigation without JavaScript" : "mobile navigation with blocked scripts", {
-        javaScriptEnabled: !disabled, scriptDelivery: disabled ? undefined : "blocked", reducedMotion: "reduce",
-        viewport: { width: 390, height: 844 },
-      }, (page) => verifyNativeMenu(page, path));
-      passed += 1;
-    }
-    await visit(path, "native to enhanced menu handoff", {
-      scriptDelivery: "delayed", reducedMotion: "reduce", viewport: { width: 390, height: 844 },
-    }, verifyNavigationHandoff);
-    passed += 1;
+    await verifyNativeNavigation(path);
     await visit(`${path}#companies`, "mobile menu browser history", {
       reducedMotion: "reduce", viewport: { width: 390, height: 844 },
     }, verifyMobileHistory);
@@ -383,7 +395,15 @@ try {
     }, verifyNarrowHeader, 200, enlargedTextBrowser);
     passed += 1;
   }
-  console.log(`PASS ${passed} Chromium scenarios against ${base.origin}`);
+}
+
+try {
+  if (webkitOnly) {
+    for (const path of routes) await verifyNativeNavigation(path);
+  } else {
+    await verifyChromium();
+  }
+  console.log(`PASS ${passed} ${browserName} scenarios against ${base.origin}`);
 } finally {
   await enlargedTextBrowser?.close();
   await browser.close();
