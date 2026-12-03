@@ -98,14 +98,15 @@ async function openMobileMenu(page) {
   await page.waitForFunction(() => document.querySelector("main").inert && document.activeElement?.hash === "#thesis");
 }
 
-async function verifyNativeLanding(page, path, href) {
+async function verifyNativeLanding(page, path, href, minimumVisible = 12) {
   await page.waitForURL(new URL(`${path}${href}`, base).href);
-  await page.waitForFunction(() => {
+  await page.waitForFunction((visibleHeight) => {
     const section = document.getElementById(location.hash.slice(1));
     const heading = section?.querySelector(".section-title")?.getBoundingClientRect();
     const menu = document.querySelector(".mobile-navigation-fallback[open] .mobile-navigation-panel")?.getBoundingClientRect();
-    return heading && menu && heading.top >= menu.bottom + 2 && heading.top <= innerHeight - 12;
-  });
+    return heading && menu && heading.top >= menu.bottom + 2 &&
+      Math.min(heading.bottom, innerHeight) - heading.top >= visibleHeight;
+  }, minimumVisible);
 }
 
 async function verifyNativeMenu(page, path) {
@@ -128,12 +129,12 @@ async function verifyNativeMenu(page, path) {
   await firstLink.waitFor({ state: "hidden" });
 }
 
-async function verifyNativeShortMenu(page, path) {
+async function verifyNativeShortMenu(page, path, minimumVisible) {
   const native = page.locator(".mobile-navigation-fallback");
   await native.locator("summary").tap();
   for (const href of ["#thesis", "#companies", "#model", "#contact"]) {
     await native.locator(`a[href="${href}"]`).tap();
-    await verifyNativeLanding(page, path, href);
+    await verifyNativeLanding(page, path, href, minimumVisible);
   }
 }
 
@@ -411,6 +412,13 @@ async function verifyChromium() {
     }, async (page) => {
       assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), "32px");
       await verifyMobileMenu(page);
+    }, 200, enlargedTextBrowser);
+    passed += 1;
+    await visit(path, "large-text native menu touch landings", {
+      javaScriptEnabled: false, hasTouch: true, reducedMotion: "reduce", viewport: { width: 740, height: 190 },
+    }, async (page) => {
+      assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), "32px");
+      await verifyNativeShortMenu(page, path, 32);
     }, 200, enlargedTextBrowser);
     passed += 1;
     await visit(path, "large-text narrow header", {

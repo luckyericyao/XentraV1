@@ -112,7 +112,7 @@ body > footer {
   html:has(.mobile-navigation-fallback[open]) .section-band {
     scroll-margin-top: calc(
       var(--site-header-height) + var(--native-menu-gap) + var(--native-menu-height) + 8px
-      - var(--site-anchor-padding) - var(--section-band-inset)
+      - var(--site-anchor-padding) - var(--section-band-inset) - var(--native-menu-section-lead, 0px)
     );
   }
 
@@ -163,6 +163,11 @@ body > footer {
 @media (max-height: 260px) and (width < 48rem) {
   html {
     --native-menu-height: min(3.5rem, 56px);
+  }
+
+  /* On short screens land at the title, past the 0.75rem label and 1.25rem gap. */
+  html:has(.mobile-navigation-fallback[open]) .section-band:has(.eyebrow.mb-5 + .section-title) {
+    --native-menu-section-lead: 2rem;
   }
 
   .mobile-navigation-panel {
