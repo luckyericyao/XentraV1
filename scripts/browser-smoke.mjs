@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { setTimeout as delay } from "node:timers/promises";
 import { chromium, webkit } from "playwright-core";
 
 const base = new URL(process.env.SMOKE_BASE_URL || "http://127.0.0.1:3101");
@@ -385,6 +386,26 @@ async function followFocusedLink(page, path) {
   if (expectedRevision) assert.equal(await response.headerValue("x-xentra-revision"), expectedRevision, path);
 }
 
+async function verifyChapterLanding(page, chapterId) {
+  const deadline = Date.now() + 10_000;
+  let layout;
+  do {
+    layout = await page.evaluate((id) => {
+      const title = document.getElementById(id)?.querySelector("h3")?.getBoundingClientRect();
+      const header = document.querySelector("header")?.getBoundingClientRect();
+      return {
+        titleTop: title?.top, titleBottom: title?.bottom, headerBottom: header?.bottom,
+        viewportHeight: innerHeight, viewportWidth: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      };
+    }, chapterId);
+    if (layout.titleTop >= layout.headerBottom && layout.titleBottom < layout.viewportHeight &&
+      layout.scrollWidth === layout.viewportWidth) return;
+    // Poll from Node; animation frames can stall after a script-free cross-document jump.
+    await delay(100);
+  } while (Date.now() < deadline);
+  assert.fail(`${chapterId}: title is not fully visible without horizontal overflow: ${JSON.stringify(layout)}`);
+}
+
 function verifyScriptFreeChapterLanguage(path) {
   return visit(path, "script-free chapter language links", {
     javaScriptEnabled: false, reducedMotion: "reduce", viewport: { width: 320, height: 640 },
@@ -405,12 +426,7 @@ function verifyScriptFreeChapterLanguage(path) {
       await link.focus();
       await followFocusedLink(page, destination);
       assert.equal(await page.locator("html").getAttribute("lang"), language);
-      await page.waitForFunction((id) => {
-        const title = document.getElementById(id)?.querySelector("h3")?.getBoundingClientRect();
-        const header = document.querySelector("header")?.getBoundingClientRect();
-        return title && header && title.top >= header.bottom && title.bottom < innerHeight &&
-          document.documentElement.scrollWidth === innerWidth;
-      }, chapterId);
+      await verifyChapterLanding(page, chapterId);
       currentPath = alternate;
     }
   });
