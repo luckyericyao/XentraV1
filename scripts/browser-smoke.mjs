@@ -165,7 +165,11 @@ async function startNavigationHandoff(page, { resumeScripts, scriptRequests }) {
 async function verifyNavigationHandoff(page, delivery) {
   const { native, summary, button, mainTop, before } = await startNavigationHandoff(page, delivery);
   const language = page.locator(".mobile-header-actions a[hreflang]");
-  await summary.press("Enter");
+  await page.keyboard.press("Escape");
+  await native.locator("a").first().waitFor({ state: "hidden" });
+  assert.equal(await summary.evaluate((node) => node === document.activeElement), true);
+  assert.equal(await button.isVisible(), false);
+  assert.equal(await mainTop(), before, "dismissing the native menu moved the page content");
   await page.keyboard.press(reverseLinkTab);
   await button.waitFor({ state: "visible" });
   assert.equal(await native.isVisible(), false);

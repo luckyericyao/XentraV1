@@ -257,7 +257,17 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
           >
             <MenuIcon open={menuOpen} />
           </button>
-          <details className="mobile-navigation-fallback" suppressHydrationWarning>
+          <details
+            className="mobile-navigation-fallback"
+            suppressHydrationWarning
+            onKeyDown={(event) => {
+              const disclosure = event.currentTarget;
+              if (event.key !== "Escape" || !disclosure.open) return;
+              event.preventDefault();
+              disclosure.querySelector("summary")?.focus({ preventScroll: true });
+              disclosure.open = false;
+            }}
+          >
             <summary
               aria-label={fallbackLabel}
               title={fallbackLabel}
