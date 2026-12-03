@@ -115,6 +115,13 @@ SMOKE_BASE_URL=http://127.0.0.1:3101 pnpm smoke:browser --webkit
 Use `SMOKE_BROWSER_EXECUTABLE` only if you need to point at a different
 executable for the selected engine.
 
+Run `pnpm check:local --webkit` to include WebKit in the isolated gate, or
+`pnpm check:local --browser --webkit` to run both engines against the same
+production build. The local report keeps Chromium's `browserChecks` and
+`browserScenarios` separate from WebKit's `webkitChecks` and
+`webkitScenarios`. For this gate, use `SMOKE_WEBKIT_EXECUTABLE` to override
+the WebKit executable without changing the Chromium executable.
+
 Set `SMOKE_EXTERNAL=1` to check live operating-company homepages, product
 paths, and the public build record when shown. The external pass is read-only
 and reports all destination differences together, without submitting forms.

@@ -9,11 +9,20 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const reportDirectory = new URL("../artifacts/local-checks/", import.meta.url);
 const environment = localCheckEnvironment();
 const args = process.argv.slice(2);
-if (args.some((arg) => !["--fixtures", "--browser"].includes(arg))) {
-  throw new Error("Usage: node scripts/check-local.mjs [--fixtures] [--browser]");
+if (args.some((arg) => !["--fixtures", "--browser", "--webkit"].includes(arg))) {
+  throw new Error("Usage: node scripts/check-local.mjs [--fixtures] [--browser] [--webkit]");
 }
 const includeFixtures = args.includes("--fixtures");
-const includeBrowser = args.includes("--browser");
+const browsers = [
+  {
+    flag: "--browser", engine: "Chromium", reportPrefix: "browser",
+    stageName: "browser-smoke", executableKey: "SMOKE_BROWSER_EXECUTABLE", scriptArgs: [],
+  },
+  {
+    flag: "--webkit", engine: "WebKit", reportPrefix: "webkit",
+    stageName: "webkit-smoke", executableKey: "SMOKE_WEBKIT_EXECUTABLE", scriptArgs: ["--webkit"],
+  },
+];
 const controller = new AbortController();
 const abort = () => controller.abort();
 process.once("SIGINT", abort);
@@ -23,7 +32,7 @@ const report = {
   configuration: "repository-defaults",
   buildLocation: "isolated-workspace",
   externalChecks: false,
-  browserChecks: "not-run",
+  ...Object.fromEntries(browsers.map(({ reportPrefix }) => [`${reportPrefix}Checks`, "not-run"])),
   fixtures: includeFixtures ? {} : "not-run",
   stages: [],
   passed: false,
@@ -46,6 +55,25 @@ const command = (cwd, args, label, env = environment) => runNode(args, {
   label, cwd, env, signal: controller.signal,
 });
 
+async function checkBrowsers(cwd, env, baseUrl) {
+  for (const { flag, engine, reportPrefix, stageName, executableKey, scriptArgs } of browsers) {
+    if (!args.includes(flag)) continue;
+
+    const checks = `${reportPrefix}Checks`;
+    report[checks] = "failed";
+    report[`${reportPrefix}Scenarios`] = await stage(stageName, async () => {
+      const { stdout } = await command(cwd, ["scripts/browser-smoke.mjs", ...scriptArgs], `${engine} smoke`, {
+        ...env, SMOKE_BASE_URL: baseUrl,
+        SMOKE_BROWSER_EXECUTABLE: process.env[executableKey] || "",
+      });
+      const scenarios = Number(stdout.match(new RegExp(`^PASS (\\d+) ${engine} scenarios`, "m"))?.[1] || 0);
+      if (!scenarios) throw new Error(`${engine} smoke did not report completed scenarios.`);
+      return scenarios;
+    });
+    report[checks] = "passed";
+  }
+}
+
 async function buildAndSmoke(cwd, env, { prefix = "", expected = {} } = {}) {
   await stage(`${prefix}build-and-types`, () => command(
     cwd, ["node_modules/next/dist/bin/next", "build"], "Build", env,
@@ -63,19 +91,7 @@ async function buildAndSmoke(cwd, env, { prefix = "", expected = {} } = {}) {
       });
       if (!prefix) {
         report.smokeAssertions = count;
-        if (includeBrowser) {
-          report.browserChecks = "failed";
-          report.browserScenarios = await stage("browser-smoke", async () => {
-            const { stdout } = await command(cwd, ["scripts/browser-smoke.mjs"], "Browser smoke", {
-              ...env, SMOKE_BASE_URL: baseUrl,
-              SMOKE_BROWSER_EXECUTABLE: process.env.SMOKE_BROWSER_EXECUTABLE || "",
-            });
-            const scenarios = Number(stdout.match(/^PASS (\d+) Chromium scenarios/m)?.[1] || 0);
-            if (!scenarios) throw new Error("Browser smoke did not report completed scenarios.");
-            return scenarios;
-          });
-          report.browserChecks = "passed";
-        }
+        await checkBrowsers(cwd, env, baseUrl);
       }
       return count;
     },
