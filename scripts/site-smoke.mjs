@@ -494,6 +494,7 @@ function verifyPage(result, locale) {
   for (const marker of companyCopyMarkers) {
     assertIncludes(result.body, marker, `${label} native company copy`);
   }
+  const alternateChapter = isChinese ? { path: "/", lang: "en" } : { path: "/zh", lang: "zh-CN" };
   for (const slug of portfolioSlugs) {
     assertIncludes(
       result.body,
@@ -505,6 +506,8 @@ function verifyPage(result, locale) {
       `data-company-decision="${slug}"`,
       `${label} overview decision question for ${slug}`,
     );
+    assertIncludes(result.body, `href="${alternateChapter.path}#${slug}-chapter" hrefLang="${alternateChapter.lang}" lang="${alternateChapter.lang}"`,
+      `${label} script-free chapter language link for ${slug}`);
   }
   for (const capability of groupCapabilities) {
     assertIncludes(result.body, capability, `${label} group capability`);
@@ -1010,7 +1013,8 @@ function verifyLanguageLink(html, path) {
   const isChinese = path === "/zh" || path.startsWith("/zh/");
   const language = isChinese ? "en" : "zh-CN";
   const name = isChinese ? "English" : "中文";
-  const links = html.match(/<a\b[^>]*\shreflang="[^"]+"[^>]*>/gi) ?? [];
+  const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] ?? "";
+  const links = header.match(/<a\b[^>]*\shreflang="[^"]+"[^>]*>/gi) ?? [];
   assert(links.length > 0, `${path}: missing language link`);
   for (const link of links) {
     assertIncludes(link.toLowerCase(), ` hreflang="${language.toLowerCase()}"`, `${path} alternate language`);

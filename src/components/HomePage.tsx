@@ -330,6 +330,7 @@ export function HomePage({ locale }: HomePageProps) {
         <PortfolioChapters
           companies={content.companies.items}
           copy={content.portfolio}
+          languageSwitch={content.languageSwitch}
           chapterLabel={content.companies.chapterLabel}
           visitLabel={content.companies.visitLabel}
           externalLinkLabel={content.companies.externalLinkLabel}

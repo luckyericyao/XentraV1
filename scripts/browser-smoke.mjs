@@ -385,6 +385,37 @@ async function followFocusedLink(page, path) {
   if (expectedRevision) assert.equal(await response.headerValue("x-xentra-revision"), expectedRevision, path);
 }
 
+function verifyScriptFreeChapterLanguage(path) {
+  return visit(path, "script-free chapter language links", {
+    javaScriptEnabled: false, reducedMotion: "reduce", viewport: { width: 320, height: 640 },
+  }, async (page) => {
+    let currentPath = path;
+    for (const { slug, name } of companies) {
+      const zh = currentPath === "/zh";
+      const language = zh ? "en" : "zh-CN";
+      const alternate = zh ? "/" : "/zh";
+      const chapterId = `${slug}-chapter`;
+      const destination = `${alternate}#${chapterId}`;
+      const link = page.locator(`#${chapterId}`).getByRole("link", {
+        name: `${name} / ${zh ? "English" : "中文"}`, exact: true,
+      });
+      assert.equal(await link.getAttribute("href"), destination);
+      assert.equal(await link.getAttribute("hreflang"), language);
+      assert.equal(await link.getAttribute("lang"), language);
+      await link.focus();
+      await followFocusedLink(page, destination);
+      assert.equal(await page.locator("html").getAttribute("lang"), language);
+      await page.waitForFunction((id) => {
+        const title = document.getElementById(id)?.querySelector("h3")?.getBoundingClientRect();
+        const header = document.querySelector("header")?.getBoundingClientRect();
+        return title && header && title.top >= header.bottom && title.bottom < innerHeight &&
+          document.documentElement.scrollWidth === innerWidth;
+      }, chapterId);
+      currentPath = alternate;
+    }
+  });
+}
+
 async function verifyReadingLanguage(page, zh, suffix, section, expanded = false) {
   if (expanded) {
     await page.locator("#directions summary").focus();
@@ -462,6 +493,8 @@ async function verifyChromium() {
     await verifyNativeNavigation(path);
     await verifyDesktopPortfolio(path);
     passed += 1;
+    await verifyScriptFreeChapterLanguage(path);
+    passed += 1;
     await visit(`${path}#companies`, "mobile menu browser history", {
       reducedMotion: "reduce", viewport: { width: 390, height: 844 },
     }, verifyMobileHistory);
@@ -516,6 +549,8 @@ try {
     for (const path of routes) {
       await verifyNativeNavigation(path);
       await verifyDesktopPortfolio(path);
+      passed += 1;
+      await verifyScriptFreeChapterLanguage(path);
       passed += 1;
     }
   } else {

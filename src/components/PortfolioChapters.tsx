@@ -5,6 +5,7 @@ import type { Company, SiteContent } from "@/lib/content";
 type PortfolioChaptersProps = {
   companies: Company[];
   copy: SiteContent["portfolio"];
+  languageSwitch: SiteContent["languageSwitch"];
   chapterLabel: string;
   visitLabel: string;
   externalLinkLabel: string;
@@ -22,10 +23,13 @@ const evidenceSizes = [
 export function PortfolioChapters({
   companies,
   copy,
+  languageSwitch,
   chapterLabel,
   visitLabel,
   externalLinkLabel,
 }: PortfolioChaptersProps) {
+  const alternateLanguage = languageSwitch.lang === "en" ? "English" : "中文";
+
   return (
     <section
       id="portfolio"
@@ -216,16 +220,27 @@ export function PortfolioChapters({
                     ))}
                   </dl>
 
-                  <a
-                    href={company.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${visitLabel}: ${company.title} (${externalLinkLabel})`}
-                    className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-md border ${tone.border} px-5 text-sm font-medium text-[#F2EFE8] transition ${tone.hover} hover:bg-[#17191D] sm:mt-8`}
-                  >
-                    {visitLabel}
-                    <span aria-hidden="true">&#8599;</span>
-                  </a>
+                  <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-8">
+                    <a
+                      href={company.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${visitLabel}: ${company.title} (${externalLinkLabel})`}
+                      className={`inline-flex min-h-11 items-center gap-2 rounded-md border ${tone.border} px-5 text-sm font-medium text-[#F2EFE8] transition ${tone.hover} hover:bg-[#17191D]`}
+                    >
+                      {visitLabel}
+                      <span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <a
+                      href={`${languageSwitch.href}#${company.slug}-chapter`}
+                      hrefLang={languageSwitch.lang}
+                      lang={languageSwitch.lang}
+                      aria-label={`${company.title} / ${alternateLanguage}`}
+                      className="inline-flex min-h-11 items-center px-2 text-sm text-[#A6A39A] underline decoration-[#6F7782] underline-offset-4 hover:text-[#F2EFE8]"
+                    >
+                      {alternateLanguage}
+                    </a>
+                  </div>
                 </div>
 
                 <figure className="portfolio-evidence overflow-hidden rounded-lg border border-[rgba(242,239,232,0.12)] bg-[#0A0B0C] shadow-[0_32px_120px_rgba(0,0,0,0.36)]">
