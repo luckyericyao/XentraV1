@@ -166,11 +166,11 @@ export function PortfolioChapters({
               tabIndex={-1}
               data-portfolio-tone={tone.tone}
               aria-labelledby={`${company.slug}-chapter-title`}
-              className="portfolio-chapter relative isolate overflow-hidden border-t border-[#2A2D33] px-5 py-16 sm:px-8 sm:py-20 lg:flex lg:min-h-[100svh] lg:flex-col lg:items-center lg:py-24"
+              className="portfolio-chapter relative isolate overflow-clip border-t border-[#2A2D33] px-5 py-16 sm:px-8 sm:py-20 lg:flex lg:min-h-[100svh] lg:flex-col lg:items-center lg:py-24"
             >
               <div className="portfolio-chapter-field" aria-hidden="true" />
               <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 sm:gap-14 lg:grid-cols-[0.72fr_1.28fr] lg:items-center xl:gap-20">
-                <div className="portfolio-chapter-copy lg:sticky lg:top-28 lg:self-start">
+                <div className="portfolio-chapter-copy lg:self-start">
                   <div className="flex items-center gap-4">
                     <span
                       className={`eyebrow ${tone.label}`}

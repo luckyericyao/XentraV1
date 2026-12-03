@@ -329,6 +329,47 @@ async function verifyPortfolio(page, path) {
   }
 }
 
+async function verifyPortfolioStickyCopy(page) {
+  await page.evaluate(async () => { await document.fonts.ready; });
+  const copy = page.locator(".portfolio-chapter-copy");
+  assert.equal(await copy.count(), companies.length);
+  for (const { slug } of companies) {
+    const chapterCopy = page.locator(`#${slug}-chapter .portfolio-chapter-copy`);
+    const layout = await chapterCopy.evaluate((item) => {
+      const heading = item.querySelector("h3");
+      const visitLink = item.querySelector("a");
+      const frame = item.parentElement;
+      const header = document.querySelector(".site-header");
+      const inset = parseFloat(getComputedStyle(item).top);
+      const naturalTop = frame.getBoundingClientRect().top + scrollY;
+      const runway = frame.offsetHeight - item.offsetHeight;
+      const samples = [20, 44, runway + 24].map((distance) => {
+        scrollTo({ top: naturalTop - inset + distance, behavior: "instant" });
+        return item.getBoundingClientRect().top;
+      });
+      scrollTo({ top: naturalTop - inset + 44, behavior: "instant" });
+      return {
+        inset, runway, samples,
+        headingClear: heading.getBoundingClientRect().top >= header.getBoundingClientRect().bottom,
+        actionVisible: visitLink.getBoundingClientRect().bottom <= innerHeight,
+      };
+    });
+    assert.ok(layout.runway > 44, `${slug}: test viewport must have room for sticky travel`);
+    assert.ok(layout.samples.slice(0, 2).every((top) => Math.abs(top - layout.inset) < 2), `${slug}: business context did not stay pinned`);
+    assert.ok(layout.samples[2] < layout.inset - 16, `${slug}: business context did not leave with its chapter`);
+    assert.ok(layout.headingClear && layout.actionVisible, `${slug}: sticky context obscures a heading or company link`);
+  }
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.waitForFunction(() => [...document.querySelectorAll(".portfolio-chapter-copy")]
+    .every((item) => getComputedStyle(item).position === "static"));
+}
+
+function verifyDesktopPortfolio(path) {
+  return visit(path, "script-free desktop portfolio reading", {
+    javaScriptEnabled: false, reducedMotion: "reduce", viewport: { width: 1440, height: 900 },
+  }, verifyPortfolioStickyCopy);
+}
+
 async function followFocusedLink(page, path) {
   const target = new URL(path, base);
   const documentUrl = new URL(target);
@@ -419,6 +460,8 @@ async function verifyChromium() {
     }, verifyMobileMenu);
     passed += 1;
     await verifyNativeNavigation(path);
+    await verifyDesktopPortfolio(path);
+    passed += 1;
     await visit(`${path}#companies`, "mobile menu browser history", {
       reducedMotion: "reduce", viewport: { width: 390, height: 844 },
     }, verifyMobileHistory);
@@ -470,7 +513,11 @@ async function verifyChromium() {
 
 try {
   if (webkitOnly) {
-    for (const path of routes) await verifyNativeNavigation(path);
+    for (const path of routes) {
+      await verifyNativeNavigation(path);
+      await verifyDesktopPortfolio(path);
+      passed += 1;
+    }
   } else {
     await verifyChromium();
   }

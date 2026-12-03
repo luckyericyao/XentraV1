@@ -101,10 +101,11 @@ To run it on the same isolated build as the local HTTP check, use
 `pnpm check:local --browser`. The local report records browser status and the
 number of completed scenarios separately from the HTTP assertions.
 
-For the native mobile menu on WebKit, install the optional engine and run the
-ten bilingual scenarios. They cover script delivery, focus handoff, Escape
-dismissal after scripts resume, and touch navigation to visible section
-headings on a short screen.
+Install the optional WebKit engine to run twelve bilingual scenarios. They
+cover native mobile navigation, script delivery and focus handoff, and reading
+desktop portfolio chapters without JavaScript. Both engines check that company
+context remains visible while scrolling through evidence and releases at the
+end of its chapter.
 On macOS this pass uses Option+Tab to reach links and does not change Safari
 or system keyboard settings. It does not replace testing on a physical iPhone.
 

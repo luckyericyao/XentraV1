@@ -440,6 +440,13 @@ details[open] .disclosure-icon {
     linear-gradient(135deg, #090b0a 0%, #0d1210 58%, #08090a 100%);
 }
 
+@media (min-width: 64rem) and (min-height: 46rem) {
+  .portfolio-chapter-copy {
+    position: sticky;
+    top: 7rem;
+  }
+}
+
 @media (min-width: 1024px) {
   .portfolio-evidence {
     transform: perspective(1800px) rotateY(-1.35deg);
