@@ -34,9 +34,10 @@
 
 html {
   --site-header-height: 4rem;
+  --site-anchor-padding: 5rem;
   scroll-behavior: smooth;
   /* Leave room for the sticky header on anchor jumps and keyboard focus. */
-  scroll-padding-top: 5rem;
+  scroll-padding-top: var(--site-anchor-padding);
 }
 
 html:has(:is(main, footer) :focus-visible) {
@@ -101,10 +102,31 @@ body > footer {
   display: none;
 }
 
+@media (width < 48rem) {
+  html {
+    --native-menu-gap: min(0.65rem, 10px);
+    --native-menu-height: min(14rem, 36dvh);
+  }
+
+  /* Land at the start of the section's content, below the open disclosure. */
+  html:has(.mobile-navigation-fallback[open]) .section-band {
+    scroll-margin-top: calc(
+      var(--site-header-height) + var(--native-menu-gap) + var(--native-menu-height) + 8px
+      - var(--site-anchor-padding) - var(--section-band-inset)
+    );
+  }
+
+  .mobile-navigation-fallback > .mobile-navigation-panel {
+    top: calc(100% + var(--native-menu-gap));
+    max-height: var(--native-menu-height);
+    overscroll-behavior: contain;
+  }
+}
+
 @media (width < 40rem), (max-height: 260px) and (width < 48rem) {
   html {
     --site-header-height: min(4rem, 64px);
-    scroll-padding-top: min(5rem, 80px);
+    --site-anchor-padding: min(5rem, 80px);
   }
 
   .site-header a[hreflang],
@@ -139,6 +161,10 @@ body > footer {
 }
 
 @media (max-height: 260px) and (width < 48rem) {
+  html {
+    --native-menu-height: min(3.5rem, 56px);
+  }
+
   .mobile-navigation-panel {
     top: calc(100% + min(0.65rem, 10px));
     max-height: calc(100dvh - var(--site-header-height) - 24px);
@@ -150,6 +176,19 @@ body > footer {
 
   .mobile-navigation-panel a {
     min-height: min(3rem, 56px);
+  }
+
+  .mobile-navigation-fallback .mobile-navigation-panel > div {
+    display: flex;
+    padding: min(0.25rem, 4px);
+  }
+
+  .mobile-navigation-fallback .mobile-navigation-panel a {
+    min-height: min(2.75rem, 44px);
+    flex: 1 0 auto;
+    justify-content: center;
+    border-block-end: 0;
+    white-space: nowrap;
   }
 }
 
@@ -218,7 +257,8 @@ details[open] .disclosure-icon {
 }
 
 .section-band {
-  padding-block: 5rem;
+  --section-band-inset: 5rem;
+  padding-block: var(--section-band-inset);
 }
 
 .section-title {

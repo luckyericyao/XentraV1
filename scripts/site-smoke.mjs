@@ -998,7 +998,9 @@ async function verifyPageAssets(pages) {
       assert(/\.portfolio-evidence li\s*>\s*a:focus-visible/.test(css),
         `${path}: missing portfolio evidence focus ring`);
       assert(/\(forced-colors:\s*active\)/.test(css), `${path}: missing high-contrast navigation styles`);
-      assert(/\bhtml\s*\{[^}]*\bscroll-padding-top:\s*5rem\b/.test(css),
+      const rootRules = css.match(/\bhtml\s*\{[^}]*\}/g) || [];
+      assert(rootRules.some((rule) => /--site-anchor-padding:\s*5rem\b/.test(rule) &&
+        /\bscroll-padding-top:\s*var\(--site-anchor-padding\)/.test(rule)),
         `${path}: the root scroller must clear the sticky header`);
     }
   }

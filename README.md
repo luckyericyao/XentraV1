@@ -102,9 +102,10 @@ To run it on the same isolated build as the local HTTP check, use
 number of completed scenarios separately from the HTTP assertions.
 
 For the native mobile menu on WebKit, install the optional engine and run the
-six bilingual script-delivery scenarios. On macOS this pass uses Option+Tab to
-reach links and does not change Safari or system keyboard settings. This
-engine check does not replace testing on a physical iPhone.
+eight bilingual scenarios. They cover script delivery, focus handoff, and touch
+navigation from the open menu to visible section headings on a short screen.
+On macOS this pass uses Option+Tab to reach links and does not change Safari
+or system keyboard settings. It does not replace testing on a physical iPhone.
 
 ```bash
 pnpm exec playwright-core install webkit

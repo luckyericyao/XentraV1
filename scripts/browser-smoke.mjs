@@ -98,6 +98,16 @@ async function openMobileMenu(page) {
   await page.waitForFunction(() => document.querySelector("main").inert && document.activeElement?.hash === "#thesis");
 }
 
+async function verifyNativeLanding(page, path, href) {
+  await page.waitForURL(new URL(`${path}${href}`, base).href);
+  await page.waitForFunction(() => {
+    const section = document.getElementById(location.hash.slice(1));
+    const heading = section?.querySelector(".section-title")?.getBoundingClientRect();
+    const menu = document.querySelector(".mobile-navigation-fallback[open] .mobile-navigation-panel")?.getBoundingClientRect();
+    return heading && menu && heading.top >= menu.bottom + 2 && heading.top <= innerHeight - 12;
+  });
+}
+
 async function verifyNativeMenu(page, path) {
   const fallback = page.locator(".mobile-navigation-fallback");
   const summary = fallback.locator("summary");
@@ -110,12 +120,21 @@ async function verifyNativeMenu(page, path) {
   await page.keyboard.press(linkTab);
   assert.equal(await firstLink.evaluate((link) => link === document.activeElement), true);
   await page.keyboard.press("Enter");
-  await page.waitForURL(new URL(`${path}#thesis`, base).href);
+  await verifyNativeLanding(page, path, "#thesis");
   assert.equal(await page.locator("main").evaluate((main) => main.inert), false);
 
   await summary.evaluate((control) => control.focus({ preventScroll: true }));
   await page.keyboard.press("Enter");
   await firstLink.waitFor({ state: "hidden" });
+}
+
+async function verifyNativeShortMenu(page, path) {
+  const native = page.locator(".mobile-navigation-fallback");
+  await native.locator("summary").tap();
+  for (const href of ["#thesis", "#companies", "#model", "#contact"]) {
+    await native.locator(`a[href="${href}"]`).tap();
+    await verifyNativeLanding(page, path, href);
+  }
 }
 
 async function verifyNavigationHandoff(page, { resumeScripts, scriptRequests }) {
@@ -345,6 +364,10 @@ async function verifyNativeNavigation(path) {
   await visit(path, "native to enhanced menu handoff", {
     scriptDelivery: "delayed", reducedMotion: "reduce", viewport: { width: 390, height: 844 },
   }, verifyNavigationHandoff);
+  passed += 1;
+  await visit(path, "mobile navigation touch landings without scripts on a short screen", {
+    javaScriptEnabled: false, hasTouch: true, reducedMotion: "reduce", viewport: { width: 740, height: 190 },
+  }, (page) => verifyNativeShortMenu(page, path));
   passed += 1;
 }
 
