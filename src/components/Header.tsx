@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
 import { openMobileNavigation } from "@/lib/mobile-navigation";
 import { getReadingHash, getReadingMarker } from "@/lib/reading-position";
 
@@ -14,6 +15,11 @@ const triggerClass =
   "flex size-11 items-center justify-center rounded-md border border-[#2A2D33] text-[#F2EFE8] transition hover:border-[rgba(198,161,91,0.46)]";
 const panelClass =
   "mobile-navigation-panel absolute left-4 right-4 top-[calc(100%+0.65rem)] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-lg border border-[rgba(198,161,91,0.2)] bg-[#101214]/98 shadow-[0_26px_80px_rgba(0,0,0,0.48)] md:hidden";
+
+function isPlainMenuActivation(event: MouseEvent<HTMLAnchorElement>) {
+  return !event.defaultPrevented && event.button === 0 &&
+    !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+}
 
 function MenuIcon({ open = false }: { open?: boolean }) {
   return (
@@ -265,6 +271,13 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
                   <a
                     key={item.href}
                     href={item.href}
+                    onClick={(event) => {
+                      if (!isPlainMenuActivation(event)) return;
+                      const disclosure = event.currentTarget.closest("details");
+                      if (!disclosure) return;
+                      // Let the native jump use the open menu's anchor offset first.
+                      requestAnimationFrame(() => { disclosure.open = false; });
+                    }}
                     className="flex min-h-12 items-center border-b border-[#2A2D33] px-4 text-sm text-[#F2EFE8] last:border-b-0 hover:bg-[#17191D]"
                   >
                     {item.label}
@@ -291,8 +304,7 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
                 key={`mobile-${item.href}`}
                 href={item.href}
                 onClick={(event) => {
-                  if (event.defaultPrevented || event.button !== 0 || event.altKey ||
-                      event.ctrlKey || event.metaKey || event.shiftKey) return;
+                  if (!isPlainMenuActivation(event)) return;
 
                   const destination = item.href.startsWith("#")
                     ? document.getElementById(item.href.slice(1))

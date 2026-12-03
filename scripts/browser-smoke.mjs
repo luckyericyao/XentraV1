@@ -138,11 +138,10 @@ async function verifyNativeShortMenu(page, path, minimumVisible) {
   }
 }
 
-async function verifyNavigationHandoff(page, { resumeScripts, scriptRequests }) {
+async function startNavigationHandoff(page, { resumeScripts, scriptRequests }) {
   const native = page.locator(".mobile-navigation-fallback");
   const summary = native.locator("summary");
   const button = page.locator(".mobile-navigation-trigger");
-  const language = page.locator(".mobile-header-actions a[hreflang]");
   const mainTop = () => page.locator("main").evaluate((main) => main.getBoundingClientRect().top);
   await page.waitForFunction(() => document.querySelector(".mobile-navigation-summary")?.getClientRects().length &&
     getComputedStyle(document.querySelector(".site-header")).position === "sticky");
@@ -160,6 +159,12 @@ async function verifyNavigationHandoff(page, { resumeScripts, scriptRequests }) 
   await page.locator("header[data-navigation-ready]").waitFor();
   assert.equal(await link.evaluate((node) => node === document.activeElement), true);
   assert.equal(await button.isVisible(), false);
+  return { native, summary, button, mainTop, before };
+}
+
+async function verifyNavigationHandoff(page, delivery) {
+  const { native, summary, button, mainTop, before } = await startNavigationHandoff(page, delivery);
+  const language = page.locator(".mobile-header-actions a[hreflang]");
   await summary.press("Enter");
   await page.keyboard.press(reverseLinkTab);
   await button.waitFor({ state: "visible" });
@@ -179,6 +184,24 @@ async function verifyNavigationHandoff(page, { resumeScripts, scriptRequests }) 
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector("main").inert &&
     document.activeElement?.matches(".mobile-navigation-trigger"));
+}
+
+async function verifySelectionAfterHandoff(page, delivery, path) {
+  const { native, button } = await startNavigationHandoff(page, delivery);
+  await page.keyboard.press(linkTab);
+  const companies = native.locator('a[href="#companies"]');
+  assert.equal(await companies.evaluate((node) => node === document.activeElement), true);
+  await page.keyboard.press("Enter");
+
+  await page.waitForURL(new URL(`${path}#companies`, base).href);
+  await button.waitFor({ state: "visible" });
+  assert.equal(await native.evaluate((node) => node.open), false);
+  await page.waitForFunction(() => {
+    const heading = document.getElementById("companies-title")?.getBoundingClientRect();
+    const header = document.querySelector(".site-header")?.getBoundingClientRect();
+    return document.activeElement?.id === "companies" && heading && header &&
+      heading.top >= header.bottom && Math.min(heading.bottom, innerHeight) - heading.top >= 12;
+  });
 }
 
 async function verifyMobileMenu(page) {
@@ -374,6 +397,10 @@ async function verifyNativeNavigation(path) {
   await visit(path, "native to enhanced menu handoff", {
     scriptDelivery: "delayed", reducedMotion: "reduce", viewport: { width: 390, height: 844 },
   }, verifyNavigationHandoff);
+  passed += 1;
+  await visit(path, "selection from the native menu after scripts resume", {
+    scriptDelivery: "delayed", reducedMotion: "reduce", viewport: { width: 740, height: 190 },
+  }, (page, delivery) => verifySelectionAfterHandoff(page, delivery, path));
   passed += 1;
   await visit(path, "mobile navigation touch landings without scripts on a short screen", {
     javaScriptEnabled: false, hasTouch: true, reducedMotion: "reduce", viewport: { width: 740, height: 190 },
