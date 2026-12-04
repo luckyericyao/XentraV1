@@ -463,19 +463,26 @@ function verifyFocusedDisclosureLanguage(path) {
   });
 }
 
-function verifyExpandedDirectionsLanding(path, viewport) {
+function verifyExpandedDirectionsLanding(path, viewport, engine = browser, largeText = false) {
   return visit(`${path}#directions-content`, "script-free expanded directions landing", {
     javaScriptEnabled: false, reducedMotion: "reduce", viewport,
   }, async (page) => {
     await page.locator("#directions[open]").waitFor({ state: "attached" });
-    await page.waitForFunction(() => {
-      const title = document.getElementById("directions-title")?.getBoundingClientRect();
-      const content = document.getElementById("directions-content")?.getBoundingClientRect();
+    await page.waitForFunction((enlarged) => {
+      const heading = document.getElementById("directions-title");
+      const title = heading?.getBoundingClientRect();
+      const content = document.getElementById("directions-body")?.getBoundingClientRect();
       const header = document.querySelector("header")?.getBoundingClientRect();
-      return title && content && header && title.top >= header.bottom &&
-        title.bottom < content.top && Math.min(content.bottom, innerHeight) - content.top >= 20;
-    }, undefined, { polling: 100 });
-  });
+      if (!title || !content || !header || title.top < header.bottom || title.bottom >= content.top) return false;
+      if (enlarged) return getComputedStyle(document.documentElement).fontSize === "32px" &&
+        Math.min(title.bottom, innerHeight) - title.top >= parseFloat(getComputedStyle(heading).lineHeight) &&
+        document.documentElement.scrollWidth === innerWidth;
+      return Math.min(content.bottom, innerHeight) - content.top >= 20;
+    }, largeText, { polling: 100 });
+    const target = page.locator("#directions-content");
+    assert.equal(await target.getAttribute("aria-labelledby"), "directions-title");
+    assert.equal(await target.getAttribute("aria-describedby"), "directions-body");
+  }, 200, engine);
 }
 
 async function verifyReadingLanguage(page, zh, suffix, section, expanded = false) {
@@ -612,6 +619,8 @@ async function verifyChromium() {
     await visit(path, "large-text narrow header", {
       forcedColors: "active", reducedMotion: "reduce", viewport: { width: 320, height: 568 },
     }, verifyNarrowHeader, 200, enlargedTextBrowser);
+    passed += 1;
+    await verifyExpandedDirectionsLanding(path, { width: 320, height: 568 }, enlargedTextBrowser, true);
     passed += 1;
   }
 }

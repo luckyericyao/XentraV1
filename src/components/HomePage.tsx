@@ -416,7 +416,7 @@ export function HomePage({ locale }: HomePageProps) {
             </div>
 
             {content.directions ? (
-              <details id="directions" data-reading-stop tabIndex={-1} className="mt-9 border-b border-[#2A2D33] pb-6">
+              <details id="directions" data-reading-stop tabIndex={-1} className="relative mt-9 border-b border-[#2A2D33] pb-6">
                 <summary className="group flex cursor-pointer list-none items-center justify-between gap-6">
                   <div>
                     <p className="eyebrow text-[#B49459]">{content.directions.eyebrow}</p>
@@ -426,12 +426,17 @@ export function HomePage({ locale }: HomePageProps) {
                   </div>
                   <span aria-hidden="true" className="disclosure-icon text-2xl font-light text-[#B49459] transition duration-300">+</span>
                 </summary>
+                {/* Keep the fragment inside the collapsed body, but land at the section's start. */}
                 <div
                   id="directions-content"
                   data-reading-content
                   tabIndex={-1}
-                  className="mt-6 max-w-2xl space-y-3 text-sm leading-6 text-[#A6A39A]"
-                >
+                  role="group"
+                  aria-labelledby="directions-title"
+                  aria-describedby="directions-body"
+                  className="pointer-events-none absolute inset-x-0 top-0"
+                />
+                <div id="directions-body" className="mt-6 max-w-2xl space-y-3 text-sm leading-6 text-[#A6A39A]">
                   {content.directions.body.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
                   ))}
