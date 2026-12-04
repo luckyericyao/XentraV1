@@ -238,6 +238,11 @@ details[open] .disclosure-icon {
   transform: rotate(45deg);
 }
 
+#directions-content:target {
+  /* Keep the disclosure title above a deep-linked body within the viewport. */
+  scroll-margin-block-start: min(7rem, 26dvh);
+}
+
 .text-balance {
   text-wrap: balance;
 }

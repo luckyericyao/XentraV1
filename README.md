@@ -101,11 +101,12 @@ To run it on the same isolated build as the local HTTP check, use
 `pnpm check:local --browser`. The local report records browser status and the
 number of completed scenarios separately from the HTTP assertions.
 
-Install the optional WebKit engine to run sixteen bilingual scenarios. They
+Install the optional WebKit engine to run twenty bilingual scenarios. They
 cover native mobile navigation, script delivery and focus handoff, and reading
 portfolio chapters without JavaScript, including the direct alternate-language
 links in each chapter. Both engines check that focusing the directions
-disclosure preserves its location when switching languages, and that company
+disclosure preserves its location when switching languages, that expanded
+directions links land with both title and body visible on mobile, and that company
 context remains visible while scrolling through evidence and releases at the
 end of its chapter.
 On macOS this pass uses Option+Tab to reach links and does not change Safari

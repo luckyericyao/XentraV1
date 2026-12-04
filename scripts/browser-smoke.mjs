@@ -463,6 +463,21 @@ function verifyFocusedDisclosureLanguage(path) {
   });
 }
 
+function verifyExpandedDirectionsLanding(path, viewport) {
+  return visit(`${path}#directions-content`, "script-free expanded directions landing", {
+    javaScriptEnabled: false, reducedMotion: "reduce", viewport,
+  }, async (page) => {
+    await page.locator("#directions[open]").waitFor({ state: "attached" });
+    await page.waitForFunction(() => {
+      const title = document.getElementById("directions-title")?.getBoundingClientRect();
+      const content = document.getElementById("directions-content")?.getBoundingClientRect();
+      const header = document.querySelector("header")?.getBoundingClientRect();
+      return title && content && header && title.top >= header.bottom &&
+        title.bottom < content.top && Math.min(content.bottom, innerHeight) - content.top >= 20;
+    }, undefined, { polling: 100 });
+  });
+}
+
 async function verifyReadingLanguage(page, zh, suffix, section, expanded = false) {
   if (expanded) {
     await page.locator("#directions summary").focus();
@@ -509,6 +524,15 @@ async function verifyRecovery(page, zh) {
 let passed = 0;
 let enlargedTextBrowser;
 
+async function verifyDirectionsNavigation(path) {
+  await verifyFocusedDisclosureLanguage(path);
+  passed += 1;
+  for (const viewport of [{ width: 320, height: 568 }, { width: 740, height: 190 }]) {
+    await verifyExpandedDirectionsLanding(path, viewport);
+    passed += 1;
+  }
+}
+
 async function verifyNativeNavigation(path) {
   for (const disabled of [false, true]) {
     await visit(path, disabled ? "mobile navigation without JavaScript" : "mobile navigation with blocked scripts", {
@@ -542,8 +566,7 @@ async function verifyChromium() {
     passed += 1;
     await verifyScriptFreeChapterLanguage(path);
     passed += 1;
-    await verifyFocusedDisclosureLanguage(path);
-    passed += 1;
+    await verifyDirectionsNavigation(path);
     await visit(`${path}#companies`, "mobile menu browser history", {
       reducedMotion: "reduce", viewport: { width: 390, height: 844 },
     }, verifyMobileHistory);
@@ -601,8 +624,7 @@ try {
       passed += 1;
       await verifyScriptFreeChapterLanguage(path);
       passed += 1;
-      await verifyFocusedDisclosureLanguage(path);
-      passed += 1;
+      await verifyDirectionsNavigation(path);
     }
   } else {
     await verifyChromium();
