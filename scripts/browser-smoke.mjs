@@ -432,6 +432,37 @@ function verifyScriptFreeChapterLanguage(path) {
   });
 }
 
+function verifyFocusedDisclosureLanguage(path) {
+  return visit(path, "focused directions language handoff", {
+    reducedMotion: "reduce", viewport: { width: 390, height: 844 },
+  }, async (page) => {
+    const alternate = path === "/zh" ? "/" : "/zh";
+    const directions = page.locator("#directions");
+    const summary = directions.locator("summary");
+    const switcher = page.locator(".mobile-header-actions a[hreflang]");
+    await page.locator("header[data-navigation-ready]").waitFor();
+    await summary.evaluate((element) => scrollTo({
+      top: scrollY + element.getBoundingClientRect().top - 440, behavior: "instant",
+    }));
+    await switcher.and(page.locator(`[href="${alternate}#contact"]`)).waitFor();
+    const scrollBeforeFocus = await page.evaluate(() => scrollY);
+    await summary.evaluate((element) => element.focus({ preventScroll: true }));
+    const destination = `${alternate}#directions`;
+    await switcher.and(page.locator(`[href="${destination}"]`)).waitFor();
+    assert.equal(await page.evaluate(() => scrollY), scrollBeforeFocus);
+    assert.equal(await directions.evaluate((details) => details.open), false);
+
+    await switcher.evaluate((link) => link.focus({ preventScroll: true }));
+    await followFocusedLink(page, destination);
+    assert.equal(await page.locator("html").getAttribute("lang"), path === "/zh" ? "en" : "zh-CN");
+    await page.waitForFunction(() => {
+      const title = document.getElementById("directions-title")?.getBoundingClientRect();
+      const header = document.querySelector("header")?.getBoundingClientRect();
+      return title && header && title.top >= header.bottom && title.bottom <= innerHeight;
+    });
+  });
+}
+
 async function verifyReadingLanguage(page, zh, suffix, section, expanded = false) {
   if (expanded) {
     await page.locator("#directions summary").focus();
@@ -511,6 +542,8 @@ async function verifyChromium() {
     passed += 1;
     await verifyScriptFreeChapterLanguage(path);
     passed += 1;
+    await verifyFocusedDisclosureLanguage(path);
+    passed += 1;
     await visit(`${path}#companies`, "mobile menu browser history", {
       reducedMotion: "reduce", viewport: { width: 390, height: 844 },
     }, verifyMobileHistory);
@@ -567,6 +600,8 @@ try {
       await verifyDesktopPortfolio(path);
       passed += 1;
       await verifyScriptFreeChapterLanguage(path);
+      passed += 1;
+      await verifyFocusedDisclosureLanguage(path);
       passed += 1;
     }
   } else {

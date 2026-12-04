@@ -152,13 +152,18 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
     window.addEventListener("scroll", updateScrollState, { passive: true });
     window.addEventListener("resize", updateScrollState);
     window.addEventListener("hashchange", updateScrollState);
-    disclosures.forEach((section) => section.addEventListener("toggle", updateScrollState));
+    const disclosureEvents = ["toggle", "focusin"];
+    for (const section of disclosures) {
+      for (const event of disclosureEvents) section.addEventListener(event, updateScrollState);
+    }
 
     return () => {
       window.removeEventListener("scroll", updateScrollState);
       window.removeEventListener("resize", updateScrollState);
       window.removeEventListener("hashchange", updateScrollState);
-      disclosures.forEach((section) => section.removeEventListener("toggle", updateScrollState));
+      for (const section of disclosures) {
+        for (const event of disclosureEvents) section.removeEventListener(event, updateScrollState);
+      }
     };
   }, [homeHref, navItems]);
 
