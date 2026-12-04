@@ -201,12 +201,16 @@ async function verifySelectionAfterHandoff(page, delivery, path) {
   await page.waitForURL(new URL(`${path}#companies`, base).href);
   await button.waitFor({ state: "visible" });
   assert.equal(await native.evaluate((node) => node.open), false);
-  await page.waitForFunction(() => {
+  await verifyShortCompaniesHeading(page, true);
+}
+
+async function verifyShortCompaniesHeading(page, requireFocus = false) {
+  await page.waitForFunction((focused) => {
     const heading = document.getElementById("companies-title")?.getBoundingClientRect();
     const header = document.querySelector(".site-header")?.getBoundingClientRect();
-    return document.activeElement?.id === "companies" && heading && header &&
+    return (!focused || document.activeElement?.id === "companies") && heading && header &&
       heading.top >= header.bottom && Math.min(heading.bottom, innerHeight) - heading.top >= 12;
-  });
+  }, requireFocus, { polling: 100 });
 }
 
 async function verifyMobileMenu(page) {
@@ -559,6 +563,10 @@ async function verifyNativeNavigation(path) {
   await visit(path, "mobile navigation touch landings without scripts on a short screen", {
     javaScriptEnabled: false, hasTouch: true, reducedMotion: "reduce", viewport: { width: 740, height: 190 },
   }, (page) => verifyNativeShortMenu(page, path));
+  passed += 1;
+  await visit(`${path}#companies`, "script-free direct section landing on a short screen", {
+    javaScriptEnabled: false, reducedMotion: "reduce", viewport: { width: 740, height: 190 },
+  }, (page) => verifyShortCompaniesHeading(page));
   passed += 1;
 }
 
