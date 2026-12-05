@@ -666,6 +666,14 @@ function verifyPrivacyPage(result, locale) {
   assertStatus(result, 200, label);
   assertIncludes(contentType(result), "text/html", `${label} content type`);
   assertAccessibleSurface(result.body, label, "privacy-title");
+  const readingStops = [...result.body.matchAll(/<h2\b[^>]*\sdata-reading-stop(?=[\s=>])[^>]*>/g)]
+    .filter(([heading]) => heading.includes('tabindex="-1"'))
+    .map(([heading]) => heading.match(/\sid="([^"]+)"/)?.[1])
+    .join(" ");
+  assert(
+    readingStops === "privacy-site privacy-contact-link privacy-intake privacy-companies privacy-next-step",
+    `${label}: missing or out-of-order focusable reading anchors`,
+  );
   assertIncludes(result.body, `<html lang="${expectedLang}"`, `${label} lang`);
   assertIncludes(result.body, title, `${label} title`);
   assertIncludes(result.body, evidence, `${label} data note`);

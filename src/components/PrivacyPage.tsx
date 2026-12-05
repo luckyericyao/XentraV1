@@ -4,6 +4,7 @@ import { publicContact } from "@/lib/public-config";
 import { privacyReviewDate } from "@/lib/site-meta";
 
 type PrivacySection = {
+  id: string;
   title: string;
   body: string[];
   showCompanyLinks?: boolean;
@@ -47,6 +48,7 @@ const privacyCopy: Record<Locale, PrivacyPageCopy> = {
     reviewedLabel: `Last reviewed ${privacyReviewDate.english}`,
     sections: [
       {
+        id: "privacy-site",
         title: "On this site",
         body: [
           "The Xentra homepage is a public company page, not an account or product portal. You can browse it without creating an account, completing a web form, or submitting personal information.",
@@ -54,6 +56,7 @@ const privacyCopy: Record<Locale, PrivacyPageCopy> = {
         ],
       },
       {
+        id: "privacy-contact-link",
         title:
           publicContact.kind === "profile"
             ? "Public build record"
@@ -70,12 +73,14 @@ const privacyCopy: Record<Locale, PrivacyPageCopy> = {
               ],
       },
       {
+        id: "privacy-intake",
         title: "No hidden intake",
         body: [
           "The partnership pathways on the homepage are descriptions, not forms or submission controls. Browsing or selecting nothing creates no contact record.",
         ],
       },
       {
+        id: "privacy-companies",
         title: "Operating companies",
         body: [
           "Links to AI Agent Coach, Localhost, and BioAxis lead to separate sites with their own products, infrastructure, and information practices. Review the relevant site's terms before submitting anything there.",
@@ -113,6 +118,7 @@ const privacyCopy: Record<Locale, PrivacyPageCopy> = {
     reviewedLabel: `最近核验：${privacyReviewDate.chinese}`,
     sections: [
       {
+        id: "privacy-site",
         title: "本页会处理什么",
         body: [
           "Xentra 主页是集团公开介绍页，不是账户或产品后台。浏览页面不需要注册、填写网页表单或提交个人信息。",
@@ -120,6 +126,7 @@ const privacyCopy: Record<Locale, PrivacyPageCopy> = {
         ],
       },
       {
+        id: "privacy-contact-link",
         title: publicContact.kind === "profile" ? "公开构建记录" : "通过邮件联系",
         body:
           publicContact.kind === "profile"
@@ -133,12 +140,14 @@ const privacyCopy: Record<Locale, PrivacyPageCopy> = {
               ],
       },
       {
+        id: "privacy-intake",
         title: "不做隐形收集",
         body: [
           "首页展示的合作方向只是说明，不是表单或提交入口。仅浏览页面不会生成联系记录。",
         ],
       },
       {
+        id: "privacy-companies",
         title: "旗下业务公司",
         body: [
           "AI Agent Coach、Localhost 和 BioAxis 都是独立网站，拥有各自的产品、基础设施与信息处理方式。在对应网站提交信息前，请阅读该网站的说明。",
@@ -225,14 +234,19 @@ export function PrivacyPage({ locale }: PrivacyPageProps) {
             <div className="max-w-3xl border-t border-[#2A2D33]">
               {copy.sections.map((section, index) => (
                 <article
-                  key={section.title}
+                  key={section.id}
                   className="grid gap-6 border-b border-[#2A2D33] py-8 sm:grid-cols-[8rem_1fr] sm:gap-10 sm:py-10"
                 >
                   <p className="eyebrow pt-1 text-[#B49459]">
                     {String(index + 1).padStart(2, "0")}
                   </p>
                   <div>
-                    <h2 className="text-2xl font-semibold leading-tight text-[#F2EFE8] sm:text-3xl">
+                    <h2
+                      id={section.id}
+                      data-reading-stop
+                      tabIndex={-1}
+                      className="text-2xl font-semibold leading-tight text-[#F2EFE8] sm:text-3xl"
+                    >
                       {section.title}
                     </h2>
                     <div className="mt-5 space-y-4 text-base leading-8 text-[#A6A39A]">
@@ -278,7 +292,9 @@ export function PrivacyPage({ locale }: PrivacyPageProps) {
 
             <div className="mt-20 border-t border-[rgba(198,161,91,0.24)] pt-8 sm:mt-28 sm:flex sm:items-end sm:justify-between sm:gap-10">
               <div>
-                <p className="eyebrow text-[#B49459]">{copy.contactLabel}</p>
+                <h2 id="privacy-next-step" data-reading-stop tabIndex={-1} className="eyebrow text-[#B49459]">
+                  {copy.contactLabel}
+                </h2>
                 <p className="mt-4 max-w-xl text-base leading-8 text-[#A6A39A]">
                   {copy.contactBody}{" "}
                   <a

@@ -614,9 +614,34 @@ async function verifySkipLinks(path) {
   }
 }
 
+async function verifyPrivacyReading(path) {
+  const zh = path === "/zh";
+  const privacyPath = `${zh ? path : ""}/privacy`;
+  const section = "privacy-companies";
+  const viewport = { width: 740, height: 190 };
+  await visit(privacyPath, "privacy language handoff", {
+    reducedMotion: "reduce", viewport,
+  }, (page) => verifyReadingLanguage(page, zh, "/privacy", section));
+  passed += 1;
+  await visit(`${privacyPath}#${section}`, "script-free privacy section landing", {
+    javaScriptEnabled: false, reducedMotion: "reduce", viewport,
+  }, async (page) => {
+    const heading = await page.locator(`h2#${section}:target`).evaluate((target) => {
+      const title = target.getBoundingClientRect();
+      return {
+        belowHeader: title.top >= document.querySelector(".site-header").getBoundingClientRect().bottom,
+        fullyVisible: title.bottom <= innerHeight,
+      };
+    });
+    assert.deepEqual(heading, { belowHeader: true, fullyVisible: true });
+  });
+  passed += 1;
+}
+
 async function verifyChromium() {
   for (const path of routes) {
     await verifySkipLinks(path);
+    await verifyPrivacyReading(path);
     await visit(path, "high-contrast mobile menu", {
       forcedColors: "active", viewport: { width: 740, height: 190 },
     }, verifyMobileMenu);
@@ -682,6 +707,7 @@ try {
   if (webkitOnly) {
     for (const path of routes) {
       await verifySkipLinks(path);
+      await verifyPrivacyReading(path);
       await verifyNativeNavigation(path);
       await verifyDesktopPortfolio(path);
       passed += 1;
