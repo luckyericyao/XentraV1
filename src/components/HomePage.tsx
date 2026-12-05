@@ -23,6 +23,7 @@ export function HomePage({ locale }: HomePageProps) {
     <>
       <StructuredData locale={locale} />
       <Header
+        skipTargetId="hero-title"
         navItems={content.navItems}
         languageSwitch={content.languageSwitch}
       />
@@ -47,6 +48,8 @@ export function HomePage({ locale }: HomePageProps) {
               </p>
               <h1
                 id="hero-title"
+                data-skip-target
+                tabIndex={-1}
                 className="hero-title reveal reveal-delay-1 max-w-5xl text-balance"
               >
                 {content.hero.titleLines

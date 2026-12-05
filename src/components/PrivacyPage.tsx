@@ -174,6 +174,7 @@ export function PrivacyPage({ locale }: PrivacyPageProps) {
     <>
       <Header
         homeHref={copy.homeHref}
+        skipTargetId="privacy-title"
         navItems={[{ label: copy.homeLabel, href: copy.homeHref }]}
         languageSwitch={{
           label: copy.languageLabel,
@@ -198,6 +199,8 @@ export function PrivacyPage({ locale }: PrivacyPageProps) {
               <p className="eyebrow mb-6 text-[#C6A15B]">{copy.eyebrow}</p>
               <h1
                 id="privacy-title"
+                data-skip-target
+                tabIndex={-1}
                 className="font-serif text-balance text-5xl font-normal leading-[0.98] sm:text-6xl lg:text-8xl"
               >
                 {copy.title}

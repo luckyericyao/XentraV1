@@ -7,6 +7,7 @@ import { getReadingHash, getReadingMarker } from "@/lib/reading-position";
 
 type HeaderProps = {
   homeHref?: string;
+  skipTargetId: string;
   navItems: { label: string; href: string }[];
   languageSwitch: { label: string; href: string; lang: string };
 };
@@ -31,7 +32,7 @@ function MenuIcon({ open = false }: { open?: boolean }) {
   );
 }
 
-export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderProps) {
+export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwitch }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState("");
   const [readingHash, setReadingHash] = useState("");
@@ -172,7 +173,8 @@ export function Header({ homeHref = "#top", navItems, languageSwitch }: HeaderPr
   return (
     <>
       <a
-        href="#top"
+        href={`#${skipTargetId}`}
+        data-skip-link
         data-navigation-background
         onKeyDown={(event) => {
           if (event.key === " " && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {

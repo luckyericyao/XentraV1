@@ -277,9 +277,12 @@ function assertSecurityHeaders(result, label) {
   );
 }
 
-function assertAccessibleSurface(html, label) {
-  assertIncludes(html, 'href="#top"', `${label} skip link`);
-  assertIncludes(html, 'tabindex="-1"', `${label} main focus target`);
+function assertAccessibleSurface(html, label, titleId) {
+  const skipLink = html.match(/<a\b[^>]*\sdata-skip-link(?=[\s=>])[^>]*>/)?.[0] || "";
+  const heading = html.match(/<h1\b[^>]*\sdata-skip-target(?=[\s=>])[^>]*>/)?.[0] || "";
+  assertIncludes(skipLink, `href="#${titleId}"`, `${label} skip link`);
+  assertIncludes(heading, `id="${titleId}"`, `${label} skip destination`);
+  assertIncludes(heading, 'tabindex="-1"', `${label} focusable skip destination`);
   assertIncludes(
     html,
     'aria-controls="mobile-navigation"',
@@ -437,7 +440,7 @@ function verifyPage(result, locale) {
   const privacyPath = isChinese ? "/zh/privacy" : "/privacy";
   assertStatus(result, 200, label);
   assertIncludes(contentType(result), "text/html", `${label} content type`);
-  assertAccessibleSurface(result.body, label);
+  assertAccessibleSurface(result.body, label, "hero-title");
   assertIncludes(result.body, `<html lang="${expectedLang}"`, `${label} lang`);
   assertIncludes(result.body, `<title>${pageTitle}</title>`, `${label} metadata title`);
   for (const marker of heroTitleMarkers) {
@@ -662,6 +665,7 @@ function verifyPrivacyPage(result, locale) {
 
   assertStatus(result, 200, label);
   assertIncludes(contentType(result), "text/html", `${label} content type`);
+  assertAccessibleSurface(result.body, label, "privacy-title");
   assertIncludes(result.body, `<html lang="${expectedLang}"`, `${label} lang`);
   assertIncludes(result.body, title, `${label} title`);
   assertIncludes(result.body, evidence, `${label} data note`);
@@ -769,7 +773,7 @@ function verifyFounderLetter(result, locale) {
 
   assertStatus(result, 200, label);
   assertIncludes(contentType(result), "text/html", `${label} content type`);
-  assertAccessibleSurface(result.body, label);
+  assertAccessibleSurface(result.body, label, "letter-title");
   assertIncludes(result.body, `<html lang="${expectedLang}"`, `${label} lang`);
   assertIncludes(result.body, `<title>${pageTitle}</title>`, `${label} metadata title`);
   assertIncludes(

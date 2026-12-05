@@ -532,6 +532,38 @@ async function verifyRecovery(page, zh) {
   await followFocusedLink(page, home);
 }
 
+async function verifySkipToTitle(page, titleId) {
+  const skip = page.locator("a[data-skip-link]");
+  assert.equal(await skip.getAttribute("href"), `#${titleId}`);
+  await page.keyboard.press(linkTab);
+  assert.equal(await skip.evaluate((link) => link === document.activeElement && link.matches(":focus-visible")), true);
+  await page.keyboard.press("Enter");
+  const deadline = Date.now() + 10_000;
+  let landed = false;
+  let landing;
+  // Script-free WebKit may not deliver an animation frame after native navigation.
+  do {
+    landing = await page.locator("main h1[data-skip-target]").evaluate((title) => {
+      const heading = title.getBoundingClientRect();
+      return {
+        hash: location.hash,
+        focus: document.activeElement.id,
+        title: title.id,
+        opacity: getComputedStyle(title).opacity,
+        aboveTitle: heading.top - document.querySelector(".site-header").getBoundingClientRect().bottom,
+        visibleTitle: Math.min(heading.bottom, innerHeight) - heading.top,
+      };
+    });
+    landed = landing.hash === `#${titleId}` && landing.focus === titleId && landing.title === titleId &&
+      landing.opacity === "1" && landing.aboveTitle >= 4 && landing.visibleTitle >= 36;
+    if (!landed) await delay(60);
+  } while (!landed && Date.now() < deadline);
+  assert.ok(landed, `Skip link did not land on the visible title: ${JSON.stringify(landing)}`);
+  await assertFocusRing(page);
+  await page.keyboard.press(linkTab);
+  assert.equal(await page.evaluate(() => document.activeElement.matches("main a[href]")), true);
+}
+
 let passed = 0;
 let enlargedTextBrowser;
 
@@ -570,8 +602,21 @@ async function verifyNativeNavigation(path) {
   passed += 1;
 }
 
+async function verifySkipLinks(path) {
+  const prefix = path === "/zh" ? path : "";
+  for (const [destination, titleId] of [[path, "hero-title"], [`${prefix}/letter`, "letter-title"], [`${prefix}/privacy`, "privacy-title"]]) {
+    for (const javaScriptEnabled of [true, false]) {
+      await visit(destination, javaScriptEnabled ? "short keyboard skip link" : "script-free short keyboard skip link", {
+        javaScriptEnabled, viewport: { width: 740, height: 190 },
+      }, (page) => verifySkipToTitle(page, titleId));
+      passed += 1;
+    }
+  }
+}
+
 async function verifyChromium() {
   for (const path of routes) {
+    await verifySkipLinks(path);
     await visit(path, "high-contrast mobile menu", {
       forcedColors: "active", viewport: { width: 740, height: 190 },
     }, verifyMobileMenu);
@@ -636,6 +681,7 @@ async function verifyChromium() {
 try {
   if (webkitOnly) {
     for (const path of routes) {
+      await verifySkipLinks(path);
       await verifyNativeNavigation(path);
       await verifyDesktopPortfolio(path);
       passed += 1;

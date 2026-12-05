@@ -199,6 +199,7 @@ export function FounderLetterPage({ locale }: FounderLetterPageProps) {
       />
       <Header
         homeHref={copy.homeHref}
+        skipTargetId="letter-title"
         navItems={copy.navItems}
         languageSwitch={copy.languageSwitch}
       />
@@ -218,6 +219,8 @@ export function FounderLetterPage({ locale }: FounderLetterPageProps) {
                 <p className="eyebrow mb-7 text-[#C6A15B]">{copy.eyebrow}</p>
                 <h1
                   id="letter-title"
+                  data-skip-target
+                  tabIndex={-1}
                   aria-label={copy.title}
                   className={`letter-title max-w-5xl font-serif font-normal ${
                     locale === "zh"
