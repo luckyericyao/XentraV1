@@ -77,6 +77,15 @@ body > footer {
   z-index: 1;
 }
 
+@media (width < 40rem), (any-pointer: coarse) {
+  body > footer a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 .site-header {
   transition:
     background-color 500ms ease,

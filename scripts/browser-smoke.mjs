@@ -638,10 +638,34 @@ async function verifyPrivacyReading(path) {
   passed += 1;
 }
 
+async function verifyFooterTouchTargets(path) {
+  const prefix = path === "/zh" ? path : "";
+  for (const [destination, linkCount] of [[path, 7], [`${prefix}/letter`, 2], [`${prefix}/privacy`, 1]]) {
+    await visit(destination, "narrow script-free footer targets", {
+      javaScriptEnabled: false, hasTouch: true, reducedMotion: "reduce", viewport: { width: 320, height: 640 },
+    }, async (page) => {
+      const layout = await page.locator("footer a[href]").evaluateAll((links) => ({
+        targets: links.map((link) => {
+          const { width, height } = link.getBoundingClientRect();
+          return { href: link.getAttribute("href"), width, height };
+        }),
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      }));
+      assert.equal(layout.targets.length, linkCount);
+      assert.equal(layout.overflow, false);
+      for (const target of layout.targets) {
+        assert.ok(target.width >= 44 && target.height >= 44, JSON.stringify(target));
+      }
+    });
+    passed += 1;
+  }
+}
+
 async function verifyChromium() {
   for (const path of routes) {
     await verifySkipLinks(path);
     await verifyPrivacyReading(path);
+    await verifyFooterTouchTargets(path);
     await visit(path, "high-contrast mobile menu", {
       forcedColors: "active", viewport: { width: 740, height: 190 },
     }, verifyMobileMenu);
@@ -708,6 +732,7 @@ try {
     for (const path of routes) {
       await verifySkipLinks(path);
       await verifyPrivacyReading(path);
+      await verifyFooterTouchTargets(path);
       await verifyNativeNavigation(path);
       await verifyDesktopPortfolio(path);
       passed += 1;
