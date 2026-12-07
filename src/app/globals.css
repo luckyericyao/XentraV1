@@ -384,7 +384,7 @@ details[open] .disclosure-icon {
 
 @media (min-width: 1024px) {
   .section-band {
-    padding-block: 6.5rem;
+    --section-band-inset: 6.5rem;
   }
 
   .section-title {
@@ -451,6 +451,10 @@ details[open] .disclosure-icon {
 }
 
 @media (max-height: 260px) {
+  #portfolio:target {
+    scroll-margin-top: calc(-1 * var(--section-band-inset) - 2rem);
+  }
+
   .portfolio-chapter:target {
     scroll-margin-top: calc(-1 * var(--portfolio-chapter-inset) - 1rem);
   }

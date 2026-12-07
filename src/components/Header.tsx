@@ -83,7 +83,7 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
 
   useEffect(() => {
     const readingSections = Array.from(document.querySelectorAll<HTMLElement>(
-      "main > section[id], main .portfolio-chapter[id], main [data-reading-stop][id]",
+      "main section[id], main .portfolio-chapter[id], main [data-reading-stop][id]",
     ));
     const disclosures = readingSections.filter((section) => section instanceof HTMLDetailsElement);
     const readId = (section: HTMLElement) => {

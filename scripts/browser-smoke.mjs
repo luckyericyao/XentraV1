@@ -390,18 +390,18 @@ async function followFocusedLink(page, path) {
   if (expectedRevision) assert.equal(await response.headerValue("x-xentra-revision"), expectedRevision, path);
 }
 
-async function verifyChapterLanding(page, chapterId) {
+async function verifyChapterLanding(page, chapterId, heading = "h3") {
   const deadline = Date.now() + 10_000;
   let layout;
   do {
-    layout = await page.evaluate((id) => {
-      const title = document.getElementById(id)?.querySelector("h3")?.getBoundingClientRect();
+    layout = await page.evaluate(({ id, heading }) => {
+      const title = document.getElementById(id)?.querySelector(heading)?.getBoundingClientRect();
       const header = document.querySelector("header")?.getBoundingClientRect();
       return {
         titleTop: title?.top, titleBottom: title?.bottom, headerBottom: header?.bottom,
         viewportHeight: innerHeight, viewportWidth: innerWidth, scrollWidth: document.documentElement.scrollWidth,
       };
-    }, chapterId);
+    }, { id: chapterId, heading });
     if (layout.titleTop >= layout.headerBottom && layout.titleBottom < layout.viewportHeight &&
       layout.scrollWidth === layout.viewportWidth) return;
     // Poll from Node; animation frames can stall after a script-free cross-document jump.
@@ -437,6 +437,21 @@ function verifyScriptFreeChapterLanguage(path, short = false) {
       await verifyChapterLanding(page, chapterId);
       currentPath = alternate;
     }
+  });
+}
+
+function verifyShortPortfolioReturn(path) {
+  return visit(`${path}#ai-agent-coach-chapter`, "short keyboard return to group architecture", {
+    javaScriptEnabled: false, reducedMotion: "reduce", viewport: { width: 740, height: 190 },
+  }, async (page) => {
+    const back = page.locator('#ai-agent-coach-chapter nav a[href="#portfolio"]');
+    await back.scrollIntoViewIfNeeded();
+    await back.focus();
+    assert.equal(await back.evaluate((link) => link === document.activeElement), true);
+    await page.keyboard.press("Enter");
+    await page.waitForURL(new URL(`${path}#portfolio`, base).href);
+    await verifyChapterLanding(page, "portfolio", "#portfolio-title");
+    assert.equal(await page.locator("#portfolio").evaluate((target) => target === document.activeElement), true);
   });
 }
 
@@ -681,6 +696,8 @@ async function verifyChromium() {
     passed += 1;
     await verifyScriptFreeChapterLanguage(path, true);
     passed += 1;
+    await verifyShortPortfolioReturn(path);
+    passed += 1;
     await verifyDirectionsNavigation(path);
     await visit(`${path}#companies`, "mobile menu browser history", {
       reducedMotion: "reduce", viewport: { width: 390, height: 844 },
@@ -745,6 +762,8 @@ try {
       await verifyScriptFreeChapterLanguage(path);
       passed += 1;
       await verifyScriptFreeChapterLanguage(path, true);
+      passed += 1;
+      await verifyShortPortfolioReturn(path);
       passed += 1;
       await verifyDirectionsNavigation(path);
     }

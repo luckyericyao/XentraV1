@@ -31,13 +31,13 @@ export function PortfolioChapters({
   const alternateLanguage = languageSwitch.lang === "en" ? "English" : "中文";
 
   return (
-    <section
-      id="portfolio"
-      tabIndex={-1}
-      aria-labelledby="portfolio-title"
-      className="border-b border-[#2A2D33] bg-[#070809] text-[#F2EFE8]"
-    >
-      <div className="section-band px-5 sm:px-8">
+    <div className="border-b border-[#2A2D33] bg-[#070809] text-[#F2EFE8]">
+      <section
+        id="portfolio"
+        tabIndex={-1}
+        aria-labelledby="portfolio-title"
+        className="section-band px-5 sm:px-8"
+      >
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-8 lg:grid-cols-[0.9fr_0.7fr] lg:items-end">
             <div>
@@ -146,7 +146,7 @@ export function PortfolioChapters({
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <div>
         {companies.map((company, index) => {
@@ -369,6 +369,6 @@ export function PortfolioChapters({
           );
         })}
       </div>
-    </section>
+    </div>
   );
 }
