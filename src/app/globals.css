@@ -450,6 +450,12 @@ details[open] .disclosure-icon {
   background-size: 112px 112px;
 }
 
+@media (max-height: 260px) {
+  .portfolio-chapter:target {
+    scroll-margin-top: calc(-1 * var(--portfolio-chapter-inset) - 1rem);
+  }
+}
+
 .portfolio-chapter[data-portfolio-tone="steel"] .portfolio-chapter-field {
   background:
     radial-gradient(circle at 78% 20%, rgba(143, 167, 192, 0.13), transparent 34rem),

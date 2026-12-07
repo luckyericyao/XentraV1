@@ -170,7 +170,7 @@ export function PortfolioChapters({
               tabIndex={-1}
               data-portfolio-tone={tone.tone}
               aria-labelledby={`${company.slug}-chapter-title`}
-              className="portfolio-chapter relative isolate overflow-clip border-t border-[#2A2D33] px-5 py-16 sm:px-8 sm:py-20 lg:flex lg:min-h-[100svh] lg:flex-col lg:items-center lg:py-24"
+              className="portfolio-chapter relative isolate overflow-clip border-t border-[#2A2D33] px-5 py-[var(--portfolio-chapter-inset)] [--portfolio-chapter-inset:4rem] sm:px-8 sm:[--portfolio-chapter-inset:5rem] lg:flex lg:min-h-[100svh] lg:flex-col lg:items-center lg:[--portfolio-chapter-inset:6rem]"
             >
               <div className="portfolio-chapter-field" aria-hidden="true" />
               <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 sm:gap-14 lg:grid-cols-[0.72fr_1.28fr] lg:items-center xl:gap-20">

@@ -410,10 +410,14 @@ async function verifyChapterLanding(page, chapterId) {
   assert.fail(`${chapterId}: title is not fully visible without horizontal overflow: ${JSON.stringify(layout)}`);
 }
 
-function verifyScriptFreeChapterLanguage(path) {
-  return visit(path, "script-free chapter language links", {
-    javaScriptEnabled: false, reducedMotion: "reduce", viewport: { width: 320, height: 640 },
+function verifyScriptFreeChapterLanguage(path, short = false) {
+  const firstChapterId = `${companies[0].slug}-chapter`;
+  const entry = short ? `${path}#${firstChapterId}` : path;
+  return visit(entry, short ? "short script-free chapter language links" : "script-free chapter language links", {
+    javaScriptEnabled: false, reducedMotion: "reduce",
+    viewport: short ? { width: 740, height: 190 } : { width: 320, height: 640 },
   }, async (page) => {
+    if (short) await verifyChapterLanding(page, firstChapterId);
     let currentPath = path;
     for (const { slug, name } of companies) {
       const zh = currentPath === "/zh";
@@ -675,6 +679,8 @@ async function verifyChromium() {
     passed += 1;
     await verifyScriptFreeChapterLanguage(path);
     passed += 1;
+    await verifyScriptFreeChapterLanguage(path, true);
+    passed += 1;
     await verifyDirectionsNavigation(path);
     await visit(`${path}#companies`, "mobile menu browser history", {
       reducedMotion: "reduce", viewport: { width: 390, height: 844 },
@@ -737,6 +743,8 @@ try {
       await verifyDesktopPortfolio(path);
       passed += 1;
       await verifyScriptFreeChapterLanguage(path);
+      passed += 1;
+      await verifyScriptFreeChapterLanguage(path, true);
       passed += 1;
       await verifyDirectionsNavigation(path);
     }
