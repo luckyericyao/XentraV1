@@ -535,6 +535,7 @@ async function verifyRecovery(page, zh) {
   const home = zh ? "/zh" : "/";
   const alternate = zh ? "/" : "/zh";
   assert.equal(await page.locator("html").getAttribute("lang"), zh ? "zh-CN" : "en");
+  await assertTouchTargets(page, ".recovery-header a[href], .recovery-home", 3);
 
   await page.keyboard.press(linkTab);
   const skip = page.locator('.recovery-skip[href="#not-found-title"]');
@@ -673,24 +674,33 @@ async function verifyPrivacyReading(path) {
   passed += 1;
 }
 
-async function verifyFooterTouchTargets(path) {
+async function assertTouchTargets(page, selector, linkCount) {
+  const layout = await page.locator(selector).evaluateAll((links) => ({
+    targets: links.map((link) => {
+      const { width, height } = link.getBoundingClientRect();
+      return { href: link.getAttribute("href"), width, height };
+    }),
+    overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  }));
+  assert.equal(layout.targets.length, linkCount);
+  assert.equal(layout.overflow, false);
+  for (const target of layout.targets) {
+    assert.ok(target.width >= 44 && target.height >= 44, JSON.stringify(target));
+  }
+}
+
+async function verifyTouchTargets(path) {
   const prefix = path === "/zh" ? path : "";
-  for (const [destination, linkCount] of [[path, 7], [`${prefix}/letter`, 2], [`${prefix}/privacy`, 1]]) {
-    await visit(destination, "narrow script-free footer targets", {
+  for (const [destination, linkCount, evidence, evidenceCount] of [
+    [path, 7, ".portfolio-evidence figcaption a[href]", 3],
+    [`${prefix}/letter`, 2, "section:has(#letter-proof-title) a[href]", 12],
+    [`${prefix}/privacy`, 1],
+  ]) {
+    await visit(destination, "narrow script-free touch targets", {
       javaScriptEnabled: false, hasTouch: true, reducedMotion: "reduce", viewport: { width: 320, height: 640 },
     }, async (page) => {
-      const layout = await page.locator("footer a[href]").evaluateAll((links) => ({
-        targets: links.map((link) => {
-          const { width, height } = link.getBoundingClientRect();
-          return { href: link.getAttribute("href"), width, height };
-        }),
-        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      }));
-      assert.equal(layout.targets.length, linkCount);
-      assert.equal(layout.overflow, false);
-      for (const target of layout.targets) {
-        assert.ok(target.width >= 44 && target.height >= 44, JSON.stringify(target));
-      }
+      await assertTouchTargets(page, "footer a[href]", linkCount);
+      if (evidence) await assertTouchTargets(page, evidence, evidenceCount);
     });
     passed += 1;
   }
@@ -700,7 +710,7 @@ async function verifyChromium() {
   for (const path of routes) {
     await verifySkipLinks(path);
     await verifyPrivacyReading(path);
-    await verifyFooterTouchTargets(path);
+    await verifyTouchTargets(path);
     await visit(path, "high-contrast mobile menu", {
       forcedColors: "active", viewport: { width: 740, height: 190 },
     }, verifyMobileMenu);
@@ -773,7 +783,7 @@ try {
       passed += 1;
       await verifySkipLinks(path);
       await verifyPrivacyReading(path);
-      await verifyFooterTouchTargets(path);
+      await verifyTouchTargets(path);
       await verifyNativeNavigation(path);
       await verifyDesktopPortfolio(path);
       passed += 1;

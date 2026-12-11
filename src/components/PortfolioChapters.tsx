@@ -251,6 +251,7 @@ export function PortfolioChapters({
                       </span>
                       <a
                         href={company.evidence.sourceHref}
+                        data-touch-target
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${copy.evidenceSourceLabel}: ${company.title} (${externalLinkLabel})`}

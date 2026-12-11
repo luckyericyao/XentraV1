@@ -378,6 +378,7 @@ export function FounderLetterPage({ locale }: FounderLetterPageProps) {
                         <a
                           key={item.label}
                           href={item.href}
+                          data-touch-target
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${item.label} (${copy.proof.externalLinkLabel})`}
@@ -392,6 +393,7 @@ export function FounderLetterPage({ locale }: FounderLetterPageProps) {
                     </div>
                     <a
                       href={`${copy.homeHref}#${company.slug}-chapter`}
+                      data-touch-target
                       className="group mt-4 inline-flex min-h-9 items-center gap-3 text-sm font-medium text-[#F2EFE8] transition hover:text-[#C6A15B]"
                     >
                       {copy.proof.chapterLabel}

@@ -78,7 +78,8 @@ body > footer {
 }
 
 @media (width < 40rem), (any-pointer: coarse) {
-  body > footer a {
+  body > footer a,
+  a[data-touch-target] {
     display: inline-flex;
     align-items: center;
     min-width: 44px;
