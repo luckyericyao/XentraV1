@@ -536,19 +536,35 @@ async function verifyRecovery(page, zh) {
   const alternate = zh ? "/" : "/zh";
   assert.equal(await page.locator("html").getAttribute("lang"), zh ? "zh-CN" : "en");
 
-  await page.keyboard.press("Tab");
-  const skip = page.locator('.recovery-skip[href="#not-found-main"]');
+  await page.keyboard.press(linkTab);
+  const skip = page.locator('.recovery-skip[href="#not-found-title"]');
   assert.equal(await skip.evaluate((link) => link === document.activeElement && link.matches(":focus-visible")), true);
   await page.keyboard.press("Enter");
-  await page.waitForFunction(() => location.hash === "#not-found-main" &&
-    document.activeElement?.id === "not-found-main");
+  await page.waitForURL(new URL(`${new URL(page.url()).pathname}#not-found-title`, base).href);
+  const landing = await page.locator("#not-found-title").evaluate((title) => {
+    const bounds = title.getBoundingClientRect();
+    return {
+      focused: document.activeElement === title,
+      visibleHeight: Math.min(innerHeight, bounds.bottom) - Math.max(0, bounds.top),
+      lineHeight: parseFloat(getComputedStyle(title).lineHeight),
+    };
+  });
+  assert.ok(landing.focused && landing.visibleHeight >= landing.lineHeight - 1, JSON.stringify(landing));
+  await assertFocusRing(page);
 
   assert.equal(await page.locator("header a[hreflang]").getAttribute("href"), alternate);
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(linkTab);
   const recovery = page.locator(".recovery-home");
   assert.equal(await recovery.getAttribute("href"), home);
   assert.equal(await recovery.evaluate((link) => link === document.activeElement), true);
   await followFocusedLink(page, home);
+}
+
+function verifyRecoveryViewport(path, viewport, engine = browser) {
+  const zh = path === "/zh";
+  return visit(`${zh ? "/zh" : ""}/smoke-missing-route/browser-recovery`, "script-free 404 recovery", {
+    javaScriptEnabled: false, reducedMotion: "reduce", viewport,
+  }, (page) => verifyRecovery(page, zh), 404, engine);
 }
 
 async function verifySkipToTitle(page, titleId) {
@@ -710,9 +726,7 @@ async function verifyChromium() {
       passed += 1;
     }
     const zh = path === "/zh";
-    await visit(`${zh ? "/zh" : ""}/smoke-missing-route/browser-recovery`, "script-free 404 recovery", {
-      javaScriptEnabled: false, reducedMotion: "reduce", viewport: { width: 390, height: 844 },
-    }, (page) => verifyRecovery(page, zh), 404);
+    await verifyRecoveryViewport(path, { width: 390, height: 844 });
     passed += 1;
     for (const [name, suffix, section, width, expanded] of [
       ["portfolio language handoff", "", "localhost-chapter", 390, false],
@@ -727,6 +741,8 @@ async function verifyChromium() {
   }
   enlargedTextBrowser = await chromium.launch({ executablePath, args: ["--blink-settings=defaultFontSize=32"] });
   for (const path of routes) {
+    await verifyRecoveryViewport(path, { width: 740, height: 190 }, enlargedTextBrowser);
+    passed += 1;
     await visit(path, "large-text mobile menu", {
       forcedColors: "active", reducedMotion: "reduce", viewport: { width: 740, height: 190 },
     }, async (page) => {
@@ -753,6 +769,8 @@ async function verifyChromium() {
 try {
   if (webkitOnly) {
     for (const path of routes) {
+      await verifyRecoveryViewport(path, { width: 740, height: 190 });
+      passed += 1;
       await verifySkipLinks(path);
       await verifyPrivacyReading(path);
       await verifyFooterTouchTargets(path);

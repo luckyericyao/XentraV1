@@ -50,14 +50,14 @@ export function notFoundResponse(locale: Locale) {
 </head>
 <body class="recovery-document">
   <div class="recovery-page">
-    <a href="#not-found-main" class="recovery-skip">${copy.skipLabel}</a>
+    <a href="#not-found-title" class="recovery-skip">${copy.skipLabel}</a>
     <header class="recovery-header">
       <a href="${copy.homeHref}" class="recovery-brand">Xentra</a>
       <a href="${copy.alternateHref}" hreflang="${copy.alternateLang}" lang="${copy.alternateLang}" aria-label="${copy.alternateName}" class="recovery-link">${copy.alternateLabel}</a>
     </header>
     <main id="not-found-main" tabindex="-1" class="recovery-main" aria-labelledby="not-found-title" aria-describedby="not-found-body">
       <p class="recovery-eyebrow">${copy.eyebrow}</p>
-      <h1 id="not-found-title">${copy.title}</h1>
+      <h1 id="not-found-title" tabindex="-1">${copy.title}</h1>
       <p id="not-found-body">${copy.body}</p>
       <a href="${copy.homeHref}" class="recovery-link recovery-home">${copy.homeLabel}</a>
     </main>

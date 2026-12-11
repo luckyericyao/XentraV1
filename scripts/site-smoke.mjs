@@ -961,7 +961,8 @@ function verifyNotFound(result, locale) {
   assertIncludes(html, 'name="robots" content="noindex"', `${label} indexing policy`);
   assertIncludes(html, 'href="/not-found.css"', `${label} recovery stylesheet`);
   assertIncludes(html, isChinese ? "页面不存在" : "Page not found", `${label} rendered copy`);
-  assertIncludes(html, 'href="#not-found-main"', `${label} skip link`);
+  assertIncludes(html, 'href="#not-found-title"', `${label} skip link`);
+  assertIncludes(html, '<h1 id="not-found-title" tabindex="-1">', `${label} skip focus target`);
   assertIncludes(html, '<main id="not-found-main" tabindex="-1"', `${label} main focus target`);
   assertIncludes(html, `href="${isChinese ? "/zh" : "/"}"`, `${label} localized home link`);
   assertIncludes(html, `href="${isChinese ? "/" : "/zh"}"`, `${label} alternate home link`);
