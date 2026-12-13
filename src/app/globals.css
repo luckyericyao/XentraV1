@@ -223,7 +223,8 @@ summary:focus-visible {
   outline-offset: 4px;
 }
 
-.portfolio-evidence > a:focus-visible,
+.portfolio-evidence figure > a:focus-visible,
+.portfolio-evidence summary:focus-visible,
 .portfolio-evidence li > a:focus-visible,
 .mobile-navigation-fallback a:focus-visible,
 #mobile-navigation a:focus-visible {
@@ -285,9 +286,8 @@ details[open] .disclosure-icon {
 
 .hero-title {
   font-family: var(--font-newsreader), Georgia, serif;
-  font-size: 2.25rem;
   font-weight: 400;
-  line-height: 0.98;
+  line-height: 1.04;
 }
 
 .section-band {
@@ -316,8 +316,7 @@ details[open] .disclosure-icon {
 
 .cjk .hero-title {
   font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
-  font-size: 2.85rem;
-  line-height: 1.06;
+  line-height: 1.18;
 }
 
 .cjk .letter-title {
@@ -336,84 +335,13 @@ details[open] .disclosure-icon {
   line-height: 1.3;
 }
 
-.cjk-hero {
-  justify-content: flex-start;
-  padding-top: 4.5rem;
-  padding-bottom: 3rem;
-}
-
-.cjk-hero-subtitle {
-  word-break: keep-all;
-}
-
-@media (max-width: 359px) {
-  .cjk .hero-title {
-    font-size: 2.5rem;
-  }
-}
-
-@media (min-width: 360px) {
-  .hero-title {
-    font-size: 2.75rem;
-  }
-}
-
-@media (min-width: 480px) {
-  .hero-title {
-    font-size: 3.6rem;
-  }
-}
-
 @media (min-width: 640px) {
-  .section-title {
-    font-size: 2.5rem;
-  }
-
-  .hero-title {
-    font-size: 5rem;
-  }
-
-  .cjk .hero-title {
-    font-size: 4.6rem;
-  }
-
-  .cjk-hero {
-    padding-top: 5rem;
-    padding-bottom: 3.5rem;
-  }
+  .section-title { font-size: 2.5rem; }
 }
 
 @media (min-width: 1024px) {
-  .section-band {
-    --section-band-inset: 6.5rem;
-  }
-
-  .section-title {
-    font-size: 3rem;
-  }
-
-  .hero-title {
-    font-size: 6rem;
-  }
-
-  .cjk .hero-title {
-    font-size: clamp(4.6rem, 7vw, 6.2rem);
-  }
-
-  .cjk-hero {
-    padding-top: 4.25rem;
-    padding-bottom: 3.25rem;
-  }
-}
-
-@media (min-width: 1536px) {
-  .hero-title {
-    font-size: 6.8rem;
-  }
-
-  .cjk .hero-title {
-    font-size: 6.8rem;
-  }
+  .section-band { --section-band-inset: 6.5rem; }
+  .section-title { font-size: 3rem; }
 }
 
 .hero-color-field {
@@ -486,38 +414,8 @@ details[open] .disclosure-icon {
   }
 }
 
-@media (min-width: 1024px) {
-  .portfolio-evidence {
-    transform: perspective(1800px) rotateY(-1.35deg);
-    transform-origin: center right;
-  }
-}
-
-.reveal {
-  animation: reveal-up 1050ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.reveal-delay-1 {
-  animation-delay: 120ms;
-}
-
-.reveal-delay-2 {
-  animation-delay: 240ms;
-}
-
-.reveal[data-skip-target]:is(:focus, :target) {
-  animation: none;
-}
-
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.example-workflow {
+  background: linear-gradient(120deg, #1a222c, #101419);
 }
 
 @keyframes rise-in {
@@ -576,4 +474,64 @@ details[open] .disclosure-icon {
     scroll-behavior: auto !important;
     transition: none !important;
   }
+}
+
+.brand-link::before {
+  content: "";
+  width: 28px;
+  height: 28px;
+  background: center / contain no-repeat url("/favicon.svg");
+  margin-right: 8px;
+}
+.opening-layout {
+  display: grid;
+  position: relative;
+  align-items: center;
+  padding-block: clamp(2rem, 5vh, 5rem);
+}
+.decision-graph { width: 100%; height: auto; }
+.opening-index { display: grid; border-top: 1px solid #403a30; }
+.opening-index a + a { border-top: 1px solid var(--border); }
+#contact, #model { --section-band-inset: clamp(3rem, 5vw, 5.25rem); }
+.opening .text-balance { text-wrap: balance; }
+[data-company-card]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+#thesis { --section-band-inset: 4rem; }
+#companies { --section-band-inset: 2rem; }
+#portfolio { --section-band-inset: 3.5rem; }
+.founder-quote { font-family: var(--font-newsreader), Georgia, serif; }
+.cjk .founder-quote { font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif; }
+@media (width >= 48rem) {
+  .opening-layout { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); min-height: min(72svh, 47rem); }
+  .hero-title { font-size: clamp(3rem, 5.75vw, 5.4rem); letter-spacing: -.025em; }
+  .cjk .hero-title { font-size: clamp(3rem, 6.3vw, 5.9rem); letter-spacing: 0; }
+  .decision-graph { max-height: min(62svh, 32rem); }
+  .opening-index { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3vw; }
+  .opening-index a { padding-block: 1.4rem; }
+  .brand-link::before { width: 32px; height: 32px; }
+  .opening-index a + a { border: none; }
+}
+@media (width < 48rem) {
+  .decision-graph {
+    position: absolute;
+    right: -4rem;
+    top: -2rem;
+    width: 17rem;
+    opacity: .18;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .opening-layout { isolation: isolate; padding-block: 3.4rem 2.25rem; }
+  .hero-title { font-size: clamp(2.12rem, 10.3vw, 4rem); }
+  .cjk .hero-title { font-size: clamp(2.35rem, 11.5vw, 4.6rem); }
+  .opening-index a { padding-block: .85rem; }
+  #thesis, #portfolio { --section-band-inset: 2.5rem; }
+}
+@media (max-width: 359px) {
+  .brand-link::before { display: none; }
+  .opening-layout { padding-block: 2rem; }
+}
+
+@media (width < 40rem) {
+  .portfolio-evidence li a { min-height: 3.25rem; }
+  .opening a[href="#companies"] { padding-inline: 1rem; gap: .75rem; }
 }

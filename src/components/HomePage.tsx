@@ -14,10 +14,9 @@ type HomePageProps = {
 
 export function HomePage({ locale }: HomePageProps) {
   const content = siteContent[locale];
-  const publicEvidenceCount = content.companies.items.reduce(
-    (total, company) => total + company.evidence.proof.length,
-    0,
-  );
+  const zh = locale === "zh";
+  const companies = content.companies.items;
+  const travel = companies.find((company) => company.slug === "localhost");
 
   return (
     <>
@@ -33,299 +32,64 @@ export function HomePage({ locale }: HomePageProps) {
         lang={content.lang}
         className={locale === "zh" ? "cjk" : undefined}
       >
-        <section
-          aria-labelledby="hero-title"
-          className={`relative isolate flex min-h-[calc(90svh-4rem)] overflow-hidden bg-[#070809] px-5 py-16 text-[#F2EFE8] sm:px-8 lg:py-12 ${locale === "zh" ? "cjk-hero" : ""}`}
-        >
+        <section aria-labelledby="hero-title" className="opening relative isolate overflow-hidden bg-background px-5 sm:px-8">
           <div className="hero-color-field" aria-hidden="true" />
-          <DecisionGraph />
-          <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-center">
-            <div className="max-w-6xl">
-              <p
-                className={`eyebrow reveal text-[#C6A15B] ${locale === "zh" ? "mb-5 lg:mb-6" : "mb-8 lg:mb-6"}`}
-              >
-                {content.hero.eyebrow}
-              </p>
-              <h1
-                id="hero-title"
-                data-skip-target
-                tabIndex={-1}
-                className="hero-title reveal reveal-delay-1 max-w-5xl text-balance"
-              >
-                {content.hero.titleLines
-                  ? content.hero.titleLines.map((line) => (
-                      <span key={line} className="block">
-                        {line}
-                      </span>
-                    ))
-                  : content.hero.title}
-              </h1>
-              {content.hero.subtitle ? (
-                <p
-                  className={`reveal reveal-delay-2 max-w-4xl text-pretty text-2xl font-medium text-[#F2EFE8] sm:text-3xl sm:leading-10 ${locale === "zh" ? "cjk-hero-subtitle mt-5 leading-8" : "mt-7 leading-8"}`}
-                >
-                  {content.hero.subtitle}
+          <div className="relative mx-auto max-w-7xl">
+            <div className="opening-layout">
+              <div className="min-w-0">
+                <p className="eyebrow mb-6 flex items-center gap-3 text-brass">
+                  <span className="h-px w-8 bg-current" aria-hidden="true" />
+                  {content.hero.eyebrow}
                 </p>
-              ) : null}
-              <div
-                className={`reveal reveal-delay-2 max-w-3xl text-[#A6A39A] ${locale === "zh" ? "mt-6 space-y-3 text-[15px] leading-6 sm:text-base sm:leading-7" : "mt-9 space-y-5 text-base leading-7 sm:text-lg sm:leading-8 lg:mt-7"}`}
-              >
-                {content.hero.body.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
-              {content.hero.note ? (
-                <p
-                  className={`eyebrow reveal reveal-delay-2 text-[#C6A15B] ${locale === "zh" ? "mt-5" : "mt-8 lg:mt-6"}`}
-                >
-                  {content.hero.note}
+                <h1 id="hero-title" data-skip-target tabIndex={-1} className="hero-title text-balance">
+                  {content.hero.titleLines?.map((line) => (
+                    <span key={line} className="block">{line}</span>
+                  )) ?? content.hero.title}
+                </h1>
+                <p className="mt-6 max-w-[34rem] whitespace-pre-line text-balance text-base leading-7 text-[#c4c0b7] sm:text-lg sm:leading-8">
+                  {content.hero.body}
                 </p>
-              ) : null}
-              <div
-                className={`flex flex-col gap-3 sm:flex-row ${locale === "zh" ? "mt-7 lg:mt-8" : "mt-11 lg:mt-8"}`}
-              >
-                <a
-                  href={content.hero.primaryHref}
-                  className="inline-flex justify-center rounded-md border border-[rgba(198,161,91,0.46)] bg-[#101214] px-6 py-3 text-sm font-medium text-[#F2EFE8] shadow-[0_18px_55px_rgba(0,0,0,0.28)] transition hover:border-[#C6A15B] hover:bg-[#17191D]"
-                >
-                  {content.hero.primaryCta}
-                </a>
-                <a
-                  href={content.hero.secondaryHref}
-                  className="inline-flex justify-center rounded-md border border-[#2A2D33] px-6 py-3 text-sm font-medium text-[#A6A39A] transition hover:border-[rgba(198,161,91,0.36)] hover:text-[#F2EFE8]"
-                >
-                  {content.hero.secondaryCta}
-                </a>
-              </div>
-            </div>
-            <div className="hero-register mt-8 border-t border-[#2A2D33] pt-5 lg:mt-6 lg:grid lg:grid-cols-[1fr_auto] lg:items-start lg:gap-8">
-              <div className="grid grid-cols-3 gap-4">
-                {content.hero.ledger.map((item) => (
-                  <div key={item.label} className="min-w-0">
-                    <p className="font-serif text-2xl font-normal leading-none text-[#F2EFE8] sm:text-3xl">
-                      {item.value}
-                    </p>
-                    <p className="mt-2 max-w-[12rem] text-[10px] font-semibold uppercase leading-4 tracking-[0.12em] text-[#8D97A5] sm:text-[11px]">
-                      {item.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              {content.hero.tags.length ? (
-                <div className="eyebrow mt-6 flex flex-wrap gap-x-4 gap-y-2 text-[#9B978E] lg:mt-0 lg:max-w-lg lg:justify-end lg:border-l lg:border-[#2A2D33] lg:pl-6 lg:pt-1">
-                  {content.hero.tags.map((tag, index) => (
-                    <span key={tag} className="contents">
-                      {index > 0 ? <span aria-hidden="true">/</span> : null}
-                      <span>{tag}</span>
-                    </span>
-                  ))}
+                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2 sm:mt-9">
+                  <a href={content.hero.primaryHref} className="inline-flex min-h-12 items-center gap-5 rounded-sm bg-[#debf87] px-5 text-sm font-semibold text-[#171410] transition hover:bg-[#f1d4a2]">
+                    {content.hero.primaryCta}<span aria-hidden="true">↓</span>
+                  </a>
+                  <a href={content.hero.secondaryHref} className="inline-flex min-h-11 items-center gap-3 text-sm text-ivory underline decoration-[#77684e] underline-offset-8 hover:text-brass">{content.hero.secondaryCta}</a>
                 </div>
-              ) : null}
+              </div>
+              <DecisionGraph />
             </div>
-          </div>
-        </section>
-
-        <section
-          id="thesis"
-          tabIndex={-1}
-          aria-labelledby="thesis-title"
-          className="section-band relative border-y border-[#2A2D33] bg-[#101214] px-5 text-[#F2EFE8] sm:px-8"
-        >
-          <div className="pointer-events-none absolute inset-x-0 top-0 px-5 pt-4 sm:px-8">
-            <p className="eyebrow mx-auto max-w-7xl text-[#C6A15B]">
-              {content.thesis.eyebrow}
-            </p>
-          </div>
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-[0.88fr_1.12fr] lg:items-start">
-              <div>
-                <h2
-                  id="thesis-title"
-                  className="section-title"
-                >
-                  {content.thesis.title}
-                </h2>
-                {content.thesis.body ? (
-                  <div className="mt-8 space-y-4 text-base leading-7 text-[#A6A39A] sm:text-lg sm:leading-8">
-                    {content.thesis.body.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-              <div>
-                <ol className="border-y border-[#2A2D33]">
-                  {content.thesis.points.map((item, index) => (
-                    <li
-                      key={item.title}
-                      className="scroll-rise grid grid-cols-[2.5rem_1fr] gap-4 border-b border-[#2A2D33] py-5 last:border-b-0 sm:grid-cols-[3.5rem_1fr] sm:py-6"
-                    >
-                      <span className="eyebrow pt-1 text-[#B49459]">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <div>
-                        <p className="text-base font-semibold leading-6 text-[#F2EFE8]">
-                          {item.title}
-                        </p>
-                        {item.body ? (
-                          <p className="mt-3 text-sm leading-6 text-[#A6A39A]">
-                            {item.body}
-                          </p>
-                        ) : null}
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-                {content.thesis.closing ? (
-                  <div className="mt-8 max-w-3xl space-y-4 border-t border-[#2A2D33] pt-7 text-base leading-8 text-[#A6A39A]">
-                    {content.thesis.closing.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {content.build ? (
-          <section
-            id="build"
-            aria-labelledby="build-title"
-            className="border-y border-[#2A2D33] bg-[#070809] px-5 py-14 text-[#F2EFE8] sm:px-8 sm:py-16 lg:py-20"
-          >
-            <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
-              <div>
-                <p className="eyebrow mb-4 text-[#C6A15B]">
-                  {content.build.eyebrow}
-                </p>
-                <h2
-                  id="build-title"
-                  aria-label={content.build.title}
-                  className="max-w-xl text-balance text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl"
-                >
-                  {content.build.titleLines
-                    ? content.build.titleLines.map((line) => (
-                        <span key={line} className="block">
-                          {line}
-                        </span>
-                      ))
-                    : content.build.title}
-                </h2>
-              </div>
-              <div className="border-l border-[#2A2D33] pl-5">
-                <div className="grid gap-4 text-sm leading-7 text-[#A6A39A] sm:text-base sm:leading-7 lg:grid-cols-2 lg:gap-8">
-                  {content.build.body.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
-                </div>
-                {content.build.signature ? (
-                  <div className="mt-6 flex flex-col gap-4 border-t border-[#2A2D33] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="eyebrow flex items-center gap-3 text-[#B49459]">
-                      <span
-                        aria-hidden="true"
-                        className="block h-px w-8 bg-[#8E7445]"
-                      />
-                      <span>{content.build.signature}</span>
-                    </p>
-                    {content.build.letterLabel && content.build.letterHref ? (
-                      <a
-                        href={content.build.letterHref}
-                        className="group inline-flex items-center gap-3 text-sm font-medium text-[#A6A39A] transition hover:text-[#F2EFE8]"
-                      >
-                        {content.build.letterLabel}
-                        <span
-                          aria-hidden="true"
-                          className="text-[#B49459] transition group-hover:translate-x-1"
-                        >
-                          &#8594;
-                        </span>
-                      </a>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        <section
-          id="companies"
-          tabIndex={-1}
-          aria-labelledby="companies-title"
-          className="section-band border-y border-[#2A2D33] bg-[#101214] px-5 text-[#F2EFE8] sm:px-8"
-        >
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.78fr)] lg:items-end lg:gap-16">
-              <div>
-                <p className="eyebrow mb-5 text-[#C6A15B]">
-                  {content.companies.eyebrow}
-                </p>
-                <h2
-                  id="companies-title"
-                  className="section-title"
-                >
-                  {content.companies.title}
-                </h2>
-              </div>
-              <div className="max-w-xl space-y-4 text-base leading-7 text-[#A6A39A]">
-                {content.companies.body.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-                {content.companies.principles ? (
-                  <p className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-[#8D97A5]">
-                    {content.companies.principles.map((principle, index) => (
-                      <span key={principle} className="contents">
-                        {index > 0 ? (
-                          <span aria-hidden="true" className="text-[#B49459]">
-                            /
-                          </span>
-                        ) : null}
-                        <span>{principle}</span>
-                      </span>
-                    ))}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-            <div className="mt-16 grid gap-5 lg:grid-cols-3">
-              {content.companies.items.map((company, index) => (
-                <CompanyCard
-                  key={company.title}
-                  index={index}
-                  {...company}
-                  chapterHref={`#${company.slug}-chapter`}
-                  chapterLabel={content.companies.chapterLabel}
-                  evidenceLabel={content.portfolio.evidenceLabel}
-                  evidenceVerifiedLabel={content.portfolio.evidenceVerifiedLabel}
-                  decision={company.evidence.decision}
-                  decisionLabel={content.companies.decisionLabel}
-                  showSummary={false}
-                  showDetails={false}
-                  visitLabel={content.companies.visitLabel}
-                  externalLinkLabel={content.companies.externalLinkLabel}
-                  detailsLabel={content.companies.detailsLabel}
-                  useCasesLabel={content.companies.useCasesLabel}
-                />
+            <div className="opening-index" aria-label={content.companies.title} role="group">
+              {companies.map((company, i) => (
+                <a key={company.slug} href={`#${company.slug}-chapter`}
+                  className="group flex min-w-0 items-center gap-4 hover:text-brass">
+                  <span className="text-xs tabular-nums text-brass" aria-hidden="true">0{i+1}</span>
+                  <span className="min-w-0">
+                    <span className="block text-lg font-medium leading-tight sm:text-xl">{company.title}</span>
+                    <span className="mt-1 block text-sm text-muted">{company.vertical}</span>
+                  </span>
+                  <span aria-hidden="true" className="ml-auto text-xl text-[#b4a686] transition-transform group-hover:translate-y-1">↘</span>
+                </a>
               ))}
             </div>
-            <div className="mt-8 grid gap-3 border-t border-[#2A2D33] pt-5 md:grid-cols-[auto_1fr] md:items-start md:gap-8">
-              <p className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-2 text-[#8D97A5]">
-                <span>{content.portfolio.evidenceLabel}</span>
-                <span aria-hidden="true" className="text-[#B49459]">
-                  /
-                </span>
-                <span>
-                  {String(publicEvidenceCount).padStart(2, "0")} {content.portfolio.evidenceCountLabel}
-                </span>
-                <span aria-hidden="true" className="text-[#B49459]">
-                  /
-                </span>
-                <span>{content.portfolio.evidenceVerifiedLabel}</span>
-              </p>
-              <p className="max-w-2xl text-xs leading-5 text-[#8D97A5] md:justify-self-end md:text-right">
-                {content.portfolio.evidenceNote}
-              </p>
+          </div>
+        </section>
+        <section id="thesis" tabIndex={-1} aria-labelledby="thesis-title" className="section-band bg-surface px-5 sm:px-8">
+          <div className="mx-auto grid max-w-7xl gap-5 lg:grid-cols-[1fr_1.5fr] lg:items-center">
+            <div>
+              <p className="eyebrow mb-5 text-brass">{content.thesis.eyebrow}</p>
+              <h2 id="thesis-title" className="section-title">{content.thesis.title}</h2>
+            </div>
+            <p className="max-w-2xl text-pretty text-lg leading-8 text-[#cfccc4] lg:text-xl lg:leading-9">{content.thesis.body}</p>
+          </div>
+        </section>
+
+        <section id="companies" tabIndex={-1} aria-labelledby="companies-title" className="section-band bg-surface px-5 sm:px-8">
+          <div className="mx-auto max-w-7xl">
+            <h2 id="companies-title" className="section-title">{content.companies.title}</h2>
+            <div className="mt-6 grid lg:mt-10 lg:grid-cols-3 lg:gap-10">
+              {companies.map((company) => (
+                <CompanyCard key={company.slug} company={company} copy={content.companies} />
+              ))}
             </div>
           </div>
         </section>
@@ -334,7 +98,6 @@ export function HomePage({ locale }: HomePageProps) {
           companies={content.companies.items}
           copy={content.portfolio}
           languageSwitch={content.languageSwitch}
-          chapterLabel={content.companies.chapterLabel}
           visitLabel={content.companies.visitLabel}
           externalLinkLabel={content.companies.externalLinkLabel}
         />
@@ -358,8 +121,77 @@ export function HomePage({ locale }: HomePageProps) {
               </h2>
             </div>
             <OperatingFlow steps={content.model.steps} />
+            {travel?.routes && (
+              <a className="mt-4 inline-flex min-h-11 items-center gap-3 text-sm text-brass hover:text-ivory"
+                href={travel.routes} target="_blank" rel="noopener noreferrer">
+                {zh ? "查看 Localhost 公开路线（英文）" : "Compare routes on Localhost Global"}
+                <span aria-hidden="true">↗</span><span className="sr-only">{content.companies.externalLinkLabel}</span>
+              </a>
+            )}
           </div>
         </section>
+
+        {content.build ? (
+          <section
+            id="build"
+            aria-labelledby="build-title"
+            className="border-y border-[#2A2D33] bg-[#070809] px-5 py-14 text-[#F2EFE8] sm:px-8 sm:py-16 lg:py-20"
+          >
+            <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
+              <div>
+                <p className="eyebrow mb-4 text-[#C6A15B]">
+                  {content.build.eyebrow}
+                </p>
+                <h2
+                  id="build-title"
+                  aria-label={content.build.title}
+                  className="founder-quote max-w-xl text-balance text-3xl font-normal leading-tight sm:text-4xl lg:text-5xl"
+                >
+                  {content.build.titleLines
+                    ? content.build.titleLines.map((line) => (
+                        <span key={line} className="block">
+                          {line}
+                        </span>
+                      ))
+                    : content.build.title}
+                </h2>
+              </div>
+              <div className="border-l border-[#2A2D33] pl-5">
+                <div className="max-w-xl text-pretty text-base leading-8 text-[#c4c0b7] lg:text-lg">
+                  {content.build.body.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
+                {content.build.signature ? (
+                  <div className="mt-6 flex flex-col gap-4 border-t border-[#2A2D33] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="eyebrow flex items-center gap-3 text-[#B49459]">
+                      <span
+                        aria-hidden="true"
+                        className="block h-px w-8 bg-[#8E7445]"
+                      />
+                      <span>{content.build.signature}</span>
+                    </p>
+                    {content.build.letterLabel && content.build.letterHref ? (
+                      <a
+                        href={content.build.letterHref}
+                        data-touch-target
+                        className="group inline-flex min-h-11 items-center gap-3 text-sm font-medium text-[#A6A39A] transition hover:text-[#F2EFE8]"
+                      >
+                        {content.build.letterLabel}
+                        <span
+                          aria-hidden="true"
+                          className="text-[#B49459] transition group-hover:translate-x-1"
+                        >
+                          &#8594;
+                        </span>
+                      </a>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         <section
           id="contact"
@@ -377,37 +209,27 @@ export function HomePage({ locale }: HomePageProps) {
                   {content.contact.title}
                 </h2>
               </div>
-              {content.contact.body ? (
-                <div className="max-w-xl space-y-4 text-base leading-7 text-[#A6A39A]">
-                  {content.contact.body.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-
-            <div className="mt-12 border-t border-[#2A2D33] pt-6">
-              <p id="contact-pathways-title" className="eyebrow text-[#B49459]">
-                {content.contact.pathwaysLabel}
-              </p>
-              <p id="contact-pathways-note" className="mt-3 max-w-2xl text-sm leading-6 text-[#A6A39A]">
+              <p id="contact-pathways-note" className="max-w-xl text-base leading-7 text-muted">
                 {content.contact.intakeNote}
               </p>
+            </div>
+
+            <div className="mt-8">
               <div
                 role="group"
-                aria-labelledby="contact-pathways-title"
+                aria-label={content.contact.pathwaysLabel}
                 aria-describedby="contact-pathways-note"
                 className="mt-6 grid border-y border-[#2A2D33] md:grid-cols-3"
               >
                 {content.contact.pathways.map((pathway, index) => (
                   <div
                     key={pathway.title}
-                    className="min-w-0 border-b border-[#2A2D33] py-7 last:border-b-0 md:border-b-0 md:border-r md:px-7 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
+                    className="min-w-0 border-b border-[#2A2D33] py-5 last:border-b-0 md:border-b-0 md:border-r md:px-7 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
                   >
                     <p className="eyebrow text-[#8D97A5]">
                       {String(index + 1).padStart(2, "0")} / {pathway.audience}
                     </p>
-                    <h3 className="mt-5 text-xl font-medium leading-7 text-[#F2EFE8]">
+                    <h3 className="mt-3 text-xl font-medium leading-7 text-[#F2EFE8]">
                       {pathway.title}
                     </h3>
                     <p className="mt-3 max-w-sm text-sm leading-6 text-[#A6A39A]">
@@ -455,8 +277,10 @@ export function HomePage({ locale }: HomePageProps) {
               </details>
             ) : null}
 
-            <div className="mt-9 grid gap-9 md:grid-cols-[1.4fr_1fr] md:gap-20">
-              <div>
+            <div className="mt-9 grid gap-6 md:grid-cols-2 md:gap-20">
+              {content.contact.contactExternal ? (
+                <p className="max-w-md text-base leading-7 text-muted">{content.contact.channelNote}</p>
+              ) : <div>
                 <p className="eyebrow mb-4 text-[#B49459]">{content.contact.bodyPrefix}</p>
                 <ContactActions
                   href={content.contact.contactHref}
@@ -466,20 +290,22 @@ export function HomePage({ locale }: HomePageProps) {
                   external={content.contact.contactExternal}
                   externalLinkLabel={content.contact.externalLinkLabel}
                 />
-              </div>
+              </div>}
               <div>
                 <p className="eyebrow mb-3 text-[#B49459]">{content.contact.companiesLabel}</p>
                 <div className="grid">
                   {content.companies.items.map((company) => (
                     <a
                       key={`${company.slug}-contact`}
-                      href={company.href}
+                      href={company.task.href}
+                      data-company-task={company.slug}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${company.title} (${content.companies.externalLinkLabel})`}
-                      className="group inline-flex min-h-11 items-center justify-between border-b border-[#2A2D33] text-sm text-[#A6A39A] transition last:border-b-0 hover:text-[#F2EFE8]"
+                      aria-label={`${company.title} · ${company.task.label} (${content.companies.externalLinkLabel})`}
+                      className="group inline-flex min-h-14 items-center gap-3 border-b border-[#2A2D33] text-sm text-[#A6A39A] transition last:border-b-0 hover:text-[#F2EFE8]"
                     >
-                      {company.title}
+                      <span className="mr-auto text-ivory">{company.title}</span>
+                      <span>{company.task.label}</span>
                       <span aria-hidden="true" className="text-[#B49459] transition group-hover:translate-x-1">&#8599;</span>
                     </a>
                   ))}

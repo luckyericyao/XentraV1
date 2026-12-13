@@ -1,3 +1,4 @@
+import { BusinessExample } from "@/components/BusinessExample";
 import Image from "next/image";
 import { getCompanyTone } from "@/lib/company-tone";
 import type { Company, SiteContent } from "@/lib/content";
@@ -6,7 +7,6 @@ type PortfolioChaptersProps = {
   companies: Company[];
   copy: SiteContent["portfolio"];
   languageSwitch: SiteContent["languageSwitch"];
-  chapterLabel: string;
   visitLabel: string;
   externalLinkLabel: string;
 };
@@ -24,7 +24,6 @@ export function PortfolioChapters({
   companies,
   copy,
   languageSwitch,
-  chapterLabel,
   visitLabel,
   externalLinkLabel,
 }: PortfolioChaptersProps) {
@@ -54,96 +53,14 @@ export function PortfolioChapters({
             </p>
           </div>
 
-          <div className="mt-12 sm:mt-14">
-            <div className="scroll-rise border-y border-[#2A2D33]">
-              <div className="grid gap-8 border-b border-[#2A2D33] py-8 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-end lg:py-10">
-                <div>
-                  <p className="eyebrow text-[#B49459]">{copy.systemLabel}</p>
-                  <p className="mt-6 font-serif text-5xl font-normal leading-none text-[#F2EFE8] sm:text-6xl">
-                    Xentra
-                  </p>
-                </div>
-                <p className="max-w-lg text-base leading-7 text-[#A6A39A]">
-                  {copy.systemBody}
-                </p>
-              </div>
-              <ol className="grid sm:grid-cols-2 lg:grid-cols-4">
-                {copy.systemItems.map((item, index) => (
-                  <li
-                    key={item.title}
-                    className="group-capability border-b border-[#2A2D33] py-6 last:border-b-0 sm:p-6 sm:[&:nth-child(odd)]:border-r sm:[&:nth-last-child(-n+2)]:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
-                  >
-                    <div className="flex items-center justify-between gap-4">
-                      <h3 className="text-base font-medium text-[#F2EFE8]">
-                        {item.title}
-                      </h3>
-                      <span
-                        aria-hidden="true"
-                        className="text-[11px] tabular-nums text-[#8D97A5]"
-                      >
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <p className="mt-3 max-w-sm text-sm leading-6 text-[#A6A39A]">
-                      {item.body}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            <div
-              aria-hidden="true"
-              className="group-architecture-lines scroll-rise relative block h-10 w-full sm:h-16"
-            >
-              <span className="absolute bottom-0 left-4 top-0 w-px bg-[#2A2D33] sm:hidden" />
-              <span className="absolute left-1/2 top-0 hidden h-8 w-px bg-[#2A2D33] sm:block" />
-              <span className="absolute left-1/6 right-1/6 top-8 hidden h-px bg-[#2A2D33] sm:block" />
-              <span className="absolute bottom-0 left-1/6 top-8 hidden w-px bg-[#2A2D33] sm:block" />
-              <span className="absolute bottom-0 left-1/2 top-8 hidden w-px bg-[#2A2D33] sm:block" />
-              <span className="absolute bottom-0 right-1/6 top-8 hidden w-px bg-[#2A2D33] sm:block" />
-            </div>
-
-            <div className="relative scroll-rise border-y border-[#2A2D33] sm:grid sm:grid-cols-3">
-              <span
-                aria-hidden="true"
-                className="absolute bottom-0 left-4 top-0 w-px bg-[#2A2D33] sm:hidden"
-              />
-              {companies.map((company) => {
-                const tone = getCompanyTone(company.slug);
-
-                return (
-                  <a
-                    key={`${company.slug}-architecture`}
-                    href={`#${company.slug}-chapter`}
-                    aria-label={`${chapterLabel}: ${company.title}`}
-                    className="group relative flex min-w-0 flex-col justify-between border-b border-[#2A2D33] py-6 pl-10 transition hover:bg-[#101214] last:border-b-0 sm:border-b-0 sm:border-r sm:p-6 sm:last:border-r-0"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-4 top-1/2 h-px w-5 bg-[#2A2D33] sm:hidden"
-                    />
-                    <div className="flex items-center justify-between gap-4">
-                      <span className={`eyebrow ${tone.label}`}>
-                        {company.vertical}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={`size-1.5 rounded-full ${tone.dot}`}
-                      />
-                    </div>
-                    <div className="mt-6">
-                      <h3 className="text-xl font-medium text-[#F2EFE8] transition group-hover:text-[#C6A15B]">
-                        {company.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-6 text-[#A6A39A]">
-                        {copy.companyRole}
-                      </p>
-                    </div>
-                  </a>
-                );
-              })}
-            </div>
+          <div className="mt-8 grid border-t border-[#39372f] sm:grid-cols-3">
+            {companies.map((company) => (
+              <a key={company.slug} href={`#${company.slug}-chapter`}
+                className="group flex flex-wrap items-center justify-between gap-2 border-b border-[#2a2d33] py-4 sm:flex-col sm:items-start sm:pr-3">
+                <span className={getCompanyTone(company.slug).label}>{company.title}</span>
+                <span className="text-sm text-muted group-hover:text-ivory">{company.responsibility} ↓</span>
+              </a>
+            ))}
           </div>
         </div>
       </section>
@@ -170,7 +87,7 @@ export function PortfolioChapters({
               tabIndex={-1}
               data-portfolio-tone={tone.tone}
               aria-labelledby={`${company.slug}-chapter-title`}
-              className="portfolio-chapter relative isolate overflow-clip border-t border-[#2A2D33] px-5 py-[var(--portfolio-chapter-inset)] [--portfolio-chapter-inset:4rem] sm:px-8 sm:[--portfolio-chapter-inset:5rem] lg:flex lg:min-h-[100svh] lg:flex-col lg:items-center lg:[--portfolio-chapter-inset:6rem]"
+              className="portfolio-chapter relative isolate overflow-clip border-t border-[#2A2D33] px-5 py-[var(--portfolio-chapter-inset)] [--portfolio-chapter-inset:3rem] sm:px-8 sm:[--portfolio-chapter-inset:4rem] lg:flex lg:flex-col lg:items-center lg:[--portfolio-chapter-inset:3.5rem]"
             >
               <div className="portfolio-chapter-field" aria-hidden="true" />
               <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 sm:gap-14 lg:grid-cols-[0.72fr_1.28fr] lg:items-center xl:gap-20">
@@ -196,37 +113,19 @@ export function PortfolioChapters({
                   <p className="mt-4 max-w-xl text-pretty text-xl leading-8 text-[#F2EFE8] sm:mt-5 sm:text-2xl sm:leading-9">
                     {company.headline}
                   </p>
-                  {company.body?.[0] ? (
-                    <p className="mt-4 max-w-xl text-base leading-7 text-[#A6A39A] sm:mt-6">
-                      {company.body[0]}
-                    </p>
-                  ) : null}
-
-                  <dl className="mt-7 border-y border-[#2A2D33] sm:mt-9">
-                    {[
-                      [copy.audienceLabel, company.evidence.audience],
-                      [copy.decisionLabel, company.evidence.decision],
-                      [copy.deliveryLabel, company.evidence.delivery],
-                    ].map(([label, value]) => (
-                      <div
-                        key={label}
-                        className="grid gap-2 border-b border-[#2A2D33] py-5 last:border-b-0 sm:grid-cols-[6rem_1fr]"
-                      >
-                        <dt className={`eyebrow pt-1 ${tone.label}`}>{label}</dt>
-                        <dd className="text-sm leading-6 text-[#A6A39A]">
-                          {value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-8">
+                  <p className="mt-5 text-base leading-7 text-muted">{company.status}</p>
+                  <a href={company.task.href} target="_blank" rel="noopener noreferrer"
+                    aria-label={`${company.task.label} · ${company.title} (${externalLinkLabel})`}
+                    className={`mt-7 inline-flex min-h-12 items-center gap-4 rounded-sm border px-5 text-base font-medium transition hover:bg-surface-elevated ${tone.border} ${tone.label} ${tone.hover}`}>
+                    {company.task.label}<span aria-hidden="true">↗</span>
+                  </a>
+                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <a
                       href={company.href}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${visitLabel}: ${company.title} (${externalLinkLabel})`}
-                      className={`inline-flex min-h-11 items-center gap-2 rounded-md border ${tone.border} px-5 text-sm font-medium text-[#F2EFE8] transition ${tone.hover} hover:bg-[#17191D]`}
+                      className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-ivory"
                     >
                       {visitLabel}
                       <span aria-hidden="true">&#8599;</span>
@@ -243,59 +142,69 @@ export function PortfolioChapters({
                   </div>
                 </div>
 
-                <figure className="portfolio-evidence overflow-hidden rounded-lg border border-[rgba(242,239,232,0.12)] bg-[#0A0B0C] shadow-[0_32px_120px_rgba(0,0,0,0.36)]">
-                  <figcaption className="flex min-h-12 items-center justify-between gap-4 border-b border-[rgba(242,239,232,0.1)] px-4 py-2 sm:px-5">
-                    <div className="min-w-0">
-                      <span className="block text-xs font-medium text-[#A6A39A]">
-                        {copy.evidenceLabel}
-                      </span>
+                <div className="portfolio-evidence min-w-0 overflow-hidden rounded-sm border border-[#303134] bg-[#0A0B0C]">
+                  <BusinessExample company={company} zh={languageSwitch.lang === "en"} sizes={evidenceSizes} />
+                  <details className="border-t border-[#343537]">
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-5 py-2 text-sm text-muted hover:text-ivory">
+                      {copy.evidenceLabel}
+                      <span aria-hidden="true" className="disclosure-icon text-xl">+</span>
+                    </summary>
+                    <figure>
+                      <figcaption className="flex min-h-12 items-center justify-between gap-4 border-b border-[rgba(242,239,232,0.1)] px-4 py-2 sm:px-5">
+                        <div className="min-w-0">
+                          <span className="block text-xs font-medium text-[#A6A39A]">
+                            {copy.evidenceLabel}
+                          </span>
+                          <a
+                            href={company.evidence.sourceHref}
+                            data-touch-target
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${copy.evidenceSourceLabel}: ${company.title} (${externalLinkLabel})`}
+                            className="inline-flex min-h-8 items-center gap-1 text-xs text-[#A6A39A] underline decoration-[#6F7782] underline-offset-4 hover:text-[#F2EFE8]"
+                          >
+                            {copy.evidenceSourceLabel}
+                            <span aria-hidden="true">&#8599;</span>
+                          </a>
+                        </div>
+                        <span className="flex flex-col items-end gap-1 text-[10px] font-medium leading-none text-[#A6A39A] sm:text-[11px]">
+                          <span className="flex items-center gap-2">
+                            <span
+                              className={`size-1.5 rounded-full ${tone.dot}`}
+                              aria-hidden="true"
+                            />
+                            {company.title}
+                          </span>
+                          <span id={`${company.slug}-capture-date`} className="text-xs font-normal text-[#aab1bc]">
+                            {copy.evidenceVerifiedLabel}
+                          </span>
+                        </span>
+                      </figcaption>
                       <a
-                        href={company.evidence.sourceHref}
-                        data-touch-target
+                        href={company.evidence.image}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${copy.evidenceSourceLabel}: ${company.title} (${externalLinkLabel})`}
-                        className="inline-flex min-h-8 items-center gap-1 text-xs text-[#A6A39A] underline decoration-[#6F7782] underline-offset-4 hover:text-[#F2EFE8]"
+                        aria-label={`${copy.screenshotLabel}: ${company.title} (${externalLinkLabel})`}
+                        aria-describedby={`${company.slug}-evidence-image ${company.slug}-capture-date`}
+                        className="group block overflow-hidden"
                       >
-                        {copy.evidenceSourceLabel}
-                        <span aria-hidden="true">&#8599;</span>
-                      </a>
-                    </div>
-                    <span className="flex flex-col items-end gap-1 text-[10px] font-medium leading-none text-[#A6A39A] sm:text-[11px]">
-                      <span className="flex items-center gap-2">
-                        <span
-                          className={`size-1.5 rounded-full ${tone.dot}`}
-                          aria-hidden="true"
+                        <Image
+                          id={`${company.slug}-evidence-image`}
+                          src={company.evidence.image}
+                          alt={company.evidence.imageAlt}
+                          width={1440}
+                          height={900}
+                          sizes={evidenceSizes}
+                          className="aspect-[8/5] h-auto w-full object-cover transition duration-700 group-hover:scale-[1.012]"
                         />
-                        {company.title}
-                      </span>
-                      <span id={`${company.slug}-capture-date`} className="text-[9px] font-normal text-[#8D97A5] sm:text-[10px]">
-                        {copy.evidenceVerifiedLabel}
-                      </span>
-                    </span>
-                  </figcaption>
-                  <a
-                    href={company.evidence.image}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${copy.screenshotLabel}: ${company.title} (${externalLinkLabel})`}
-                    aria-describedby={`${company.slug}-evidence-image ${company.slug}-capture-date`}
-                    className="group block overflow-hidden"
-                  >
-                    <Image
-                      id={`${company.slug}-evidence-image`}
-                      src={company.evidence.image}
-                      alt={company.evidence.imageAlt}
-                      width={1440}
-                      height={900}
-                      sizes={evidenceSizes}
-                      className="aspect-[8/5] h-auto w-full object-cover transition duration-700 group-hover:scale-[1.012]"
-                    />
-                    <span className="relative flex min-h-11 items-center justify-end gap-2 border-t border-[rgba(242,239,232,0.1)] bg-[#0A0B0C] px-4 text-xs text-[#A6A39A] group-hover:text-[#F2EFE8] sm:px-5">
-                      {copy.screenshotLabel}
-                      <span aria-hidden="true">&#8599;</span>
-                    </span>
-                  </a>
+                        <span className="relative flex min-h-11 items-center justify-end gap-2 border-t border-[rgba(242,239,232,0.1)] bg-[#0A0B0C] px-4 text-xs text-[#A6A39A] group-hover:text-[#F2EFE8] sm:px-5">
+                          {copy.screenshotLabel}
+                          <span aria-hidden="true">&#8599;</span>
+                        </span>
+                      </a>
+                    </figure>
+                    <p className="p-5 text-sm text-muted">{copy.evidenceNote}</p>
+                  </details>
                   <div className="border-t border-[rgba(242,239,232,0.1)]">
                     <ul
                       aria-label={`${company.title}: ${copy.proofLabel}`}
@@ -311,7 +220,7 @@ export function PortfolioChapters({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`${item.label} (${externalLinkLabel})`}
-                            className="group/proof flex min-h-16 w-full items-center gap-3 px-4 py-3 text-xs leading-5 text-[#A6A39A] transition hover:text-[#F2EFE8] sm:px-5"
+                            className="group/proof flex min-h-16 w-full items-center gap-3 px-4 py-3 text-sm leading-5 text-[#d6d3ca] transition hover:text-[#F2EFE8] sm:px-5"
                           >
                             <span
                               aria-hidden="true"
@@ -329,7 +238,7 @@ export function PortfolioChapters({
                       ))}
                     </ul>
                   </div>
-                </figure>
+                </div>
               </div>
               <nav
                 aria-label={`${company.title}: ${copy.chapterNavLabel}`}

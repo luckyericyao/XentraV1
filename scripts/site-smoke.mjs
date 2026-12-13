@@ -221,7 +221,7 @@ function assertHref(html, href, label) {
 }
 
 function assertContactSurface(html, label) {
-  assertIncludes(html, htmlEscape(smokeContactValue), `${label} contact value`);
+  if (smokeContactEmailVerified) assertIncludes(html, htmlEscape(smokeContactValue), `${label} contact value`);
   assertHref(html, smokeContactHref, `${label} configured contact link`);
   if (!smokeContactEmailVerified) {
     assert(!html.includes("mailto:"), `${label}: unexpected email in public-profile mode`);
@@ -333,9 +333,7 @@ function verifyPage(result, locale) {
   const expectedLang = isChinese ? "zh-CN" : "en";
   const canonicalPath = isChinese ? "/zh" : "/";
   const canonicalHref = isChinese ? `${canonicalUrl}/zh` : canonicalUrl;
-  const portfolioTitle = isChinese
-    ? "集团提供方法，业务承担结果。"
-    : "Shared capabilities. Accountable operators.";
+  const portfolioTitle = isChinese ? "谁来核实关键细节？" : "Who checks the details?";
   const heroTitleMarkers = isChinese
     ? ["把复杂市场，", "做成可信系统。"]
     : ["Decision infrastructure for trust-heavy markets."];
@@ -353,39 +351,11 @@ function verifyPage(result, locale) {
   const directionsTitle = isChinese
     ? "从难服务的市场开始。"
     : "The next company starts with a hard-to-serve market.";
-  const companiesTitle = isChinese
-    ? "不同市场，同一套运营逻辑。"
-    : "Different markets. One operating discipline.";
-  const companyPrinciples = isChinese
-    ? ["问题先于技术", "证据先于声量", "交付先于规模"]
-    : [
-        "Problem before technology",
-        "Evidence before reach",
-        "Delivery before scale",
-      ];
-  const companyEntryLabel = isChinese ? "查看业务证据" : "View operating brief";
+  const companiesTitle = isChinese ? "旗下公司" : "Operating companies";
+  const companyEntryLabel = isChinese ? "查看业务详情" : "Explore business";
   const companyCopyMarkers = isChinese
-    ? [
-        "AI Agent Coach 从具体行业和任务出发",
-        "匹配本地主理人，设计私人路线",
-        "将产品清单、替代品、样品、文件和询价整理",
-        "怎样让 AI 真正进入工作，而不是又一个很快被放弃的工具？",
-        "谁能带我进入一个地方，而不是只带我去一串景点？",
-        "哪个产品真正适合实验、可以交付，也经得起核对？",
-      ]
-    : [
-        "How does AI become part of the work, not another tool people stop using?",
-        "Who can help me enter a place without reducing it to a checklist?",
-        "Which option will fit the experiment, arrive, and hold up?",
-      ];
-  const groupCapabilities = isChinese
-    ? ["选择市场", "建立判断产品", "设定验证标准", "搭建公司系统"]
-    : [
-        "Market selection",
-        "Decision products",
-        "Verification design",
-        "Company systems",
-      ];
+    ? ["企业 AI 工作流", "中国私人旅行", "生命科学耗材采购", "客户与教练申请暂未开放", "AI 生成示意图", "只有四天，山西怎么走？"]
+    : ["Enterprise AI", "Private travel in China", "Life science sourcing", "Client and coach applications are closed", "AI illustration", "Four days in Shanxi. What fits?"];
   const publicEvidence = isChinese
     ? [
         "工作流示例",
@@ -415,28 +385,25 @@ function verifyPage(result, locale) {
     : "Screenshots are historical. Product links point to public pages, not a guarantee of access, performance, or endorsement.";
   const contactLabel = isChinese ? "合作对象" : "Who we build with";
   const contactNote = isChinese
-    ? "参与一家公司有三种方式：负责交付、提供判断，或支持长期建设。"
-    : "Three ways to contribute to a vertical company: own delivery, sharpen judgment, or support patient formation.";
+    ? "我们关注能长期参与业务经营、提供专业判断或支持公司成长的伙伴。"
+    : "We welcome operating experience, specialist knowledge and long-term capital.";
   const contactTrustNote = smokeContactEmailVerified
     ? isChinese
       ? "链接会打开邮件客户端，本页不会收集或提交信息。"
       : "This link opens your email client. Nothing is submitted on this site."
     : isChinese
-      ? "该公开档案列出当前业务背后的代码仓库。本页暂不发布未经核验的私下联系渠道。"
-      : "This verified public profile lists the repositories behind the current portfolio. No private contact channel is published on this site.";
+      ? "集团暂未开放合作咨询。具体业务可通过各公司网站了解。"
+      : "Group inquiries are not open yet. The links here lead directly to each company.";
   const contactCtaLabel = smokeContactEmailVerified
     ? isChinese
       ? "邮件联系 Xentra"
       : "Email Xentra"
-    : isChinese
-      ? "查看创始人构建记录"
-      : "Review founder build record";
+    : new URL(smokeContactProfileUrl).hostname === "github.com"
+      ? (isChinese ? "GitHub 公开项目" : "Public projects on GitHub")
+      : (isChinese ? "公开构建记录" : "Public build record");
   const chapterNavMarkers = isChinese
     ? ["返回集团架构", "下一家公司", "运营方法"]
     : ["Back to architecture", "Next company", "Operating model"];
-  const heroLedgerMarkers = isChinese
-    ? ["垂直业务公司", "公开产品入口", "共用运营动作"]
-    : ["operating companies", "public product paths", "shared operating moves"];
   const privacyPath = isChinese ? "/zh/privacy" : "/privacy";
   assertStatus(result, 200, label);
   assertIncludes(contentType(result), "text/html", `${label} content type`);
@@ -446,10 +413,20 @@ function verifyPage(result, locale) {
   for (const marker of heroTitleMarkers) {
     assertIncludes(result.body, marker, `${label} hero positioning`);
   }
-  for (const marker of heroLedgerMarkers) {
-    assertIncludes(result.body, marker, `${label} group register`);
+  const opening = result.body.split("</section>")[0];
+  const contact = result.body.split('<section id="contact"')[1]?.split("</section>")[0] || "";
+  const tasks = [companyEvidenceUrls[0], companyEvidenceUrls[4], companyEvidenceUrls[8]];
+  for (const [index, slug] of portfolioSlugs.entries()) {
+    assertHref(opening, `#${slug}-chapter`, `${label} direct opening link: ${slug}`);
+    assertIncludes(contact, `href="${htmlEscape(tasks[index])}" data-company-task="${slug}"`, `${label} direct business task: ${slug}`);
   }
-  assertIncludes(result.body, ">09<", `${label} public path count`);
+  assert(!opening.includes(">09<"), `${label} link counts do not belong in the opening`);
+  if (!smokeContactEmailVerified) {
+    assert(contact && !contact.includes(htmlEscape(smokeContactProfileUrl)), `${label} build record must stay in footer`);
+    assertIncludes(result.body.split("</header>")[0], isChinese ? "合作" : "Partnerships", `${label} partnership navigation`);
+  } else {
+    assertHref(contact, smokeContactHref, `${label} verified contact action`);
+  }
   assertIncludes(result.body, portfolioTitle, `${label} portfolio`);
   assertIncludes(result.body, buildTitle, `${label} build thesis`);
   assertIncludes(result.body, buildEyebrow, `${label} founder note label`);
@@ -470,9 +447,6 @@ function verifyPage(result, locale) {
   assertIncludes(result.body, 'id="directions-content" data-reading-content="true" tabindex="-1"',
     `${label} focusable native directions link`);
   assertIncludes(result.body, companiesTitle, `${label} company overview`);
-  for (const principle of companyPrinciples) {
-    assertIncludes(result.body, principle, `${label} operating principle`);
-  }
   assertIncludes(result.body, companyEntryLabel, `${label} company entry`);
   for (const id of ["thesis", "companies", "portfolio", "model", "contact"]) {
     assertIncludes(
@@ -486,8 +460,8 @@ function verifyPage(result, locale) {
     const accessibleEntry = `aria-label="${companyEntryLabel}: ${company}"`;
     const entryCount = result.body.split(accessibleEntry).length - 1;
     assert(
-      entryCount >= 2,
-      `${label}: expected overview and architecture links for ${company}`,
+      entryCount === 1,
+      `${label}: expected one labeled overview link for ${company}`,
     );
     assertIncludes(result.body, `<nav aria-label="${company}: ${isChinese ? "章节链接" : "Chapter links"}"`,
       `${label} named chapter navigation for ${company}`);
@@ -506,15 +480,13 @@ function verifyPage(result, locale) {
     );
     assertIncludes(
       result.body,
-      `data-company-decision="${slug}"`,
-      `${label} overview decision question for ${slug}`,
+      `id="${slug}" data-company-card="true"`,
+      `${label} overview reading stop for ${slug}`,
     );
     assertIncludes(result.body, `href="${alternateChapter.path}#${slug}-chapter" hrefLang="${alternateChapter.lang}" lang="${alternateChapter.lang}"`,
       `${label} script-free chapter language link for ${slug}`);
   }
-  for (const capability of groupCapabilities) {
-    assertIncludes(result.body, capability, `${label} group capability`);
-  }
+  assertIncludes(result.body, isChinese ? "人工复核" : "human review", `${label} group responsibility`);
   for (const evidence of publicEvidence) {
     assertIncludes(result.body, evidence, `${label} public evidence`);
   }
@@ -523,16 +495,19 @@ function verifyPage(result, locale) {
     evidenceVerifiedLabel,
     `${label} evidence verification date`,
   );
-  assertIncludes(
-    result.body.replaceAll("<!-- -->", ""),
-    isChinese ? "09 公开产品入口" : "09 public product paths",
-    `${label} aggregate evidence count`,
-  );
+  for (const asset of ["huizhou.webp","bioaxis-illustration.webp"]) {
+    assertIncludes(result.body, encodeURIComponent("/images/portfolio/" + asset), `${label} company visual ${asset}`);
+  }
   assertIncludes(result.body, evidenceNote, `${label} evidence scope`);
   assertIncludes(result.body, contactLabel, `${label} contact`);
   assertIncludes(result.body, contactNote, `${label} contact note`);
   assertIncludes(result.body, contactTrustNote, `${label} contact trust note`);
-  assertIncludes(result.body, contactCtaLabel, `${label} contact CTA`);
+  const footerHtml = result.body.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] || "";
+  assertIncludes(footerHtml, contactCtaLabel, `${label} contact CTA`);
+  assertHref(footerHtml, smokeContactHref, `${label} configured footer link`);
+  if (!smokeContactEmailVerified) {
+    assertIncludes(footerHtml, 'target="_blank"', `${label} external footer links`);
+  }
   assertContactSurface(result.body, label);
   for (const marker of chapterNavMarkers) {
     assertIncludes(result.body, marker, `${label} chapter navigation`);
@@ -621,7 +596,7 @@ function verifyPage(result, locale) {
   }
   assert(webpage?.inLanguage === expectedLang, `${label}: invalid page language`);
   assert(
-    webpage?.dateModified === "2026-11-24",
+    webpage?.dateModified === "2026-12-13",
     `${label}: missing page-modification date`,
   );
   assert(
@@ -679,6 +654,7 @@ function verifyPrivacyPage(result, locale) {
   assertIncludes(result.body, evidence, `${label} data note`);
   assertIncludes(result.body, reviewedLabel, `${label} review date`);
   assertIncludes(result.body, contactSection, `${label} contact disclosure`);
+  assertIncludes(result.body, htmlEscape(smokeContactValue), `${label} published record or email`);
   assertContactSurface(result.body, label);
   assertIncludes(
     result.body,
@@ -861,7 +837,7 @@ function verifyFounderLetter(result, locale) {
     `${label}: invalid publication date`,
   );
   assert(
-    structuredData.dateModified === "2026-11-24",
+    structuredData.dateModified === "2026-12-13",
     `${label}: invalid modified date`,
   );
   assert(
@@ -1240,7 +1216,7 @@ async function run() {
     .map((match) => match[1]);
   for (const path of ["/", "/zh", "/letter", "/zh/letter", "/privacy", "/zh/privacy"]) {
     const entry = sitemapEntries.find((value) => value.includes(`<loc>${canonicalUrl}${path}</loc>`));
-    const modified = path.endsWith("/privacy") ? "2026-08-13" : "2026-11-24";
+    const modified = path.endsWith("/privacy") ? "2026-08-13" : "2026-12-13";
     assert(entry, `Sitemap entry missing: ${path}`);
     assertIncludes(entry, `<lastmod>${modified}T00:00:00.000Z</lastmod>`, `Sitemap page date: ${path}`);
   }

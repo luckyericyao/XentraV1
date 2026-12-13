@@ -14,6 +14,7 @@ export function StructuredData({ locale }: StructuredDataProps) {
   const pageUrl = locale === "zh" ? `${siteUrl}/zh` : `${siteUrl}/`;
   const organizationId = `${siteUrl}/#organization`;
   const websiteId = `${siteUrl}/#website`;
+  const description = content.hero.body.replaceAll("\n", "");
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -24,7 +25,7 @@ export function StructuredData({ locale }: StructuredDataProps) {
         alternateName: "Xentra Operating Group",
         url: siteUrl,
         logo: `${siteUrl}/favicon.svg`,
-        description: content.hero.body[0],
+        description,
         knowsAbout: Array.from(
           new Set([
             ...content.hero.tags,
@@ -58,7 +59,7 @@ export function StructuredData({ locale }: StructuredDataProps) {
         "@id": websiteId,
         name: "Xentra",
         url: siteUrl,
-        description: content.hero.body[0],
+        description,
         publisher: {
           "@id": organizationId,
         },
@@ -69,7 +70,7 @@ export function StructuredData({ locale }: StructuredDataProps) {
         "@id": `${pageUrl}#webpage`,
         name: content.hero.title,
         url: pageUrl,
-        description: content.hero.body[0],
+        description,
         inLanguage: content.lang,
         dateModified: sitePageDates.home,
         isPartOf: {

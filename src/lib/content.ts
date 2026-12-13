@@ -17,19 +17,17 @@ export type Company = {
   slug: string;
   title: string;
   vertical: string;
-  layer?: string;
   headline: string;
-  body?: string[];
-  problem?: string;
-  useCases?: string[];
+  status: string;
+  responsibility: string;
+  task: EvidenceProof;
+  routes?: string;
   href: string;
   evidence: {
     sourceHref: string;
     image: string;
     imageAlt: string;
-    audience: string;
     decision: string;
-    delivery: string;
     proof: EvidenceProof[];
   };
 };
@@ -42,23 +40,14 @@ export type SiteContent = {
     eyebrow: string;
     title: string;
     titleLines?: string[];
-    subtitle?: string;
-    body: string[];
+    body: string;
     primaryCta: string;
     primaryHref: string;
     secondaryCta: string;
     secondaryHref: string;
     tags: string[];
-    ledger: { value: string; label: string }[];
-    note?: string;
   };
-  thesis: {
-    eyebrow: string;
-    title: string;
-    body?: string[];
-    points: { title: string; body?: string }[];
-    closing?: string[];
-  };
+  thesis: { eyebrow: string; title: string; body: string };
   build?: {
     eyebrow: string;
     title: string;
@@ -69,37 +58,22 @@ export type SiteContent = {
     letterHref?: string;
   };
   companies: {
-    eyebrow: string;
     title: string;
-    body: string[];
-    principles?: string[];
     chapterLabel: string;
     visitLabel: string;
     externalLinkLabel: string;
-    detailsLabel: string;
-    useCasesLabel: string;
-    decisionLabel: string;
     items: Company[];
   };
   portfolio: {
     eyebrow: string;
     title: string;
     body: string;
-    systemLabel: string;
-    systemBody: string;
-    systemItems: { title: string; body: string }[];
-    companyRoleLabel: string;
-    companyRole: string;
     evidenceLabel: string;
     evidenceSourceLabel: string;
     screenshotLabel: string;
-    evidenceCountLabel: string;
     evidenceVerifiedLabel: string;
     evidenceNote: string;
     proofLabel: string;
-    audienceLabel: string;
-    decisionLabel: string;
-    deliveryLabel: string;
     chapterNavLabel: string;
     backLabel: string;
     previousLabel: string;
@@ -115,7 +89,6 @@ export type SiteContent = {
     eyebrow: string;
     title: string;
     bodyPrefix: string;
-    body?: string[];
     pathwaysLabel: string;
     intakeNote: string;
     pathways: {
@@ -148,6 +121,7 @@ export type SiteContent = {
 };
 
 const companyLinks = publicCompanyLinks;
+const githubProfile = publicContact.kind === "profile" && new URL(publicContact.href).hostname === "github.com";
 
 const evidenceLinks = {
   agentCoach: {
@@ -171,47 +145,26 @@ export const siteContent: Record<Locale, SiteContent> = {
   en: {
     lang: "en",
     navItems: [
-      { label: "Thesis", href: "#thesis" },
+      { label: "Group", href: "#thesis" },
       { label: "Companies", href: "#companies" },
       { label: "Model", href: "#model" },
-      { label: "Contact", href: "#contact" },
+      { label: "Partnerships", href: "#contact" },
     ],
     languageSwitch: { label: "中文", href: "/zh", lang: "zh-CN" },
     hero: {
-      eyebrow: "Parent operating group",
+      eyebrow: "AI-native operating group",
       title: "Decision infrastructure for trust-heavy markets.",
-      body: [
-        "Xentra builds vertical companies where information is fragmented, trust is expensive, and execution quality determines outcomes.",
-      ],
-      primaryCta: "View companies",
+      body: "Xentra builds shared AI tools and sets standards for human review. Our three companies work directly with customers and deliver the results.",
+      primaryCta: "Explore companies",
       primaryHref: "#companies",
-      secondaryCta: "Contact",
-      secondaryHref: "#contact",
-      tags: ["AI Capability", "Local Access", "Scientific Sourcing"],
-      ledger: [
-        { value: "03", label: "operating companies" },
-        { value: "09", label: "public product paths" },
-        { value: "04", label: "shared operating moves" },
-      ],
-      note: "Information is abundant. Judgment is expensive. Trust is scarce.",
+      secondaryCta: "How we work",
+      secondaryHref: "#model",
+      tags: ["Enterprise AI", "Private travel in China", "Life science sourcing"],
     },
     thesis: {
-      eyebrow: "Thesis",
-      title: "Trust cost is the hidden tax on complex markets.",
-      points: [
-        {
-          title: "Fragmented information",
-          body: "Sources, standards, and signals do not arrive in a usable order.",
-        },
-        {
-          title: "Expensive trust",
-          body: "The real cost sits in knowing which signal deserves belief.",
-        },
-        {
-          title: "Execution quality",
-          body: "The outcome still depends on what happens after the decision.",
-        },
-      ],
+      eyebrow: "Market selection",
+      title: "Why these markets?",
+      body: "Is a release ready? Can a traveler cover this route in four days? Are two supplies interchangeable? In each market, someone with firsthand knowledge needs to check the details before a customer can decide.",
     },
     build: {
       eyebrow: "From the Founder",
@@ -224,40 +177,27 @@ export const siteContent: Record<Locale, SiteContent> = {
       letterHref: "/letter",
     },
     companies: {
-      eyebrow: "Operating Companies",
-      title: "Different markets. One operating discipline.",
-      body: [
-        "Enterprise AI, private travel, and laboratory sourcing. Three distinct businesses, held to the same standard of judgment and delivery.",
-      ],
-      principles: [
-        "Problem before technology",
-        "Evidence before reach",
-        "Delivery before scale",
-      ],
-      chapterLabel: "View operating brief",
+      title: "Operating companies",
+      chapterLabel: "Explore business",
       visitLabel: "Visit site",
       externalLinkLabel: "opens in a new tab",
-      detailsLabel: "Read operating brief",
-      useCasesLabel: "Use cases",
-      decisionLabel: "Decision at stake",
       items: [
         {
           slug: "ai-agent-coach",
           title: "AI Agent Coach",
-          vertical: "AI Capability",
-          layer: "AI capability layer",
-          headline: "For teams adopting AI into real workflows.",
+          vertical: "Enterprise AI workflows",
+          headline: "Explore how teams use AI for a task and where a person needs to review the result.",
+          status: "AgentCoach offers previews. Client and coach applications are closed.",
+          responsibility: "Set review boundaries",
+          task: { label: "Browse workflows", href: evidenceLinks.agentCoach.recipes },
           href: companyLinks.agentCoach,
           evidence: {
             sourceHref: recordedCompanyLinks.agentCoach,
             image: "/images/portfolio/ai-agent-coach.jpg",
             imageAlt:
               "AI Agent Coach homepage showing professional AI coaches organized by industry.",
-            audience: "Professionals and teams working in complex industries.",
             decision:
               "How does AI become part of the work, not another tool people stop using?",
-            delivery:
-              "Sample workflows with inputs, outputs, and review boundaries.",
             proof: [
               {
                 label: "Workflow previews",
@@ -274,20 +214,20 @@ export const siteContent: Record<Locale, SiteContent> = {
         {
           slug: "localhost",
           title: "Localhost",
-          vertical: "Local Access",
-          layer: "Local access layer",
-          headline: "Private cultural travel through trusted local hosts.",
+          vertical: "Private travel in China",
+          headline: "Plan a private journey through China with local hosts who know the places you want to explore.",
+          status: "Browse routes or share your plans with Localhost Global.",
+          responsibility: "Check route and pace",
+          task: { label: "Plan a private trip", href: evidenceLinks.localhost.inquiry },
+          routes: evidenceLinks.localhost.routes,
           href: companyLinks.localhost,
           evidence: {
             sourceHref: recordedCompanyLinks.localhost,
             image: "/images/portfolio/localhost.jpg",
             imageAlt:
               "Localhost Global homepage showing a private China route shaped by local hosts.",
-            audience: "International travelers seeking a private way into China.",
             decision:
               "Who can help me enter a place without reducing it to a checklist?",
-            delivery:
-              "Private route design, host matching, cultural context, and practical support.",
             proof: [
               { label: "Route previews", href: evidenceLinks.localhost.routes },
               {
@@ -304,20 +244,19 @@ export const siteContent: Record<Locale, SiteContent> = {
         {
           slug: "bioaxis",
           title: "BioAxis",
-          vertical: "Scientific Sourcing",
-          layer: "Scientific sourcing layer",
-          headline: "One-stop sourcing intelligence for life science consumables.",
+          vertical: "Life science sourcing",
+          headline: "Compare consumables, request supplier documents and put together a sourcing brief.",
+          status: "Availability and alternatives are reviewed on request.",
+          responsibility: "Check specifications",
+          task: { label: "Start a sourcing request", href: evidenceLinks.bioaxis.quote },
           href: companyLinks.bioaxis,
           evidence: {
             sourceHref: recordedCompanyLinks.bioaxis,
             image: "/images/portfolio/bioaxis.jpg",
             imageAlt:
               "BioAxis homepage showing a structured sourcing request for life science consumables.",
-            audience: "Life science buyers and laboratories sourcing consumables.",
             decision:
               "Which option will fit the experiment, arrive, and hold up?",
-            delivery:
-              "Equivalent review, sample paths, supplier documents, and RFQ-ready briefs.",
             proof: [
               {
                 label: "Availability check",
@@ -335,42 +274,15 @@ export const siteContent: Record<Locale, SiteContent> = {
     },
     portfolio: {
       eyebrow: "Group Architecture",
-      title: "Shared capabilities. Accountable operators.",
-      body: "Xentra centralizes the work that compounds across markets. Each company stays close to its customer and owns delivery.",
-      systemLabel: "Parent operating group",
-      systemBody:
-        "The group owns market selection, technology, and verification standards. Each company owns its customer and delivery.",
-      systemItems: [
-        {
-          title: "Market selection",
-          body: "Find recurring decisions where information is fragmented and execution matters.",
-        },
-        {
-          title: "Decision products",
-          body: "Turn repeated judgment into structured, AI-assisted workflows.",
-        },
-        {
-          title: "Verification design",
-          body: "Define where evidence, experts, and human review must enter.",
-        },
-        {
-          title: "Company systems",
-          body: "Build the product, brand, and operating rhythm around the market.",
-        },
-      ],
-      companyRoleLabel: "Operating company",
-      companyRole: "Owns market, customer, and delivery",
-      evidenceLabel: "Public product evidence",
+      title: "Who checks the details?",
+      body: "Each company applies the group’s review standards to a different decision.",
+      evidenceLabel: "Website archive",
       evidenceSourceLabel: "Screenshot source",
       screenshotLabel: "View full-size screenshot",
-      evidenceCountLabel: "public product paths",
       evidenceVerifiedLabel: `Screenshots: ${portfolioCaptureDate.english}`,
       evidenceNote:
         "Screenshots are historical. Product links point to public pages, not a guarantee of access, performance, or endorsement.",
       proofLabel: "Public product paths",
-      audienceLabel: "Serves",
-      decisionLabel: "Clarifies",
-      deliveryLabel: "Delivers",
       chapterNavLabel: "Chapter links",
       backLabel: "Back to architecture",
       previousLabel: "Previous company",
@@ -378,25 +290,13 @@ export const siteContent: Record<Locale, SiteContent> = {
       modelLabel: "Operating model",
     },
     model: {
-      eyebrow: "Operating Model",
-      title: "Four moves. Repeated across markets.",
+      eyebrow: "Operating model  /  Travel example",
+      title: "Four days in Shanxi. What fits?",
       steps: [
-        {
-          title: "Structure",
-          body: "Turn fragmented information into usable systems.",
-        },
-        {
-          title: "Reason",
-          body: "Compare, filter, match, and prioritize with AI.",
-        },
-        {
-          title: "Verify",
-          body: "Add trusted human context where judgment matters.",
-        },
-        {
-          title: "Execute",
-          body: "Close the loop through real-world execution.",
-        },
+        { title: "Structure", body: "List the arrival city, available days and buildings the traveler wants to see." },
+        { title: "Reason", body: "Use AI to compare daily travel times from Taiyuan and Datong." },
+        { title: "Verify", body: "Ask a local host to check opening hours and how much time each stop needs." },
+        { title: "Deliver", body: "Prepare a day-by-day route and flag arrangements that still need confirmation." },
       ],
     },
     directions: {
@@ -415,13 +315,10 @@ export const siteContent: Record<Locale, SiteContent> = {
     },
     contact: {
       eyebrow: "Partnerships",
-      title: "Build with Xentra.",
-      body: [
-        "We work with operators, specialists, and capital partners who can stay with a market for the long term.",
-      ],
+      title: "Who we work with",
       pathwaysLabel: "Who we build with",
       intakeNote:
-        "Three ways to contribute to a vertical company: own delivery, sharpen judgment, or support patient formation.",
+        "We welcome operating experience, specialist knowledge and long-term capital.",
       pathways: [
         {
           audience: "Operators",
@@ -430,30 +327,30 @@ export const siteContent: Record<Locale, SiteContent> = {
         },
         {
           audience: "Experts",
-          title: "Bring domain judgment.",
+          title: "Review key decisions.",
           body: "For specialists who know where trust, context, and execution break down.",
         },
         {
           audience: "Capital",
-          title: "Back durable verticals.",
-          body: "For capital partners exploring long-term company formation in complex markets.",
+          title: "Invest for the long term.",
+          body: "For investors who can support a company as it develops a new market.",
         },
       ],
-      companiesLabel: "Company inquiries",
+      companiesLabel: "Explore each company",
       bodyPrefix:
         publicContact.kind === "profile"
           ? "Public build record"
           : "Verified public contact",
       ctaLabel:
         publicContact.kind === "profile"
-          ? "Review founder build record"
+          ? (githubProfile ? "Public projects on GitHub" : "Public build record")
           : "Email Xentra",
       contactValue: publicContact.value,
       contactHref: publicContact.href,
       contactExternal: publicContact.opensNewWindow,
       channelNote:
         publicContact.kind === "profile"
-          ? "This verified public profile lists the repositories behind the current portfolio. No private contact channel is published on this site."
+          ? "Group inquiries are not open yet. The links here lead directly to each company."
           : "This link opens your email client. Nothing is submitted on this site.",
       externalLinkLabel: "opens in a new tab",
     },
@@ -469,55 +366,27 @@ export const siteContent: Record<Locale, SiteContent> = {
   zh: {
     lang: "zh-CN",
     navItems: [
-      { label: "理念", href: "#thesis" },
+      { label: "集团", href: "#thesis" },
       { label: "业务", href: "#companies" },
       { label: "方法", href: "#model" },
-      { label: "联系", href: "#contact" },
+      { label: "合作", href: "#contact" },
     ],
     languageSwitch: { label: "EN", href: "/", lang: "en" },
     hero: {
       eyebrow: "AI 原生运营集团",
       title: "把复杂市场，做成可信系统。",
       titleLines: ["把复杂市场，", "做成可信系统。"],
-      subtitle: "Xentra 是一家 AI 原生运营集团。",
-      body: [
-        "我们进入信息很多、判断困难、结果依赖执行的市场，建立垂直运营公司，用 AI 提高判断效率，用真实运营完成交付。",
-      ],
+      body: "Xentra 开发 AI 工具，制定人工复核标准。\n旗下三家公司直接服务客户，对交付负责。",
       primaryCta: "查看业务",
       primaryHref: "#companies",
       secondaryCta: "了解方法",
       secondaryHref: "#model",
-      tags: ["企业 AI 能力", "本地信任网络", "生命科学供应"],
-      ledger: [
-        { value: "03", label: "垂直业务公司" },
-        { value: "09", label: "公开产品入口" },
-        { value: "04", label: "共用运营动作" },
-      ],
-      note: "信息很多。判断很贵。信任很稀缺。",
+      tags: ["企业 AI 工作流", "中国私人旅行", "生命科学耗材采购"],
     },
     thesis: {
-      eyebrow: "集团理念",
-      title: "信息从来不缺，缺的是可信判断。",
-      body: [
-        "很多行业真正缺少的，不是选择，而是可信的判断。",
-      ],
-      points: [
-        {
-          title: "信息多，质量不一。",
-          body: "来源复杂，标准不同，不能直接拿来比较。",
-        },
-        {
-          title: "选择多，信任不足。",
-          body: "真正困难的，是判断谁值得相信。",
-        },
-        {
-          title: "结果取决于执行。",
-          body: "决定之后，仍然要有人把结果交付出来。",
-        },
-      ],
-      closing: [
-        "Xentra 把信息处理、AI 判断、人工验证和现实交付组织在一起。",
-      ],
+      eyebrow: "选择市场",
+      title: "为什么是这三个市场？",
+      body: "新版本能否发布？四天能否走完一条古建路线？两款耗材能否互换？在这三个市场，客户做决定前，都需要熟悉业务的人核实关键细节。",
     },
     build: {
       eyebrow: "创始人手记",
@@ -531,35 +400,25 @@ export const siteContent: Record<Locale, SiteContent> = {
       letterHref: "/zh/letter",
     },
     companies: {
-      eyebrow: "业务布局",
-      title: "不同市场，同一套运营逻辑。",
-      body: [
-        "从企业 AI、私人旅行到生命科学采购，三家业务各自面对客户，共同遵循一套判断与交付标准。",
-      ],
-      principles: ["问题先于技术", "证据先于声量", "交付先于规模"],
-      chapterLabel: "查看业务证据",
+      title: "旗下公司",
+      chapterLabel: "查看业务详情",
       visitLabel: "访问网站",
       externalLinkLabel: "在新窗口打开",
-      detailsLabel: "查看业务说明",
-      useCasesLabel: "适用场景",
-      decisionLabel: "关键问题",
       items: [
         {
           slug: "ai-agent-coach",
           title: "AI Agent Coach",
-          vertical: "企业 AI 能力",
-          headline: "让 AI 真正进入工作流。",
-          body: [
-            "AI Agent Coach 从具体行业和任务出发，为团队提供结合专业经验的 AI 指导，把工具尝试变成可执行的工作方式。",
-          ],
+          vertical: "企业 AI 工作流",
+          headline: "为专业团队拆解任务，标明 AI 可以处理的步骤和需要人复核的部分。",
+          status: "AgentCoach 目前提供示例预览，客户与教练申请暂未开放。",
+          responsibility: "划清复核边界",
+          task: { label: "查看工作流示例", href: evidenceLinks.agentCoach.recipes },
           href: companyLinks.agentCoach,
           evidence: {
             sourceHref: recordedCompanyLinks.agentCoach,
             image: "/images/portfolio/ai-agent-coach.jpg",
             imageAlt: "AI Agent Coach 官网，展示按行业组织的专业 AI 教练。",
-            audience: "面对复杂行业决策的专业人士与团队。",
             decision: "怎样让 AI 真正进入工作，而不是又一个很快被放弃的工具？",
-            delivery: "展示输入、输出与复核边界的工作流示例。",
             proof: [
               { label: "工作流示例", href: evidenceLinks.agentCoach.recipes },
               { label: "客户说明", href: evidenceLinks.agentCoach.clients },
@@ -570,19 +429,18 @@ export const siteContent: Record<Locale, SiteContent> = {
         {
           slug: "localhost",
           title: "Localhost",
-          vertical: "本地信任网络",
-          headline: "重新定义高端私人旅行的本地进入方式。",
-          body: [
-            "Localhost 为希望深入理解中国的国际旅行者，匹配本地主理人，设计私人路线，并提供行程落地支持。",
-          ],
+          vertical: "中国私人旅行",
+          headline: "为来华旅行者设计私人路线，匹配熟悉当地文化的主理人。",
+          status: "可浏览路线，或向 Localhost Global 说明旅行需求。",
+          responsibility: "核对路线与节奏",
+          task: { label: "说明旅行需求", href: evidenceLinks.localhost.inquiry },
+          routes: evidenceLinks.localhost.routes,
           href: companyLinks.localhost,
           evidence: {
             sourceHref: recordedCompanyLinks.localhost,
             image: "/images/portfolio/localhost.jpg",
             imageAlt: "Localhost Global 官网，展示由本地主理人设计的私人中国路线。",
-            audience: "希望以私人方式进入中国的国际旅行者。",
             decision: "谁能带我进入一个地方，而不是只带我去一串景点？",
-            delivery: "私人路线、主理人匹配、文化解释与行程支持。",
             proof: [
               { label: "公开路线样本", href: evidenceLinks.localhost.routes },
               { label: "私人路线需求表", href: evidenceLinks.localhost.inquiry },
@@ -593,19 +451,17 @@ export const siteContent: Record<Locale, SiteContent> = {
         {
           slug: "bioaxis",
           title: "BioAxis",
-          vertical: "生命科学供应",
-          headline: "让生命科学采购更清晰。",
-          body: [
-            "BioAxis 将产品清单、替代品、样品、文件和询价整理成一条清晰的采购路径。",
-          ],
+          vertical: "生命科学耗材采购",
+          headline: "为实验室和采购团队梳理耗材需求，核对替代选项和供应文件。",
+          status: "供货情况与替代方案需逐项核查。",
+          responsibility: "核对规格与文件",
+          task: { label: "填写采购需求", href: evidenceLinks.bioaxis.quote },
           href: companyLinks.bioaxis,
           evidence: {
             sourceHref: recordedCompanyLinks.bioaxis,
             image: "/images/portfolio/bioaxis.jpg",
             imageAlt: "BioAxis 官网，展示生命科学耗材的结构化采购请求。",
-            audience: "采购生命科学耗材的实验室与专业买方。",
             decision: "哪个产品真正适合实验、可以交付，也经得起核对？",
-            delivery: "替代评估、样品路径、供应文件与询价简报。",
             proof: [
               { label: "供货情况核查", href: evidenceLinks.bioaxis.readySupply },
               { label: "替代品评估", href: evidenceLinks.bioaxis.equivalents },
@@ -617,40 +473,14 @@ export const siteContent: Record<Locale, SiteContent> = {
     },
     portfolio: {
       eyebrow: "集团架构",
-      title: "集团提供方法，业务承担结果。",
-      body: "集团建设可跨市场复用的能力；每家公司贴近客户，独立负责市场与交付。",
-      systemLabel: "母公司运营系统",
-      systemBody: "集团负责市场选择、技术建设与验证标准。业务公司负责客户与交付。",
-      systemItems: [
-        {
-          title: "选择市场",
-          body: "寻找信息分散、判断困难且执行决定结果的长期问题。",
-        },
-        {
-          title: "建立判断产品",
-          body: "把反复发生的判断整理成 AI 辅助流程。",
-        },
-        {
-          title: "设定验证标准",
-          body: "明确哪些环节必须引入证据、专家与人工确认。",
-        },
-        {
-          title: "搭建公司系统",
-          body: "围绕具体市场建立产品、品牌与运营节奏。",
-        },
-      ],
-      companyRoleLabel: "业务公司",
-      companyRole: "负责市场、客户与交付",
-      evidenceLabel: "公开业务证据",
+      title: "谁来核实关键细节？",
+      body: "集团制定验证标准，具体的判断由各业务团队负责。",
+      evidenceLabel: "官网存档",
       evidenceSourceLabel: "截图来源",
       screenshotLabel: "查看原图",
-      evidenceCountLabel: "公开产品入口",
       evidenceVerifiedLabel: `截图于 ${portfolioCaptureDate.chinese}`,
       evidenceNote: "截图为历史记录。链接指向公开页面，不代表服务开放、业绩承诺或第三方背书。",
       proofLabel: "公开产品入口",
-      audienceLabel: "服务对象",
-      decisionLabel: "关键判断",
-      deliveryLabel: "实际交付",
       chapterNavLabel: "章节链接",
       backLabel: "返回集团架构",
       previousLabel: "上一家公司",
@@ -658,25 +488,13 @@ export const siteContent: Record<Locale, SiteContent> = {
       modelLabel: "运营方法",
     },
     model: {
-      eyebrow: "运营方法",
-      title: "一套方法，反复进入具体市场。",
+      eyebrow: "运营方法  /  路线示例",
+      title: "只有四天，山西怎么走？",
       steps: [
-        {
-          title: "整理",
-          body: "把分散、难比较的信息整理成可行动的结构。",
-        },
-        {
-          title: "判断",
-          body: "让 AI 承担搜索、匹配、比较和排序。",
-        },
-        {
-          title: "验证",
-          body: "在关键节点保留经验、语境和真实性核验。",
-        },
-        {
-          title: "交付",
-          body: "由垂直业务把建议变成真实结果。",
-        },
+        { title: "整理", body: "列出抵达城市、可用天数和最想看的古建筑。" },
+        { title: "判断", body: "用 AI 比较从太原或大同出发的路线，估算每天的车程。" },
+        { title: "验证", body: "请当地主理人核实开放时间，确认行程能否留出足够的停留时间。" },
+        { title: "交付", body: "整理成逐日路线，单独列出仍待确认的安排。" },
       ],
     },
     directions: {
@@ -695,12 +513,9 @@ export const siteContent: Record<Locale, SiteContent> = {
     },
     contact: {
       eyebrow: "与 Xentra 合作",
-      title: "共同建立长期业务。",
-      body: [
-        "我们寻找真正理解市场，能够长期投入运营、专业判断或资本支持的合作方。",
-      ],
+      title: "我们希望与谁合作",
       pathwaysLabel: "合作对象",
-      intakeNote: "参与一家公司有三种方式：负责交付、提供判断，或支持长期建设。",
+      intakeNote: "我们关注能长期参与业务经营、提供专业判断或支持公司成长的伙伴。",
       pathways: [
         {
           audience: "运营者",
@@ -718,19 +533,19 @@ export const siteContent: Record<Locale, SiteContent> = {
           body: "适合关注垂直业务建设与长期价值的资本伙伴。",
         },
       ],
-      companiesLabel: "具体业务咨询",
+      companiesLabel: "业务入口 · 英文网站",
       bodyPrefix:
         publicContact.kind === "profile" ? "公开构建记录" : "已核验联系入口",
       ctaLabel:
         publicContact.kind === "profile"
-          ? "查看创始人构建记录"
+          ? (githubProfile ? "GitHub 公开项目" : "公开构建记录")
           : "邮件联系 Xentra",
       contactValue: publicContact.value,
       contactHref: publicContact.href,
       contactExternal: publicContact.opensNewWindow,
       channelNote:
         publicContact.kind === "profile"
-          ? "该公开档案列出当前业务背后的代码仓库。本页暂不发布未经核验的私下联系渠道。"
+          ? "集团暂未开放合作咨询。具体业务可通过各公司网站了解。"
           : "链接会打开邮件客户端，本页不会收集或提交信息。",
       externalLinkLabel: "在新窗口打开",
     },

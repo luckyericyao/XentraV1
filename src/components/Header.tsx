@@ -83,8 +83,9 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
 
   useEffect(() => {
     const readingSections = Array.from(document.querySelectorAll<HTMLElement>(
-      "main section[id], main .portfolio-chapter[id], main [data-reading-stop][id]",
+      "main section[id], main [data-company-card][id], main .portfolio-chapter[id], main [data-reading-stop][id]",
     ));
+    const stackedCards = window.matchMedia("(width < 64rem)");
     const disclosures = readingSections.filter((section) => section instanceof HTMLDetailsElement);
     const readId = (section: HTMLElement) => {
       const expandedTarget = section instanceof HTMLDetailsElement && section.open
@@ -135,6 +136,7 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
       const selectedHash = focusedDisclosure
         ? `#${readId(focusedDisclosure)}`
         : readingSections.length ? getReadingHash(readingSections.flatMap((section) => {
+            if (section.hasAttribute("data-company-card") && !stackedCards.matches) return [];
             const bounds = section.getBoundingClientRect();
             return bounds.height > 0 ? [{ id: readId(section), top: bounds.top }] : [];
           }), readingMarker)
@@ -200,8 +202,9 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
       >
         <a
           href={homeHref}
+          data-touch-target
           data-navigation-background
-          className="text-sm font-semibold uppercase tracking-[0.14em] text-[#F2EFE8]"
+          className="brand-link inline-flex min-h-11 items-center text-sm font-semibold uppercase tracking-[0.2em] text-[#F2EFE8]"
         >
           Xentra
         </a>

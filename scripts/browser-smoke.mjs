@@ -311,6 +311,9 @@ async function verifyPortfolio(page, path) {
     const proofLinks = proof.getByRole("link");
     assert.equal(await proofLinks.count(), 3);
 
+    const disclosure = chapter.locator("details");
+    assert.equal(await disclosure.getAttribute("open"), null);
+    await disclosure.locator("summary").press("Enter");
     const selector = `#${slug}-chapter figure > a`;
     const archive = page.locator(selector);
     assert.equal(await archive.getAttribute("href"), `/images/portfolio/${slug}.jpg`);
@@ -329,7 +332,7 @@ async function verifyPortfolio(page, path) {
     for (let index = 0; index < 3; index += 1) {
       await page.keyboard.press("Tab");
       assert.equal(await proofLinks.nth(index).evaluate((node) => node === document.activeElement), true, name);
-      await assertFocusRing(page, "figure");
+      await assertFocusRing(page, ".portfolio-evidence");
     }
   }
 }
@@ -340,6 +343,11 @@ async function verifyPortfolioStickyCopy(page) {
   assert.equal(await copy.count(), companies.length);
   for (const { slug } of companies) {
     const chapterCopy = page.locator(`#${slug}-chapter .portfolio-chapter-copy`);
+    // The collapsed preview can be shorter than the copy. Opening its archive
+    // creates the long reading span where sticky actions must remain reachable.
+    const disclosure = page.locator(`#${slug}-chapter details`);
+    await disclosure.locator("summary").press("Enter");
+    assert.equal(await disclosure.evaluate((node) => node.open), true);
     const layout = await chapterCopy.evaluate((item) => {
       const heading = item.querySelector("h3");
       const visitLink = item.querySelector("a");
@@ -529,6 +537,15 @@ async function verifyReadingLanguage(page, zh, suffix, section, expanded = false
     return bounds && header && bounds.top < innerHeight && bounds.bottom > header.bottom;
   }, section);
   if (expanded) await page.locator("#directions[open]").waitFor({ state: "attached" });
+  if (section === "localhost" || section === "bioaxis") {
+    const original = `${zh ? "/zh" : "/"}#${section}`;
+    const back = page.locator(`header a[hreflang][href="${original}"]:visible`);
+    await back.waitFor();
+    const box = await back.boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForURL(new URL(original, base).href);
+    await verifyChapterLanding(page, section);
+  }
 }
 
 async function verifyRecovery(page, zh) {
@@ -700,8 +717,34 @@ async function verifyTouchTargets(path) {
       javaScriptEnabled: false, hasTouch: true, reducedMotion: "reduce", viewport: { width: 320, height: 640 },
     }, async (page) => {
       await assertTouchTargets(page, "footer a[href]", linkCount);
+      if (destination === path) {
+        await assertTouchTargets(page, ".brand-link, #build a", 2);
+        for (const toggle of await page.locator(".portfolio-evidence summary").all()) await toggle.press("Enter");
+      }
       if (evidence) await assertTouchTargets(page, evidence, evidenceCount);
     });
+    passed += 1;
+  }
+}
+
+async function verifyCompanyOverview(path) {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 720 }]) {
+    await visit(path, "first-screen company navigation", { viewport, reducedMotion: "reduce" }, async (page) => {
+      await page.evaluate(() => document.fonts.ready);
+      const links = page.locator(".opening-index a");
+      assert.equal(await links.count(), 3);
+      for (const link of await links.all()) {
+        const box = await link.boundingBox();
+        assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, JSON.stringify(box));
+      }
+      await assertTouchTargets(page, ".opening-index a, [data-company-card] a, [data-company-task]", 12);
+    });
+    passed += 1;
+  }
+  for (const section of ["localhost", "bioaxis"]) {
+    await visit(path, `${section} card language round trip`, {
+      reducedMotion: "reduce", viewport: { width: 390, height: 844 },
+    }, (page) => verifyReadingLanguage(page, path === "/zh", "", section));
     passed += 1;
   }
 }
@@ -777,6 +820,7 @@ async function verifyChromium() {
 }
 
 try {
+  for (const path of routes) await verifyCompanyOverview(path);
   if (webkitOnly) {
     for (const path of routes) {
       await verifyRecoveryViewport(path, { width: 740, height: 190 });

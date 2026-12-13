@@ -109,7 +109,9 @@ disclosure preserves its location when switching languages, that expanded
 directions links land with both title and body visible on mobile, that short
 viewports keep directly linked section headings visible, and that company
 context remains visible while scrolling through evidence and releases at the
-end of its chapter. Both engines check footer touch targets without scripts
+end of its chapter. Both engines check that all three opening links fit at 390 × 844 and
+1280 × 720, then exercise a language round trip from the second and third
+stacked company cards using the keyboard and pointer. They check footer touch targets without scripts
 and verify that direct company and language-switch links keep chapter titles
 above the fold on a short viewport.
 On macOS this pass uses Option+Tab to reach links and does not change Safari
@@ -179,6 +181,11 @@ and `XENTRA_CONTACT_EMAIL_VERIFIED=1` is supplied. The flag records owner
 verification; syntax checks and local rendering do not prove delivery.
 
 ## Content integrity
+
+The company chapters use [attributed imagery and dated archives](docs/portfolio-images.md).
+The three featured task links point to workflow previews, a travel inquiry and a
+sourcing request. In profile mode the public build link stays in the footer.
+Only a verified email can enable a direct group contact action.
 
 Portfolio evidence may describe only capabilities currently visible on the
 linked public company sites. Do not add customer names, commercial metrics,
