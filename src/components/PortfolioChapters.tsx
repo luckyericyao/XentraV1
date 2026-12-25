@@ -52,16 +52,6 @@ export function PortfolioChapters({
               {copy.body}
             </p>
           </div>
-
-          <div className="mt-8 grid border-t border-[#39372f] sm:grid-cols-3">
-            {companies.map((company) => (
-              <a key={company.slug} href={`#${company.slug}-chapter`}
-                className="group flex flex-wrap items-center justify-between gap-2 border-b border-[#2a2d33] py-4 sm:flex-col sm:items-start sm:pr-3">
-                <span className={getCompanyTone(company.slug).label}>{company.title}</span>
-                <span className="text-sm text-muted group-hover:text-ivory">{company.responsibility} ↓</span>
-              </a>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -120,6 +110,11 @@ export function PortfolioChapters({
                     {company.task.label}<span aria-hidden="true">↗</span>
                   </a>
                   <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <a href={`#model-${company.slug}`}
+                      className="inline-flex min-h-11 items-center gap-2 text-sm text-ivory hover:text-brass">
+                      {company.example.linkLabel}
+                      <span aria-hidden="true">↓</span>
+                    </a>
                     <a
                       href={company.href}
                       target="_blank"
@@ -144,12 +139,17 @@ export function PortfolioChapters({
 
                 <div className="portfolio-evidence min-w-0 overflow-hidden rounded-sm border border-[#303134] bg-[#0A0B0C]">
                   <BusinessExample company={company} zh={languageSwitch.lang === "en"} sizes={evidenceSizes} />
-                  <details className="border-t border-[#343537]">
+                  <details id={`${company.slug}-archive`} data-reading-stop tabIndex={-1} className="border-t border-[#343537]">
                     <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-5 py-2 text-sm text-muted hover:text-ivory">
                       {copy.evidenceLabel}
                       <span aria-hidden="true" className="disclosure-icon text-xl">+</span>
                     </summary>
-                    <figure>
+                    <figure
+                      id={`${company.slug}-archive-content`}
+                      data-reading-content
+                      tabIndex={-1}
+                      aria-labelledby={`${company.slug}-chapter-title ${company.slug}-capture-date`}
+                    >
                       <figcaption className="flex min-h-12 items-center justify-between gap-4 border-b border-[rgba(242,239,232,0.1)] px-4 py-2 sm:px-5">
                         <div className="min-w-0">
                           <span className="block text-xs font-medium text-[#A6A39A]">

@@ -1,10 +1,4 @@
-// Two sets of lines share one crossing. Keep the paths in the SVG, outside the
-// reading order, so the company index remains the only interactive layer.
-const strands = Array.from({ length: 37 }, (_, index) => {
-  const t = index / 36;
-  const y = 32 + 92 * t;
-  return `M 66 ${y} C ${283 - 147 * t} ${y + 3} ${234 + 105 * t} ${434 - y} 454 ${434 - y}`;
-});
+import { decisionStrands } from "@/lib/decision-mark";
 
 export function DecisionGraph() {
   return (
@@ -16,9 +10,7 @@ export function DecisionGraph() {
           <stop offset=".62" stopColor="#ffedc8" />
           <stop offset="1" stopColor="#b1884e" />
         </linearGradient>
-        <g id="strands" strokeWidth=".75">
-          {strands.map((path) => <path key={path} d={path} />)}
-        </g>
+        <path id="strands" strokeWidth=".75" d={decisionStrands} />
       </defs>
       <g stroke="#c7ad7e" strokeWidth=".7">
         <circle cx="260" cy="217" r="185" opacity=".25" />
@@ -29,7 +21,8 @@ export function DecisionGraph() {
       <use href="#strands" stroke="url(#brassLine)" opacity=".9" />
       <path d="M66 78H129M391 78H454M66 356H129M391 356H454" stroke="#ebd4a7" opacity=".48" />
       {[78, 217, 356].map((y, i) => (
-        <g key={y} fill={["#a7b3c3","#dcba7a","#a3b1a1"][i]}>
+        <g key={y} data-node={i + 1} fill={["#a7b3c3", "#dcba7a", "#a3b1a1"][i]}>
+          <circle className="decision-ring" cx="454" cy={y} r="11" fill="none" stroke="currentColor" />
           <circle cx="454" cy={y} r="4" />
           <text x="472" y={y + 4} fontSize="12" letterSpacing="1">0{i + 1}</text>
         </g>

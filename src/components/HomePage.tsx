@@ -16,7 +16,6 @@ export function HomePage({ locale }: HomePageProps) {
   const content = siteContent[locale];
   const zh = locale === "zh";
   const companies = content.companies.items;
-  const travel = companies.find((company) => company.slug === "localhost");
 
   return (
     <>
@@ -30,7 +29,7 @@ export function HomePage({ locale }: HomePageProps) {
         id="top"
         tabIndex={-1}
         lang={content.lang}
-        className={locale === "zh" ? "cjk" : undefined}
+        className={zh ? "cjk" : undefined}
       >
         <section aria-labelledby="hero-title" className="opening relative isolate overflow-hidden bg-background px-5 sm:px-8">
           <div className="hero-color-field" aria-hidden="true" />
@@ -49,7 +48,7 @@ export function HomePage({ locale }: HomePageProps) {
                 <p className="mt-6 max-w-[34rem] whitespace-pre-line text-balance text-base leading-7 text-[#c4c0b7] sm:text-lg sm:leading-8">
                   {content.hero.body}
                 </p>
-                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2 sm:mt-9">
+                <div className="opening-actions mt-7 flex flex-wrap items-center gap-x-7 gap-y-2 sm:mt-9">
                   <a href={content.hero.primaryHref} className="inline-flex min-h-12 items-center gap-5 rounded-sm bg-[#debf87] px-5 text-sm font-semibold text-[#171410] transition hover:bg-[#f1d4a2]">
                     {content.hero.primaryCta}<span aria-hidden="true">↓</span>
                   </a>
@@ -108,27 +107,11 @@ export function HomePage({ locale }: HomePageProps) {
           aria-labelledby="model-title"
           className="section-band bg-[#070809] px-5 text-[#F2EFE8] sm:px-8"
         >
-          <div className="mx-auto max-w-7xl">
-            <div className="max-w-3xl">
-              <p className="eyebrow mb-5 text-[#C6A15B]">
-                {content.model.eyebrow}
-              </p>
-              <h2
-                id="model-title"
-                className="section-title"
-              >
-                {content.model.title}
-              </h2>
-            </div>
-            <OperatingFlow steps={content.model.steps} />
-            {travel?.routes && (
-              <a className="mt-4 inline-flex min-h-11 items-center gap-3 text-sm text-brass hover:text-ivory"
-                href={travel.routes} target="_blank" rel="noopener noreferrer">
-                {zh ? "查看 Localhost 公开路线（英文）" : "Compare routes on Localhost Global"}
-                <span aria-hidden="true">↗</span><span className="sr-only">{content.companies.externalLinkLabel}</span>
-              </a>
-            )}
-          </div>
+          <OperatingFlow
+            companies={companies}
+            copy={content.model}
+            externalLinkLabel={content.companies.externalLinkLabel}
+          />
         </section>
 
         {content.build ? (

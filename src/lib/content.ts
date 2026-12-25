@@ -4,7 +4,7 @@ import {
   publicContact,
   recordedCompanyLinks,
 } from "@/lib/public-config";
-import { portfolioCaptureDate } from "@/lib/site-meta";
+import { homeIdentity, portfolioCaptureDate } from "@/lib/site-meta";
 
 export type Locale = "en" | "zh";
 
@@ -19,9 +19,14 @@ export type Company = {
   vertical: string;
   headline: string;
   status: string;
-  responsibility: string;
+  example: {
+    linkLabel: string;
+    question: string;
+    steps: [string, string, string, string];
+    outcome: string;
+    resource: EvidenceProof;
+  };
   task: EvidenceProof;
-  routes?: string;
   href: string;
   evidence: {
     sourceHref: string;
@@ -39,13 +44,12 @@ export type SiteContent = {
   hero: {
     eyebrow: string;
     title: string;
-    titleLines?: string[];
+    titleLines?: readonly string[];
     body: string;
     primaryCta: string;
     primaryHref: string;
     secondaryCta: string;
     secondaryHref: string;
-    tags: string[];
   };
   thesis: { eyebrow: string; title: string; body: string };
   build?: {
@@ -83,7 +87,9 @@ export type SiteContent = {
   model: {
     eyebrow: string;
     title: string;
-    steps: { title: string; body: string }[];
+    chooserLabel: string;
+    steps: [string, string, string, string];
+    outcomeLabel: string;
   };
   contact: {
     eyebrow: string;
@@ -152,14 +158,13 @@ export const siteContent: Record<Locale, SiteContent> = {
     ],
     languageSwitch: { label: "中文", href: "/zh", lang: "zh-CN" },
     hero: {
-      eyebrow: "AI-native operating group",
-      title: "Decision infrastructure for trust-heavy markets.",
+      eyebrow: homeIdentity.en.positioning,
+      title: homeIdentity.en.lines.join(" "),
       body: "Xentra builds shared AI tools and sets standards for human review. Our three companies work directly with customers and deliver the results.",
       primaryCta: "Explore companies",
       primaryHref: "#companies",
       secondaryCta: "How we work",
       secondaryHref: "#model",
-      tags: ["Enterprise AI", "Private travel in China", "Life science sourcing"],
     },
     thesis: {
       eyebrow: "Market selection",
@@ -178,17 +183,28 @@ export const siteContent: Record<Locale, SiteContent> = {
     },
     companies: {
       title: "Operating companies",
-      chapterLabel: "Explore business",
+      chapterLabel: "Details",
       visitLabel: "Visit site",
       externalLinkLabel: "opens in a new tab",
       items: [
         {
           slug: "ai-agent-coach",
           title: "AI Agent Coach",
-          vertical: "Enterprise AI workflows",
+          vertical: homeIdentity.en.sectors[0],
           headline: "Explore how teams use AI for a task and where a person needs to review the result.",
-          status: "AgentCoach offers previews. Client and coach applications are closed.",
-          responsibility: "Set review boundaries",
+          status: "Workflow previews are available. Client and coach applications are closed.",
+          example: {
+            linkLabel: "See a release review",
+            question: "Is the new checkout ready to ship?",
+            steps: [
+              "Match release notes to checkout requirements.",
+              "Ask AI to flag gaps in the test plan, such as payment retries.",
+              "A tester retries a payment and checks for duplicate orders.",
+              "Send results and open questions to the release owner.",
+            ],
+            outcome: "Hold release until the team rules out duplicate orders on retry.",
+            resource: { label: "Browse workflow examples", href: evidenceLinks.agentCoach.recipes },
+          },
           task: { label: "Browse workflows", href: evidenceLinks.agentCoach.recipes },
           href: companyLinks.agentCoach,
           evidence: {
@@ -214,12 +230,22 @@ export const siteContent: Record<Locale, SiteContent> = {
         {
           slug: "localhost",
           title: "Localhost",
-          vertical: "Private travel in China",
+          vertical: homeIdentity.en.sectors[1],
           headline: "Plan a private journey through China with local hosts who know the places you want to explore.",
           status: "Browse routes or share your plans with Localhost Global.",
-          responsibility: "Check route and pace",
+          example: {
+            linkLabel: "See a route review",
+            question: "Four days in Shanxi. What fits?",
+            steps: [
+              "List arrival city, dates and must-see sites.",
+              "Use AI to compare drive times from Taiyuan and Datong.",
+              "A local host checks opening hours and time at each site.",
+              "Draft a daily route and flag unconfirmed stops.",
+            ],
+            outcome: "Day two · Visit Yungang Grottoes in the morning. Check opening hours before adding a second stop.",
+            resource: { label: "Explore routes on Localhost", href: evidenceLinks.localhost.routes },
+          },
           task: { label: "Plan a private trip", href: evidenceLinks.localhost.inquiry },
-          routes: evidenceLinks.localhost.routes,
           href: companyLinks.localhost,
           evidence: {
             sourceHref: recordedCompanyLinks.localhost,
@@ -244,11 +270,22 @@ export const siteContent: Record<Locale, SiteContent> = {
         {
           slug: "bioaxis",
           title: "BioAxis",
-          vertical: "Life science sourcing",
+          vertical: homeIdentity.en.sectors[2],
           headline: "Compare consumables, request supplier documents and put together a sourcing brief.",
           status: "Availability and alternatives are reviewed on request.",
-          responsibility: "Check specifications",
-          task: { label: "Start a sourcing request", href: evidenceLinks.bioaxis.quote },
+          example: {
+            linkLabel: "See a sourcing review",
+            question: "Are the quotes comparable?",
+            steps: [
+              "List item codes, pack sizes and quantities.",
+              "Ask AI to flag mismatched units and missing documents.",
+              "The buyer checks pack sizes with the supplier.",
+              "Separate confirmed unit prices from open questions.",
+            ],
+            outcome: "Quote B · Units per carton unknown. Leave the unit price blank pending confirmation.",
+            resource: { label: "Check availability on BioAxis", href: evidenceLinks.bioaxis.readySupply },
+          },
+          task: { label: "Request a quote", href: evidenceLinks.bioaxis.quote },
           href: companyLinks.bioaxis,
           evidence: {
             sourceHref: recordedCompanyLinks.bioaxis,
@@ -290,14 +327,11 @@ export const siteContent: Record<Locale, SiteContent> = {
       modelLabel: "Operating model",
     },
     model: {
-      eyebrow: "Operating model  /  Travel example",
-      title: "Four days in Shanxi. What fits?",
-      steps: [
-        { title: "Structure", body: "List the arrival city, available days and buildings the traveler wants to see." },
-        { title: "Reason", body: "Use AI to compare daily travel times from Taiyuan and Datong." },
-        { title: "Verify", body: "Ask a local host to check opening hours and how much time each stop needs." },
-        { title: "Deliver", body: "Prepare a day-by-day route and flag arrangements that still need confirmation." },
-      ],
+      eyebrow: "Operating model  /  Examples",
+      title: "From brief to delivery",
+      chooserLabel: "Explore the process by company",
+      steps: ["Structure", "Reason", "Verify", "Deliver"],
+      outcomeLabel: "Sample output",
     },
     directions: {
       eyebrow: "New Directions",
@@ -373,15 +407,14 @@ export const siteContent: Record<Locale, SiteContent> = {
     ],
     languageSwitch: { label: "EN", href: "/", lang: "en" },
     hero: {
-      eyebrow: "AI 原生运营集团",
-      title: "把复杂市场，做成可信系统。",
-      titleLines: ["把复杂市场，", "做成可信系统。"],
+      eyebrow: homeIdentity.zh.positioning,
+      title: homeIdentity.zh.lines.join(""),
+      titleLines: homeIdentity.zh.lines,
       body: "Xentra 开发 AI 工具，制定人工复核标准。\n旗下三家公司直接服务客户，对交付负责。",
       primaryCta: "查看业务",
       primaryHref: "#companies",
       secondaryCta: "了解方法",
       secondaryHref: "#model",
-      tags: ["企业 AI 工作流", "中国私人旅行", "生命科学耗材采购"],
     },
     thesis: {
       eyebrow: "选择市场",
@@ -401,17 +434,28 @@ export const siteContent: Record<Locale, SiteContent> = {
     },
     companies: {
       title: "旗下公司",
-      chapterLabel: "查看业务详情",
+      chapterLabel: "业务详情",
       visitLabel: "访问网站",
       externalLinkLabel: "在新窗口打开",
       items: [
         {
           slug: "ai-agent-coach",
           title: "AI Agent Coach",
-          vertical: "企业 AI 工作流",
+          vertical: homeIdentity.zh.sectors[0],
           headline: "为专业团队拆解任务，标明 AI 可以处理的步骤和需要人复核的部分。",
-          status: "AgentCoach 目前提供示例预览，客户与教练申请暂未开放。",
-          responsibility: "划清复核边界",
+          status: "目前提供工作流示例预览，客户与教练申请暂未开放。",
+          example: {
+            linkLabel: "看发布复核示例",
+            question: "新版结账流程能上线吗？",
+            steps: [
+              "把更新说明与团队的结账验收标准逐项对应。",
+              "用 AI 找出测试计划漏掉的场景，例如支付中断后重试。",
+              "测试人员模拟支付中断，重试后核对是否重复下单。",
+              "列出测试结果和待确认项，交给发布负责人。",
+            ],
+            outcome: "支付重试 · 重复下单风险尚待复核，建议暂缓发布。",
+            resource: { label: "浏览工作流示例（英文）", href: evidenceLinks.agentCoach.recipes },
+          },
           task: { label: "查看工作流示例", href: evidenceLinks.agentCoach.recipes },
           href: companyLinks.agentCoach,
           evidence: {
@@ -429,12 +473,22 @@ export const siteContent: Record<Locale, SiteContent> = {
         {
           slug: "localhost",
           title: "Localhost",
-          vertical: "中国私人旅行",
+          vertical: homeIdentity.zh.sectors[1],
           headline: "为来华旅行者设计私人路线，匹配熟悉当地文化的主理人。",
           status: "可浏览路线，或向 Localhost Global 说明旅行需求。",
-          responsibility: "核对路线与节奏",
+          example: {
+            linkLabel: "看路线核对示例",
+            question: "只有四天，山西怎么走？",
+            steps: [
+              "列出抵达城市、可用天数和最想看的古建筑。",
+              "用 AI 比较从太原或大同出发的路线，估算每天的车程。",
+              "请当地主理人核实开放时间和车程，确认每一站能停留多久。",
+              "整理成逐日路线，单独列出仍待确认的安排。",
+            ],
+            outcome: "第二天 · 上午留给云冈石窟，核实开放时间后再决定下午是否加一站。",
+            resource: { label: "查看 Localhost 公开路线（英文）", href: evidenceLinks.localhost.routes },
+          },
           task: { label: "说明旅行需求", href: evidenceLinks.localhost.inquiry },
-          routes: evidenceLinks.localhost.routes,
           href: companyLinks.localhost,
           evidence: {
             sourceHref: recordedCompanyLinks.localhost,
@@ -451,10 +505,21 @@ export const siteContent: Record<Locale, SiteContent> = {
         {
           slug: "bioaxis",
           title: "BioAxis",
-          vertical: "生命科学耗材采购",
+          vertical: homeIdentity.zh.sectors[2],
           headline: "为实验室和采购团队梳理耗材需求，核对替代选项和供应文件。",
           status: "供货情况与替代方案需逐项核查。",
-          responsibility: "核对规格与文件",
+          example: {
+            linkLabel: "看采购比价示例",
+            question: "两份耗材报价能直接比吗？",
+            steps: [
+              "列出两份报价中的货号、包装单位和采购数量。",
+              "用 AI 标出计价单位不一致和供应文件缺失的地方。",
+              "采购人员对照原始报价核实每箱数量，向供应商确认缺项。",
+              "交付比价表，分开列出已核实的单价和待确认的问题。",
+            ],
+            outcome: "报价 B · 缺少每箱数量，暂不填写单件价格，待供应商确认。",
+            resource: { label: "在 BioAxis 核查供货情况（英文）", href: evidenceLinks.bioaxis.readySupply },
+          },
           task: { label: "填写采购需求", href: evidenceLinks.bioaxis.quote },
           href: companyLinks.bioaxis,
           evidence: {
@@ -488,14 +553,11 @@ export const siteContent: Record<Locale, SiteContent> = {
       modelLabel: "运营方法",
     },
     model: {
-      eyebrow: "运营方法  /  路线示例",
-      title: "只有四天，山西怎么走？",
-      steps: [
-        { title: "整理", body: "列出抵达城市、可用天数和最想看的古建筑。" },
-        { title: "判断", body: "用 AI 比较从太原或大同出发的路线，估算每天的车程。" },
-        { title: "验证", body: "请当地主理人核实开放时间，确认行程能否留出足够的停留时间。" },
-        { title: "交付", body: "整理成逐日路线，单独列出仍待确认的安排。" },
-      ],
+      eyebrow: "运营方法  /  业务示例",
+      title: "从需求到交付",
+      chooserLabel: "选择公司，查看运营示例",
+      steps: ["整理", "判断", "验证", "交付"],
+      outcomeLabel: "交付示例",
     },
     directions: {
       eyebrow: "新业务方向",

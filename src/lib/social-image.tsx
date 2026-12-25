@@ -1,182 +1,109 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { socialImageSize } from "@/lib/site-meta";
+import { decisionStrands } from "@/lib/decision-mark";
+import { homeIdentity, socialImageSize } from "@/lib/site-meta";
 
-type SocialImageLocale = "en" | "zh";
-type SocialImageKind = "home" | "letter";
+type Locale = keyof typeof homeIdentity;
+type Kind = "home" | "letter";
 
-const socialImageCopy: Record<
-  SocialImageLocale,
-  {
-    eyebrow: string;
-    title: string[];
-    tags: string;
-  }
-> = {
-  en: {
-    eyebrow: "AI-Native Operating Group",
-    title: ["Decision infrastructure", "for trust-heavy markets."],
-    tags: "AI Capability    /    Local Access    /    Scientific Sourcing",
-  },
-  zh: {
-    eyebrow: "AI 原生运营集团",
-    title: ["把复杂市场，", "做成可信系统。"],
-    tags: "企业 AI 能力    /    本地信任网络    /    生命科学供应",
-  },
-};
-
-const letterImageCopy = {
+const letters = {
   en: {
     eyebrow: "Founder Letter / 01",
-    title: ["A company should become", "more trusted as it grows."],
-    tags: "13 Aug 2026",
+    lines: ["A company should become", "more trusted as it grows."],
+    date: "13 Aug 2026",
   },
   zh: {
     eyebrow: "创始人手记 / 01",
-    title: ["一家公司，", "应该在变大以后，更值得信任。"],
-    tags: "2026.08.13",
+    lines: ["一家公司，", "应该在变大以后，", "更值得信任。"],
+    date: "2026.08.13",
   },
 };
 
-export async function createSocialImage(
-  locale: SocialImageLocale = "en",
-  kind: SocialImageKind = "home",
-) {
-  const copy = (kind === "letter" ? letterImageCopy : socialImageCopy)[locale];
-  const chineseFont = locale === "zh" ? await readFile(
-    join(process.cwd(), "src/app/fonts", kind === "letter"
-      ? "noto-sans-sc-letter.ttf"
-      : "noto-sans-sc-social.ttf"),
-  ) : undefined;
+const colors = ["#aec1d6", "#dfc08b", "#b7c6af"];
+
+function CoverMark() {
+  return (
+    <svg width="448" height="374" viewBox="0 0 520 434" fill="none">
+      <circle cx="260" cy="217" r="185" stroke="#5f5646" />
+      <circle cx="260" cy="217" r="192" stroke="#9d875e" strokeDasharray="1 11.06" strokeWidth="4" />
+      <path d="M15 217H505M260 10V424M66 30V404M454 30V404" stroke="#64583e" strokeDasharray="2 5" />
+      <path d={decisionStrands} transform="translate(0 434) scale(1 -1)" stroke="#98aabe" strokeWidth=".9" />
+      <path d={decisionStrands} stroke="#e3c188" strokeWidth=".95" />
+      <circle cx="260" cy="217" r="11" fill="#101214" stroke="#d8bc84" />
+      <circle cx="260" cy="217" r="4" fill="#efce8e" />
+      {[78, 217, 356].map((y, index) => <circle key={y} cx="454" cy={y} r="5" fill={colors[index]} />)}
+    </svg>
+  );
+}
+
+async function coverFonts(locale: Locale, kind: Kind) {
+  const font = async (name: string, file: string) => ({
+    name,
+    data: await readFile(join(process.cwd(), "src/app/fonts", file)),
+    weight: 400 as const,
+  });
+  return Promise.all([
+    font("Instrument", "instrument-sans-social.ttf"),
+    locale === "zh"
+      ? font("Noto", kind === "letter" ? "noto-sans-sc-letter.ttf" : "noto-sans-sc-social.ttf")
+      : font("Newsreader", "newsreader-social.ttf"),
+  ]);
+}
+
+export async function createSocialImage(locale: Locale = "en", kind: Kind = "home") {
+  const zh = locale === "zh";
+  const letter = kind === "letter";
+  const identity = homeIdentity[locale];
+  const copy = letters[locale];
+  const lines = letter ? copy.lines : identity.lines;
+  const fonts = await coverFonts(locale, kind);
 
   return new ImageResponse(
-    (
-      <div
-        style={{
-          alignItems: "stretch",
-          background:
-            "radial-gradient(circle at 18% 10%, rgba(198,161,91,0.16), transparent 38%), #070809",
-          color: "#F2EFE8",
-          display: "flex",
-          flexDirection: "column",
-          ...(chineseFont ? { fontFamily: "Noto Sans SC" } : {}),
-          height: "100%",
-          justifyContent: "space-between",
-          padding: "64px 72px",
-          position: "relative",
-          width: "100%",
-        }}
-      >
-        <div
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(242,239,232,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(242,239,232,0.03) 1px, transparent 1px)",
-            backgroundSize: "96px 96px",
-            display: "flex",
-            inset: 0,
-            opacity: 0.55,
-            position: "absolute",
-          }}
-        />
-        <div
-          style={{
-            alignItems: "center",
-            display: "flex",
-            justifyContent: "space-between",
-            position: "relative",
-          }}
-        >
-          <div
-            style={{
-              fontSize: 24,
-              fontWeight: 700,
-              letterSpacing: "0.18em",
-            }}
-          >
-            XENTRA
-          </div>
-          <div
-            style={{
-              alignItems: "center",
-              color: "#C6A15B",
-              display: "flex",
-              gap: 16,
-            }}
-          >
-            <div
-              style={{
-                background: "#C6A15B",
-                display: "flex",
-                height: 1,
-                width: 42,
-              }}
-            />
-            <div
-              style={{
-                color: "#C6A15B",
-                display: "flex",
-                fontSize: 14,
-                letterSpacing: "0.14em",
-                textTransform: locale === "en" ? "uppercase" : "none",
-              }}
-            >
-              {copy.eyebrow}
-            </div>
-          </div>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            maxWidth: 980,
-            position: "relative",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              fontFamily: chineseFont ? "Noto Sans SC" : "serif",
-              fontSize: kind === "letter" ? 68 : 78,
-              fontWeight: 400,
-              letterSpacing: "-0.025em",
-              lineHeight: 1.02,
-            }}
-          >
-            {copy.title.map((line) => (
-              <div key={line} style={{ display: "flex" }}>
-                {line}
-              </div>
-            ))}
-          </div>
-          <div
-            style={{
-              color: "#A6A39A",
-              display: "flex",
-              fontSize: 18,
-              letterSpacing: "0.08em",
-              marginTop: 42,
-              textTransform: "uppercase",
-            }}
-          >
-            {copy.tags}
-          </div>
-        </div>
-        <div
-          style={{
-            background: "linear-gradient(90deg, #C6A15B, rgba(198,161,91,0))",
-            display: "flex",
-            height: 1,
-            position: "relative",
-            width: "100%",
-          }}
-        />
+    <div style={{
+      ...socialImageSize, display: "flex", flexDirection: "column", padding: "48px 64px",
+      background: "radial-gradient(circle at 15% 0%, #242019, #090b0d 65%)",
+      color: "#f2efe8", fontFamily: "Instrument", justifyContent: "space-between",
+    }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+          <path d="M5 6H35L24 20L35 34H5L16 20Z" stroke="#f2efe8" strokeWidth="3" strokeLinejoin="round" />
+          <circle cx="20" cy="20" r="3" fill="#d6b272" />
+        </svg>
+        <div style={{ fontSize: 28, letterSpacing: 5 }}>XENTRA</div>
       </div>
-    ),
-    chineseFont ? {
-      ...socialImageSize,
-      fonts: [{ name: "Noto Sans SC", data: chineseFont, weight: 400 }],
-    } : socialImageSize,
+      <div style={{ display: "flex", position: "absolute", right: 40, top: 94 }}>
+        <CoverMark />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", width: 670 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 30 }}>
+          <div style={{ width: 40, height: 1, backgroundColor: "#d9b775" }} />
+          <div style={{ color: "#d9b775", fontSize: 19, letterSpacing: 2, textTransform: zh ? "none" : "uppercase" }}>
+            {letter ? copy.eyebrow : identity.positioning}
+          </div>
+        </div>
+        <div style={{
+          display: "flex", flexDirection: "column", fontFamily: zh ? "Noto" : "Newsreader",
+          fontSize: zh ? (letter ? 60 : 80) : (letter ? 54 : 60),
+          lineHeight: zh ? 1.18 : 1.12, letterSpacing: zh ? 0 : -1.5,
+        }}>
+          {lines.map((line) => <div key={line} style={{ display: "flex" }}>{line}</div>)}
+        </div>
+      </div>
+      <div style={{
+        display: "flex", borderTop: "1px solid #544b3b", paddingTop: 28,
+        fontSize: 24, color: "#dedad1", alignItems: "center", justifyContent: "space-between",
+      }}>
+        {letter ? (
+          <div style={{ fontSize: 22, color: "#d9b775", letterSpacing: 2 }}>{copy.date}</div>
+        ) : identity.sectors.map((sector, index) => (
+          <div key={sector} style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <div style={{ fontSize: 18, color: colors[index] }}>{`0${index + 1}`}</div>
+            <div>{sector}</div>
+          </div>
+        ))}
+      </div>
+    </div>,
+    { ...socialImageSize, fonts },
   );
 }

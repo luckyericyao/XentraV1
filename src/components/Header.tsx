@@ -88,6 +88,10 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
     const stackedCards = window.matchMedia("(width < 64rem)");
     const disclosures = readingSections.filter((section) => section instanceof HTMLDetailsElement);
     const readId = (section: HTMLElement) => {
+      // Pass the chosen example through the language switch, even on a short screen.
+      if (section.id === "model") {
+        return section.querySelector(".model-case:target")?.id ?? section.id;
+      }
       const expandedTarget = section instanceof HTMLDetailsElement && section.open
         ? section.querySelector<HTMLElement>("[data-reading-content][id]")
         : null;

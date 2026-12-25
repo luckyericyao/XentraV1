@@ -1,7 +1,7 @@
 import type { Locale } from "@/lib/content";
 import { siteContent } from "@/lib/content";
 import { publicContact } from "@/lib/public-config";
-import { sitePageDates } from "@/lib/site-meta";
+import { homeIdentity, sitePageDates } from "@/lib/site-meta";
 import { getSiteUrl } from "@/lib/site-url";
 
 type StructuredDataProps = {
@@ -14,7 +14,7 @@ export function StructuredData({ locale }: StructuredDataProps) {
   const pageUrl = locale === "zh" ? `${siteUrl}/zh` : `${siteUrl}/`;
   const organizationId = `${siteUrl}/#organization`;
   const websiteId = `${siteUrl}/#website`;
-  const description = content.hero.body.replaceAll("\n", "");
+  const { description, sectors } = homeIdentity[locale];
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -26,12 +26,7 @@ export function StructuredData({ locale }: StructuredDataProps) {
         url: siteUrl,
         logo: `${siteUrl}/favicon.svg`,
         description,
-        knowsAbout: Array.from(
-          new Set([
-            ...content.hero.tags,
-            ...content.companies.items.map((company) => company.vertical),
-          ]),
-        ),
+        knowsAbout: sectors,
         ...(publicContact.kind === "email"
           ? {
               contactPoint: {

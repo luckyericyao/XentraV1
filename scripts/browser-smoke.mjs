@@ -727,8 +727,90 @@ async function verifyTouchTargets(path) {
   }
 }
 
+async function verifyArchiveLanguage(path) {
+  const destination = `${path === "/zh" ? "/" : "/zh"}#localhost-archive-content`;
+  await visit(`${path}#localhost-chapter`, "expanded archive language handoff", {
+    reducedMotion: "reduce", viewport: { width: 390, height: 844 },
+  }, async (page) => {
+    const archive = page.locator("#localhost-archive");
+    await archive.locator("summary").press("Enter");
+    const figure = archive.locator("figure");
+    await figure.evaluate((item) => item.scrollIntoView({ behavior: "instant" }));
+    const language = page.locator(`header a[hreflang][href="${destination}"]:visible`);
+    await language.evaluate((link) => link.focus({ preventScroll: true }));
+    await followFocusedLink(page, destination);
+    await figure.waitFor({ state: "visible" });
+    assert.equal(await archive.evaluate((node) => node.open), true);
+    const header = await page.locator("header").boundingBox();
+    const summary = await archive.locator("summary").boundingBox();
+    const image = await figure.locator("img").boundingBox();
+    assert.ok(summary.y >= header.y + header.height && image.y + image.height <= 844,
+      JSON.stringify({ header, summary, image }));
+  });
+  passed += 1;
+}
+
+async function verifyOperatingExamples(path) {
+  const otherPath = path === "/zh" ? "/" : "/zh";
+  for (const javaScriptEnabled of [false, true]) {
+    const viewport = javaScriptEnabled ? { width: 390, height: 844 } : { width: 320, height: 640 };
+    await visit(`${path}#model`, `example navigation (scripts ${javaScriptEnabled ? "on" : "off"})`,
+      { viewport, javaScriptEnabled, reducedMotion: "reduce" }, async (page) => {
+        const selected = page.locator(".model-case:visible");
+        await page.evaluate(() => document.fonts.ready);
+        const chooser = page.locator(".model-links");
+        const initialTop = (await chooser.boundingBox()).y;
+        await assertTouchTargets(page, ".model-links a", 3);
+        assert.equal(await selected.getAttribute("id"), "model-ai-agent-coach");
+        for (const { slug } of companies) {
+          const id = `model-${slug}`;
+          const link = page.locator(`.model-links a[href="#${id}"]`);
+          await link.press("Enter");
+          await page.waitForURL(new URL(`${path}#${id}`, base).href);
+          await verifyChapterLanding(page, id);
+          const top = (await chooser.boundingBox()).y;
+          assert.ok(Math.abs(initialTop - top) <= 2, `selector jumped from ${initialTop} to ${top}`);
+          assert.equal(await selected.count(), 1);
+          assert.equal(await selected.getAttribute("id"), id);
+          assert.equal(await selected.locator("li").count(), 4);
+          const wrapped = await selected.locator("li span, li h4").evaluateAll((labels) =>
+            labels.filter((label) => label.offsetHeight > parseFloat(getComputedStyle(label).lineHeight) + 1)
+              .map((label) => label.textContent));
+          assert.deepEqual(wrapped, [], "example step numbers and labels should stay on one line");
+          assert.equal(await selected.evaluate((panel) => panel === document.activeElement), true);
+          await page.keyboard.press(linkTab);
+          assert.equal(await selected.locator("a").evaluate((node) => node === document.activeElement), true);
+        }
+        await page.goBack();
+        await page.waitForURL(new URL(`${path}#model-localhost`, base).href);
+        assert.equal(await selected.getAttribute("id"), "model-localhost");
+        if (javaScriptEnabled) {
+          const destination = `${otherPath}#model-localhost`;
+          const language = page.locator(`header a[hreflang][href="${destination}"]:visible`);
+          await language.evaluate((link) => link.focus({ preventScroll: true }));
+          await followFocusedLink(page, destination);
+          await verifyChapterLanding(page, "model-localhost");
+          assert.equal(await selected.getAttribute("id"), "model-localhost");
+        }
+      });
+    passed += 1;
+  }
+  await visit(`${path}#bioaxis-chapter`, "desktop chapter to sourcing example",
+    { viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" }, async (page) => {
+      await page.locator('#bioaxis-chapter a[href="#model-bioaxis"]').click();
+      await verifyChapterLanding(page, "model-bioaxis");
+      assert.equal(await page.locator(".model-case:visible").getAttribute("id"), "model-bioaxis");
+    });
+  passed += 1;
+}
+
 async function verifyCompanyOverview(path) {
-  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 720 }]) {
+  const screens = [
+    [320, 568], [320, 640], [360, 640], [375, 667], [390, 844],
+    [768, 1024], [1280, 720], [1536, 864],
+  ];
+  for (const [width, height] of screens) {
+    const viewport = { width, height };
     await visit(path, "first-screen company navigation", { viewport, reducedMotion: "reduce" }, async (page) => {
       await page.evaluate(() => document.fonts.ready);
       const links = page.locator(".opening-index a");
@@ -738,6 +820,40 @@ async function verifyCompanyOverview(path) {
         assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, JSON.stringify(box));
       }
       await assertTouchTargets(page, ".opening-index a, [data-company-card] a, [data-company-task]", 12);
+      await assertTouchTargets(page, ".opening-actions a", 2);
+      const titleLines = await page.locator("#hero-title").evaluate((title) =>
+        Math.round(title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight)));
+      assert.ok(titleLines <= (path === "/zh" ? 2 : 3), `Unexpected heading wrap at ${width}px`);
+      if (width >= 768) {
+        const expectNode = async (active) => {
+          const rings = await page.locator(".decision-ring").evaluateAll((nodes) =>
+            nodes.map((node) => Number(getComputedStyle(node).opacity)));
+          assert.deepEqual(rings, companies.map((_, index) => Number(index === active)));
+        };
+        await expectNode(-1);
+        for (const i of companies.keys()) {
+          await links.nth(i).hover();
+          await expectNode(i);
+        }
+        // Leave the pointer on the last company while tabbing from the previous link.
+        await page.locator(".opening-actions a").last().focus();
+        for (const i of companies.keys()) {
+          await page.keyboard.press(linkTab);
+          assert.ok(await links.nth(i).evaluate((link) => link.matches(":focus-visible")));
+          await expectNode(i);
+        }
+      }
+      // The full overview has separate phone and desktop layouts.
+      if (width !== 390 && width !== 1280) return;
+      await page.locator('.opening a[href="#companies"]').click();
+      await verifyChapterLanding(page, "companies", "h2");
+      for (const { slug } of companies) {
+        const action = page.locator(`#${slug} a[target="_blank"]`);
+        const task = page.locator(`[data-company-task="${slug}"]`);
+        assert.equal(await action.getAttribute("href"), await task.getAttribute("href"));
+        const box = await action.boundingBox();
+        assert.ok(box && box.y >= 64 && box.y + box.height <= viewport.height, `${slug} action off screen: ${JSON.stringify(box)}`);
+      }
     });
     passed += 1;
   }
@@ -820,7 +936,11 @@ async function verifyChromium() {
 }
 
 try {
-  for (const path of routes) await verifyCompanyOverview(path);
+  for (const path of routes) {
+    await verifyCompanyOverview(path);
+    await verifyOperatingExamples(path);
+    await verifyArchiveLanguage(path);
+  }
   if (webkitOnly) {
     for (const path of routes) {
       await verifyRecoveryViewport(path, { width: 740, height: 190 });

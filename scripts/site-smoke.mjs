@@ -352,7 +352,7 @@ function verifyPage(result, locale) {
     ? "从难服务的市场开始。"
     : "The next company starts with a hard-to-serve market.";
   const companiesTitle = isChinese ? "旗下公司" : "Operating companies";
-  const companyEntryLabel = isChinese ? "查看业务详情" : "Explore business";
+  const companyEntryLabel = isChinese ? "业务详情" : "Details";
   const companyCopyMarkers = isChinese
     ? ["企业 AI 工作流", "中国私人旅行", "生命科学耗材采购", "客户与教练申请暂未开放", "AI 生成示意图", "只有四天，山西怎么走？"]
     : ["Enterprise AI", "Private travel in China", "Life science sourcing", "Client and coach applications are closed", "AI illustration", "Four days in Shanxi. What fits?"];
@@ -417,6 +417,15 @@ function verifyPage(result, locale) {
   const contact = result.body.split('<section id="contact"')[1]?.split("</section>")[0] || "";
   const tasks = [companyEvidenceUrls[0], companyEvidenceUrls[4], companyEvidenceUrls[8]];
   for (const [index, slug] of portfolioSlugs.entries()) {
+    const overview = result.body.split(`<article id="${slug}"`)[1]?.split("</article>")[0] || "";
+    assertHref(overview, tasks[index], `${label} direct overview task: ${slug}`);
+    assertHref(overview, `#${slug}-chapter`, `${label} overview details: ${slug}`);
+    const chapter = result.body.split(`<article id="${slug}-chapter"`)[1]?.split("</article>")[0] || "";
+    assertHref(chapter, `#model-${slug}`, `${label} company example link: ${slug}`);
+    const scenario = result.body.split(`<article id="model-${slug}"`)[1]?.split("</article>")[0] || "";
+    assert((scenario.match(/<li\b/g) || []).length === 4, `${label} four example steps: ${slug}`);
+    assertIncludes(scenario, isChinese ? "交付示例" : "Sample output", `${label} illustrative outcome: ${slug}`);
+    assertHref(scenario, companyEvidenceUrls[index * 3], `${label} example resource: ${slug}`);
     assertHref(opening, `#${slug}-chapter`, `${label} direct opening link: ${slug}`);
     assertIncludes(contact, `href="${htmlEscape(tasks[index])}" data-company-task="${slug}"`, `${label} direct business task: ${slug}`);
   }
@@ -530,9 +539,18 @@ function verifyPage(result, locale) {
   assertIncludes(result.body, `<meta property="og:url" content="${canonicalHref}"`, `${label} Open Graph identity`);
   assertIncludes(result.body, `<meta property="og:image" content="${canonicalUrl}${isChinese ? "/zh" : ""}/opengraph-image"`, `${label} Open Graph image origin`);
   assertIncludes(result.body, `<meta name="twitter:image" content="${canonicalUrl}${isChinese ? "/zh" : ""}/twitter-image"`, `${label} Twitter image origin`);
-  const homeCoverAlt = isChinese
-    ? "Xentra：把复杂市场，做成可信系统。企业 AI 能力、本地信任网络、生命科学供应。"
-    : "Xentra: Decision infrastructure for trust-heavy markets. AI capability, local access, and scientific sourcing.";
+  const sectors = isChinese
+    ? ["企业 AI 工作流", "中国私人旅行", "生命科学耗材采购"]
+    : ["Enterprise AI workflows", "Private travel in China", "Life science sourcing"];
+  const headline = isChinese ? "把复杂市场，做成可信系统。" : "Decision infrastructure for trust-heavy markets.";
+  const homeCoverAlt = ["Xentra", headline, ...sectors].join(" · ");
+  const description = result.body.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  assert(description, `${label}: missing homepage description`);
+  for (const sector of sectors) {
+    assertIncludes(description.toLowerCase(), sector.toLowerCase(), `${label} sector in description`);
+  }
+  assertIncludes(result.body, `<meta property="og:description" content="${description}"`, `${label} OG description`);
+  assertIncludes(result.body, `<meta name="twitter:description" content="${description}"`, `${label} Twitter description`);
   assertIncludes(result.body, `<meta property="og:image:alt" content="${homeCoverAlt}"`, `${label} Open Graph cover alt`);
   assertIncludes(result.body, `<meta name="twitter:image:alt" content="${homeCoverAlt}"`, `${label} Twitter cover alt`);
   assertIncludes(
@@ -561,6 +579,9 @@ function verifyPage(result, locale) {
   const graph = structuredData["@graph"] || [];
   const organization = graph.find((item) => item["@type"] === "Organization");
   const webpage = graph.find((item) => item["@type"] === "WebPage");
+  assert(webpage?.description === description, `${label}: page description mismatch`);
+  assert(organization?.description === description, `${label}: organization description mismatch`);
+  assert(JSON.stringify(organization?.knowsAbout) === JSON.stringify(sectors), `${label}: sector mismatch`);
   assert(organization?.name === "Xentra", `${label}: invalid organization data`);
   assert(
     organization?.subOrganization?.length === 3,
@@ -596,7 +617,7 @@ function verifyPage(result, locale) {
   }
   assert(webpage?.inLanguage === expectedLang, `${label}: invalid page language`);
   assert(
-    webpage?.dateModified === "2026-12-13",
+    webpage?.dateModified === "2026-12-25",
     `${label}: missing page-modification date`,
   );
   assert(
@@ -990,7 +1011,7 @@ async function verifyPageAssets(pages) {
     if (path === "/" || path === "/zh") {
       assertIncludes(css, ".hero-title", `${path} hero stylesheet`);
       assertIncludes(css, ".md\\:hidden", `${path} generated responsive utilities`);
-      assertIncludes(css, ".scroll-rise:focus-within", `${path} animated link focus visibility`);
+      assertIncludes(css, ".model-case:focus-visible", `${path} example keyboard focus visibility`);
       assertIncludes(css, "#mobile-navigation a:focus-visible", `${path} scrollable menu focus ring`);
       assert(/\.portfolio-evidence li\s*>\s*a:focus-visible/.test(css),
         `${path}: missing portfolio evidence focus ring`);
@@ -1056,6 +1077,10 @@ async function verifyImageAssets(homepages, shareImages) {
     );
     assert(png.getUint32(16) === 1200 && png.getUint32(20) === 630, `${label}: incorrect share dimensions`);
   }
+  const [en, zh, enTwitter, zhTwitter, enLetter, zhLetter] = shareImages.map(({ body }) => Buffer.from(body));
+  assert(en.equals(enTwitter) && zh.equals(zhTwitter), "Homepage covers differ between platforms");
+  assert(!en.equals(zh) && !enLetter.equals(zhLetter), "Share images must be localized");
+  assert(!en.equals(enLetter) && !zh.equals(zhLetter), "Letters need their own covers");
 
   for (const slug of ["ai-agent-coach", "localhost", "bioaxis"]) {
     const path = `/images/portfolio/${slug}.jpg`;
@@ -1177,6 +1202,8 @@ async function run() {
     const manifest = JSON.parse(result.body);
     assert(manifest.name === "Xentra", `${label}: invalid name`);
     assert(manifest.start_url === startUrl, `${label}: invalid start_url`);
+    const homepage = startUrl === "/" ? english : chinese;
+    assertIncludes(homepage.body, `<meta name="description" content="${manifest.description}"`, `${label} homepage description`);
     assertIncludes(manifest.description, positioning, `${label} positioning`);
   }
 
@@ -1216,7 +1243,8 @@ async function run() {
     .map((match) => match[1]);
   for (const path of ["/", "/zh", "/letter", "/zh/letter", "/privacy", "/zh/privacy"]) {
     const entry = sitemapEntries.find((value) => value.includes(`<loc>${canonicalUrl}${path}</loc>`));
-    const modified = path.endsWith("/privacy") ? "2026-08-13" : "2026-12-13";
+    const modified = path.endsWith("/privacy") ? "2026-08-13"
+      : path.endsWith("/letter") ? "2026-12-13" : "2026-12-25";
     assert(entry, `Sitemap entry missing: ${path}`);
     assertIncludes(entry, `<lastmod>${modified}T00:00:00.000Z</lastmod>`, `Sitemap page date: ${path}`);
   }

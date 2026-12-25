@@ -58,8 +58,10 @@ email-rendering modes using reserved `.test` addresses. It neither visits these
 addresses nor sends mail. Both fixtures stay in the temporary workspace. Use
 `pnpm build` separately to refresh a production-mode preview of this checkout.
 After dependency installation, the build and local smoke do not need to fetch
-fonts. The web fonts and the Chinese share-image subset ship with their
-[sources and license files](src/app/fonts/README.md).
+fonts. The web fonts and cover subsets ship with their
+[sources and license files](src/app/fonts/README.md). The build generates six
+PNG routes for the bilingual homepage and founder letter. Homepage metadata,
+manifests, search descriptions and artwork use `homeIdentity` in `src/lib/site-meta.ts`.
 
 The individual commands remain available:
 
@@ -109,9 +111,16 @@ disclosure preserves its location when switching languages, that expanded
 directions links land with both title and body visible on mobile, that short
 viewports keep directly linked section headings visible, and that company
 context remains visible while scrolling through evidence and releases at the
-end of its chapter. Both engines check that all three opening links fit at 390 × 844 and
-1280 × 720, then exercise a language round trip from the second and third
-stacked company cards using the keyboard and pointer. They check footer touch targets without scripts
+end of its chapter. Both engines check that all three opening links fit at
+eight phone, tablet and desktop sizes from 320 × 568 to 1536 × 864. The
+English heading must fit in three lines and the Chinese in two. On desktop, each
+keyboard focus change must highlight its corresponding diagram node.
+They also exercise a language round trip from the second and third
+stacked company cards using the keyboard and pointer. They verify that the
+overview links lead directly to the same tasks as the partnership section.
+Example checks cover keyboard selection, history, stable positioning and
+language changes. The selected example and open company archive both have
+shareable fragment URLs. Both engines check footer touch targets without scripts
 and verify that direct company and language-switch links keep chapter titles
 above the fold on a short viewport.
 On macOS this pass uses Option+Tab to reach links and does not change Safari
@@ -184,7 +193,11 @@ verification; syntax checks and local rendering do not prove delivery.
 
 The company chapters use [attributed imagery and dated archives](docs/portfolio-images.md).
 The three featured task links point to workflow previews, a travel inquiry and a
-sourcing request. In profile mode the public build link stays in the footer.
+sourcing request. The operating examples in `src/lib/content.ts` describe
+hypothetical decisions and illustrative outputs. Keep these separate from
+actual company records, customer work and the dated screenshots.
+
+In profile mode the public build link stays in the footer.
 Only a verified email can enable a direct group contact action.
 
 Portfolio evidence may describe only capabilities currently visible on the

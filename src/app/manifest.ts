@@ -1,11 +1,11 @@
+import { homeIdentity } from "@/lib/site-meta";
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Xentra",
     short_name: "Xentra",
-    description:
-      "An AI-native operating group building vertical companies for trust-heavy markets.",
+    description: homeIdentity.en.description,
     start_url: "/",
     display: "standalone",
     background_color: "#070809",
