@@ -1,3 +1,4 @@
+import { getCompanyTone } from "@/lib/company-tone";
 import { CompanyCard } from "@/components/CompanyCard";
 import { ContactActions } from "@/components/ContactActions";
 import { DecisionGraph } from "@/components/DecisionGraph";
@@ -183,44 +184,68 @@ export function HomePage({ locale }: HomePageProps) {
           className="section-band border-t border-[rgba(198,161,91,0.24)] bg-[#101214] px-5 text-[#F2EFE8] sm:px-8"
         >
           <div className="mx-auto max-w-7xl">
-            <div className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-16">
-              <div>
-                <p className="eyebrow mb-5 text-[#B49459]">
-                  {content.contact.eyebrow}
-                </p>
-                <h2 id="contact-title" className="section-title">
+            <div className="grid gap-7 md:grid-cols-2 md:gap-12 lg:gap-20">
+              <div className="min-w-0">
+                <p className="eyebrow mb-5 text-brass">{content.contact.eyebrow}</p>
+                <h2 id="contact-title" className="section-title w-fit text-pretty">
                   {content.contact.title}
                 </h2>
+                {content.contact.contactExternal ? (
+                  <p id="contact-status" className="mt-4 max-w-sm text-pretty leading-7 text-[#c4c0b7]">
+                    {content.contact.channelNote}
+                  </p>
+                ) : (
+                  <div className="mt-6 wrap-anywhere">
+                    <p className="eyebrow mb-4 text-brass">{content.contact.bodyPrefix}</p>
+                    <ContactActions
+                      href={content.contact.contactHref}
+                      label={content.contact.ctaLabel}
+                      value={content.contact.contactValue}
+                      note={content.contact.channelNote}
+                    />
+                  </div>
+                )}
               </div>
-              <p id="contact-pathways-note" className="max-w-xl text-base leading-7 text-muted">
-                {content.contact.intakeNote}
-              </p>
+
+              <nav aria-labelledby="business-links-title" className="min-w-0">
+                <h3 id="business-links-title" className="eyebrow mb-4 text-brass">
+                  {content.contact.companiesLabel}
+                </h3>
+                {companies.map(({ slug, task, title }) => (
+                  <a
+                    key={slug}
+                    href={task.href}
+                    data-company-task={slug}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex min-h-16 items-center gap-3 border-t border-[#393a38] py-3 last:border-b hover:text-brass focus-visible:text-brass"
+                  >
+                    <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <span className="font-medium sm:text-lg">{task.label}</span>
+                      <span className="text-sm text-[#bcb8af]">{title}</span>
+                    </span>
+                    <span aria-hidden="true" className={`text-xl transition-transform group-hover:translate-x-1 ${getCompanyTone(slug).label}`}>↗</span>
+                    <span className="sr-only">{content.companies.externalLinkLabel}</span>
+                  </a>
+                ))}
+              </nav>
             </div>
 
-            <div className="mt-8">
-              <div
-                role="group"
-                aria-label={content.contact.pathwaysLabel}
-                aria-describedby="contact-pathways-note"
-                className="mt-6 grid border-y border-[#2A2D33] md:grid-cols-3"
-              >
-                {content.contact.pathways.map((pathway, index) => (
-                  <div
-                    key={pathway.title}
-                    className="min-w-0 border-b border-[#2A2D33] py-5 last:border-b-0 md:border-b-0 md:border-r md:px-7 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
+            <div className="mt-10 sm:mt-14">
+              <h3 id="partners-title" className="mb-5 text-xl font-medium sm:text-2xl">
+                {content.contact.pathwaysLabel}
+              </h3>
+              <ul aria-labelledby="partners-title" className="grid border-y border-[#343638] md:grid-cols-3">
+                {content.contact.pathways.map(({ audience, body }) => (
+                  <li
+                    key={audience}
+                    className="border-b border-[#343638] py-5 last:border-b-0 md:border-r md:border-b-0 md:px-6 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
                   >
-                    <p className="eyebrow text-[#8D97A5]">
-                      {String(index + 1).padStart(2, "0")} / {pathway.audience}
-                    </p>
-                    <h3 className="mt-3 text-xl font-medium leading-7 text-[#F2EFE8]">
-                      {pathway.title}
-                    </h3>
-                    <p className="mt-3 max-w-sm text-sm leading-6 text-[#A6A39A]">
-                      {pathway.body}
-                    </p>
-                  </div>
+                    <h4 className="font-medium text-[#dec18f]">{audience}</h4>
+                    <p className="mt-2 max-w-sm text-pretty text-[15px] leading-6 text-[#bcb8af]">{body}</p>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
 
             {content.directions ? (
@@ -259,42 +284,6 @@ export function HomePage({ locale }: HomePageProps) {
                 </ol>
               </details>
             ) : null}
-
-            <div className="mt-9 grid gap-6 md:grid-cols-2 md:gap-20">
-              {content.contact.contactExternal ? (
-                <p className="max-w-md text-base leading-7 text-muted">{content.contact.channelNote}</p>
-              ) : <div>
-                <p className="eyebrow mb-4 text-[#B49459]">{content.contact.bodyPrefix}</p>
-                <ContactActions
-                  href={content.contact.contactHref}
-                  label={content.contact.ctaLabel}
-                  value={content.contact.contactValue}
-                  note={content.contact.channelNote}
-                  external={content.contact.contactExternal}
-                  externalLinkLabel={content.contact.externalLinkLabel}
-                />
-              </div>}
-              <div>
-                <p className="eyebrow mb-3 text-[#B49459]">{content.contact.companiesLabel}</p>
-                <div className="grid">
-                  {content.companies.items.map((company) => (
-                    <a
-                      key={`${company.slug}-contact`}
-                      href={company.task.href}
-                      data-company-task={company.slug}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${company.title} · ${company.task.label} (${content.companies.externalLinkLabel})`}
-                      className="group inline-flex min-h-14 items-center gap-3 border-b border-[#2A2D33] text-sm text-[#A6A39A] transition last:border-b-0 hover:text-[#F2EFE8]"
-                    >
-                      <span className="mr-auto text-ivory">{company.title}</span>
-                      <span>{company.task.label}</span>
-                      <span aria-hidden="true" className="text-[#B49459] transition group-hover:translate-x-1">&#8599;</span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </div>
           </div>
         </section>
       </main>

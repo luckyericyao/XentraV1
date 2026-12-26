@@ -85,6 +85,7 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
     const readingSections = Array.from(document.querySelectorAll<HTMLElement>(
       "main section[id], main [data-company-card][id], main .portfolio-chapter[id], main [data-reading-stop][id]",
     ));
+    const contactHeading = document.getElementById("contact-title");
     const stackedCards = window.matchMedia("(width < 64rem)");
     const disclosures = readingSections.filter((section) => section instanceof HTMLDetailsElement);
     const readId = (section: HTMLElement) => {
@@ -141,6 +142,11 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
         ? `#${readId(focusedDisclosure)}`
         : readingSections.length ? getReadingHash(readingSections.flatMap((section) => {
             if (section.hasAttribute("data-company-card") && !stackedCards.matches) return [];
+            // A tall screen can show the whole contact section at the scroll limit.
+            // Its closed disclosure should not take over a language switch there.
+            if (section.id === "directions" && section instanceof HTMLDetailsElement &&
+              !section.open && !section.matches(":target") && contactHeading &&
+              contactHeading.getBoundingClientRect().top >= anchorInset) return [];
             const bounds = section.getBoundingClientRect();
             return bounds.height > 0 ? [{ id: readId(section), top: bounds.top }] : [];
           }), readingMarker)

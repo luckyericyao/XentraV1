@@ -118,6 +118,9 @@ keyboard focus change must highlight its corresponding diagram node.
 They also exercise a language round trip from the second and third
 stacked company cards using the keyboard and pointer. They verify that the
 overview links lead directly to the same tasks as the partnership section.
+At `#contact`, check that the channel status and all three business links
+are visible before the partner profiles down to 320 × 568 without scripts.
+Check the mobile menu and tablet language switch at the same destination.
 Example checks cover keyboard selection, history, stable positioning and
 language changes. The selected example and open company archive both have
 shareable fragment URLs. Both engines check footer touch targets without scripts

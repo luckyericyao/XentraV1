@@ -804,6 +804,42 @@ async function verifyOperatingExamples(path) {
   passed += 1;
 }
 
+async function verifyBusinessLinks(path) {
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 720]]) {
+    const fromMenu = width === 390;
+    const javaScriptEnabled = width !== 320;
+    await visit(fromMenu ? path : `${path}#contact`, "business links before partner profiles", {
+      viewport: { width, height }, reducedMotion: "reduce", javaScriptEnabled,
+    }, async (page) => {
+      await page.evaluate(() => document.fonts.ready);
+      if (fromMenu) {
+        await openMobileMenu(page);
+        await page.locator('#mobile-navigation a[href="#contact"]').click();
+        await page.waitForURL(new URL(`${path}#contact`, base).href);
+      }
+      await verifyChapterLanding(page, "contact", "h2");
+      await assertTouchTargets(page, "[data-company-task]", 3);
+      const header = await page.locator("header").boundingBox();
+      for (const element of await page.locator("#contact-status, [data-company-task]").all()) {
+        const box = await element.boundingBox();
+        assert.ok(box && box.y >= header.y + header.height && box.y + box.height <= height,
+          `Business link or status off screen at ${width}px: ${JSON.stringify(box)}`);
+      }
+      if (javaScriptEnabled) {
+        const alternate = path === "/zh" ? "/" : "/zh";
+        const switcher = page.locator(`header a[hreflang][href="${alternate}#contact"]:visible`);
+        await switcher.waitFor();
+        if (width === 768) {
+          await switcher.click();
+          await page.waitForURL(new URL(`${alternate}#contact`, base).href);
+          await verifyChapterLanding(page, "contact", "h2");
+        }
+      }
+    });
+    passed += 1;
+  }
+}
+
 async function verifyCompanyOverview(path) {
   const screens = [
     [320, 568], [320, 640], [360, 640], [375, 667], [390, 844],
@@ -938,6 +974,7 @@ async function verifyChromium() {
 try {
   for (const path of routes) {
     await verifyCompanyOverview(path);
+    await verifyBusinessLinks(path);
     await verifyOperatingExamples(path);
     await verifyArchiveLanguage(path);
   }

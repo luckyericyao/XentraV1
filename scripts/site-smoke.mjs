@@ -383,17 +383,15 @@ function verifyPage(result, locale) {
   const evidenceNote = isChinese
     ? "截图为历史记录。链接指向公开页面，不代表服务开放、业绩承诺或第三方背书。"
     : "Screenshots are historical. Product links point to public pages, not a guarantee of access, performance, or endorsement.";
-  const contactLabel = isChinese ? "合作对象" : "Who we build with";
-  const contactNote = isChinese
-    ? "我们关注能长期参与业务经营、提供专业判断或支持公司成长的伙伴。"
-    : "We welcome operating experience, specialist knowledge and long-term capital.";
+  const contactLabel = isChinese ? "我们希望与谁合作" : "Who we look to partner with";
+  const contactTitle = isChinese ? "业务咨询与合作" : "Business inquiries";
   const contactTrustNote = smokeContactEmailVerified
     ? isChinese
       ? "链接会打开邮件客户端，本页不会收集或提交信息。"
       : "This link opens your email client. Nothing is submitted on this site."
     : isChinese
-      ? "集团暂未开放合作咨询。具体业务可通过各公司网站了解。"
-      : "Group inquiries are not open yet. The links here lead directly to each company.";
+      ? "集团暂未开放合作咨询。"
+      : "We are not accepting partnership inquiries at this time.";
   const contactCtaLabel = smokeContactEmailVerified
     ? isChinese
       ? "邮件联系 Xentra"
@@ -508,9 +506,17 @@ function verifyPage(result, locale) {
     assertIncludes(result.body, encodeURIComponent("/images/portfolio/" + asset), `${label} company visual ${asset}`);
   }
   assertIncludes(result.body, evidenceNote, `${label} evidence scope`);
-  assertIncludes(result.body, contactLabel, `${label} contact`);
-  assertIncludes(result.body, contactNote, `${label} contact note`);
-  assertIncludes(result.body, contactTrustNote, `${label} contact trust note`);
+  const [inquiries, partners] = contact.split('id="partners-title"');
+  assertIncludes(partners || "", contactLabel, `${label} partner profiles`);
+  assertIncludes(inquiries, contactTitle, `${label} business inquiries`);
+  assertIncludes(inquiries, contactTrustNote, `${label} contact trust note`);
+  assertIncludes(inquiries, 'aria-labelledby="business-links-title"', `${label} named service links`);
+  assert((inquiries.match(/data-company-task=/g) || []).length === 3, `${label} three tasks before profiles`);
+  assert(inquiries.includes('id="contact-status"') === !smokeContactEmailVerified,
+    `${label} contact status must match channel configuration`);
+  if (!smokeContactEmailVerified) {
+    assert(!contact.includes("mailto:"), `${label} no unverified email links`);
+  }
   const footerHtml = result.body.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] || "";
   assertIncludes(footerHtml, contactCtaLabel, `${label} contact CTA`);
   assertHref(footerHtml, smokeContactHref, `${label} configured footer link`);
@@ -617,7 +623,7 @@ function verifyPage(result, locale) {
   }
   assert(webpage?.inLanguage === expectedLang, `${label}: invalid page language`);
   assert(
-    webpage?.dateModified === "2026-12-25",
+    webpage?.dateModified === "2026-12-26",
     `${label}: missing page-modification date`,
   );
   assert(
@@ -1244,7 +1250,7 @@ async function run() {
   for (const path of ["/", "/zh", "/letter", "/zh/letter", "/privacy", "/zh/privacy"]) {
     const entry = sitemapEntries.find((value) => value.includes(`<loc>${canonicalUrl}${path}</loc>`));
     const modified = path.endsWith("/privacy") ? "2026-08-13"
-      : path.endsWith("/letter") ? "2026-12-13" : "2026-12-25";
+      : path.endsWith("/letter") ? "2026-12-13" : "2026-12-26";
     assert(entry, `Sitemap entry missing: ${path}`);
     assertIncludes(entry, `<lastmod>${modified}T00:00:00.000Z</lastmod>`, `Sitemap page date: ${path}`);
   }

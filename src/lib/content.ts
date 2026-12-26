@@ -96,10 +96,8 @@ export type SiteContent = {
     title: string;
     bodyPrefix: string;
     pathwaysLabel: string;
-    intakeNote: string;
     pathways: {
       audience: string;
-      title: string;
       body: string;
     }[];
     companiesLabel: string;
@@ -348,29 +346,24 @@ export const siteContent: Record<Locale, SiteContent> = {
       ],
     },
     contact: {
-      eyebrow: "Partnerships",
-      title: "Who we work with",
-      pathwaysLabel: "Who we build with",
-      intakeNote:
-        "We welcome operating experience, specialist knowledge and long-term capital.",
+      eyebrow: "Xentra Group",
+      title: "Business inquiries",
+      pathwaysLabel: "Who we look to partner with",
       pathways: [
         {
           audience: "Operators",
-          title: "Build an operating company.",
-          body: "For people with market access, domain context, and the ability to own delivery.",
+          body: "Build a team in a market you know and take responsibility for what customers receive.",
         },
         {
-          audience: "Experts",
-          title: "Review key decisions.",
-          body: "For specialists who know where trust, context, and execution break down.",
+          audience: "Industry experts",
+          body: "Check the assumptions behind a recommendation and flag risks before a customer commits.",
         },
         {
-          audience: "Capital",
-          title: "Invest for the long term.",
-          body: "For investors who can support a company as it develops a new market.",
+          audience: "Long-term investors",
+          body: "Support a company as it tests demand, builds a team and earns repeat business.",
         },
       ],
-      companiesLabel: "Explore each company",
+      companiesLabel: "Company services",
       bodyPrefix:
         publicContact.kind === "profile"
           ? "Public build record"
@@ -384,7 +377,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       contactExternal: publicContact.opensNewWindow,
       channelNote:
         publicContact.kind === "profile"
-          ? "Group inquiries are not open yet. The links here lead directly to each company."
+          ? "We are not accepting partnership inquiries at this time."
           : "This link opens your email client. Nothing is submitted on this site.",
       externalLinkLabel: "opens in a new tab",
     },
@@ -574,25 +567,21 @@ export const siteContent: Record<Locale, SiteContent> = {
       ],
     },
     contact: {
-      eyebrow: "与 Xentra 合作",
-      title: "我们希望与谁合作",
-      pathwaysLabel: "合作对象",
-      intakeNote: "我们关注能长期参与业务经营、提供专业判断或支持公司成长的伙伴。",
+      eyebrow: "Xentra 集团",
+      title: "业务咨询与合作",
+      pathwaysLabel: "我们希望与谁合作",
       pathways: [
         {
-          audience: "运营者",
-          title: "共同建立业务。",
-          body: "适合熟悉具体市场，并能长期负责运营与交付的团队。",
+          audience: "业务运营者",
+          body: "熟悉一个市场，能带队服务客户，并对交付结果负责。",
         },
         {
           audience: "行业专家",
-          title: "提供专业判断。",
-          body: "适合了解行业规则、信任关系与交付难点的专业人士。",
+          body: "能核对方案的关键依据，在客户做决定前指出容易忽略的风险。",
         },
         {
-          audience: "资本伙伴",
-          title: "讨论长期建设。",
-          body: "适合关注垂直业务建设与长期价值的资本伙伴。",
+          audience: "长期投资者",
+          body: "愿意支持团队验证市场需求、培养人才，逐步建立稳定的客户关系。",
         },
       ],
       companiesLabel: "业务入口 · 英文网站",
@@ -607,7 +596,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       contactExternal: publicContact.opensNewWindow,
       channelNote:
         publicContact.kind === "profile"
-          ? "集团暂未开放合作咨询。具体业务可通过各公司网站了解。"
+          ? "集团暂未开放合作咨询。"
           : "链接会打开邮件客户端，本页不会收集或提交信息。",
       externalLinkLabel: "在新窗口打开",
     },
