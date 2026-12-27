@@ -779,7 +779,8 @@ async function verifyOperatingExamples(path) {
           assert.deepEqual(wrapped, [], "example step numbers and labels should stay on one line");
           assert.equal(await selected.evaluate((panel) => panel === document.activeElement), true);
           await page.keyboard.press(linkTab);
-          assert.equal(await selected.locator("a").evaluate((node) => node === document.activeElement), true);
+          const primary = selected.locator(".model-actions a").first();
+          assert.equal(await primary.evaluate((node) => node === document.activeElement), true);
         }
         await page.goBack();
         await page.waitForURL(new URL(`${path}#model-localhost`, base).href);
@@ -793,6 +794,36 @@ async function verifyOperatingExamples(path) {
           assert.equal(await selected.getAttribute("id"), "model-localhost");
         }
       });
+    passed += 1;
+  }
+  for (const [width, height] of [[320, 568], [390, 844], [1280, 720]]) {
+    await visit(`${path}#model`, "example outcomes, actions and chapter return", {
+      viewport: { width, height }, javaScriptEnabled: width !== 320, reducedMotion: "reduce",
+    }, async (page) => {
+      await page.evaluate(() => document.fonts.ready);
+      for (const { slug } of companies) {
+        const id = `model-${slug}`;
+        await page.locator(`.model-links a[href="#${id}"]`).click();
+        await verifyChapterLanding(page, id);
+        const panel = page.locator(`#${id}`);
+        const links = panel.locator(".model-actions a");
+        const count = slug === "ai-agent-coach" ? 1 : 2;
+        await assertTouchTargets(page, `#${id} a`, count + 1);
+        assert.equal(await links.count(), count);
+        const header = await page.locator("header").boundingBox();
+        for (const link of await links.all()) {
+          const box = await link.boundingBox();
+          assert.ok(box && box.y >= header.y + header.height && box.y + box.height <= height,
+            `${slug} action off screen at ${width}px: ${JSON.stringify(box)}`);
+        }
+        await panel.locator(`a[href="#${slug}-chapter"]`).press("Enter");
+        await page.waitForURL(new URL(`${path}#${slug}-chapter`, base).href);
+        await verifyChapterLanding(page, `${slug}-chapter`);
+        await page.locator(`#${slug}-chapter a[href="#${id}"]`).click();
+        await verifyChapterLanding(page, id);
+        assert.equal(await page.locator(".model-case:visible").getAttribute("id"), id);
+      }
+    });
     passed += 1;
   }
   await visit(`${path}#bioaxis-chapter`, "desktop chapter to sourcing example",

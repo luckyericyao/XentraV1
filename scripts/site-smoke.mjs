@@ -106,7 +106,19 @@ const companyEvidenceUrls = [
   `${recordedCompanyUrls.bioaxis}request-quote`,
 ];
 
+const shanxiRoute = `${localhostProductSite}china/shanxi`;
+const shanxiInquiry = `${localhostProductSite}inquiry?type=traveler&route=shanxi`;
 const companyEvidencePages = [
+  {
+    url: shanxiRoute,
+    redirect: "manual",
+    markers: ["Shanxi", "Yungang", "route=shanxi"],
+  },
+  {
+    url: shanxiInquiry,
+    redirect: "manual",
+    markers: ['data-inquiry-form="true"', "What draws you to Shanxi"],
+  },
   {
     url: `${recordedCompanyUrls.agentCoach}recipes`,
     markers: [
@@ -414,6 +426,11 @@ function verifyPage(result, locale) {
   const opening = result.body.split("</section>")[0];
   const contact = result.body.split('<section id="contact"')[1]?.split("</section>")[0] || "";
   const tasks = [companyEvidenceUrls[0], companyEvidenceUrls[4], companyEvidenceUrls[8]];
+  const exampleDestinations = [
+    [tasks[0]],
+    [shanxiInquiry, shanxiRoute],
+    [tasks[2], companyEvidenceUrls[6]],
+  ];
   for (const [index, slug] of portfolioSlugs.entries()) {
     const overview = result.body.split(`<article id="${slug}"`)[1]?.split("</article>")[0] || "";
     assertHref(overview, tasks[index], `${label} direct overview task: ${slug}`);
@@ -423,7 +440,11 @@ function verifyPage(result, locale) {
     const scenario = result.body.split(`<article id="model-${slug}"`)[1]?.split("</article>")[0] || "";
     assert((scenario.match(/<li\b/g) || []).length === 4, `${label} four example steps: ${slug}`);
     assertIncludes(scenario, isChinese ? "交付示例" : "Sample output", `${label} illustrative outcome: ${slug}`);
-    assertHref(scenario, companyEvidenceUrls[index * 3], `${label} example resource: ${slug}`);
+    const destinations = [...scenario.matchAll(/<a href="([^"]+)" target="_blank"/g)].map((match) => match[1]);
+    const expected = exampleDestinations[index].map(htmlEscape);
+    assert(destinations.length === expected.length && destinations.every((href, i) => href === expected[i]),
+      `${label} example task and resource order: ${slug}`);
+    assertHref(scenario, `#${slug}-chapter`, `${label} return from example to company: ${slug}`);
     assertHref(opening, `#${slug}-chapter`, `${label} direct opening link: ${slug}`);
     assertIncludes(contact, `href="${htmlEscape(tasks[index])}" data-company-task="${slug}"`, `${label} direct business task: ${slug}`);
   }
@@ -623,7 +644,7 @@ function verifyPage(result, locale) {
   }
   assert(webpage?.inLanguage === expectedLang, `${label}: invalid page language`);
   assert(
-    webpage?.dateModified === "2026-12-26",
+    webpage?.dateModified === "2026-12-27",
     `${label}: missing page-modification date`,
   );
   assert(
@@ -1250,7 +1271,7 @@ async function run() {
   for (const path of ["/", "/zh", "/letter", "/zh/letter", "/privacy", "/zh/privacy"]) {
     const entry = sitemapEntries.find((value) => value.includes(`<loc>${canonicalUrl}${path}</loc>`));
     const modified = path.endsWith("/privacy") ? "2026-08-13"
-      : path.endsWith("/letter") ? "2026-12-13" : "2026-12-26";
+      : path.endsWith("/letter") ? "2026-12-13" : "2026-12-27";
     assert(entry, `Sitemap entry missing: ${path}`);
     assertIncludes(entry, `<lastmod>${modified}T00:00:00.000Z</lastmod>`, `Sitemap page date: ${path}`);
   }

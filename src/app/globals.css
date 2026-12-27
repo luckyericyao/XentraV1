@@ -578,6 +578,39 @@ details[open] .disclosure-icon {
   border-bottom: 2px solid transparent;
 }
 .model-links a:hover { color: var(--ivory); }
+.model-result {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.model-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1rem;
+}
+.model-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 2.875rem;
+  font-size: .875rem;
+}
+@media (width < 22.5rem) {
+  .model-actions { column-gap: .75rem; }
+  .model-actions a { gap: .25rem; }
+  .model-actions a:first-child { padding-inline: .5rem; }
+}
+@media (width >= 64rem) {
+  .model-result { grid-template-columns: 1fr auto; gap: 2.5rem; margin-top: 1.75rem; }
+  .model-actions { column-gap: 1.5rem; }
+}
+@media (width < 40rem) and (height <= 44rem) {
+  #model { --section-band-inset: 1.5rem; }
+  .model-heading { gap: .5rem; }
+  .model-result { margin-top: 1rem; gap: .75rem; }
+}
 .model-step {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr);

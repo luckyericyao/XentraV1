@@ -122,7 +122,12 @@ At `#contact`, check that the channel status and all three business links
 are visible before the partner profiles down to 320 × 568 without scripts.
 Check the mobile menu and tablet language switch at the same destination.
 Example checks cover keyboard selection, history, stable positioning and
-language changes. The selected example and open company archive both have
+language changes. The sample output and its actions precede the four steps.
+Each example links back to its own chapter. The Shanxi example opens the
+specific route and a traveler inquiry with Shanxi selected. General company
+links still open the unselected traveler form. Test the action links and
+chapter round trip down to 320 × 568 with scripts disabled.
+The selected example and open company archive both have
 shareable fragment URLs. Both engines check footer touch targets without scripts
 and verify that direct company and language-switch links keep chapter titles
 above the fold on a short viewport.

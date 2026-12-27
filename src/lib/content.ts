@@ -24,7 +24,8 @@ export type Company = {
     question: string;
     steps: [string, string, string, string];
     outcome: string;
-    resource: EvidenceProof;
+    task?: EvidenceProof;
+    resource?: EvidenceProof;
   };
   task: EvidenceProof;
   href: string;
@@ -90,6 +91,8 @@ export type SiteContent = {
     chooserLabel: string;
     steps: [string, string, string, string];
     outcomeLabel: string;
+    chapterLabel: string;
+    destinationLanguage: string;
   };
   contact: {
     eyebrow: string;
@@ -135,6 +138,8 @@ const evidenceLinks = {
   },
   localhost: {
     routes: new URL("journeys", localhostProductSite).href,
+    shanxi: new URL("china/shanxi", localhostProductSite).href,
+    shanxiInquiry: new URL("inquiry?type=traveler&route=shanxi", localhostProductSite).href,
     inquiry: new URL("inquiry?type=traveler", localhostProductSite).href,
     trust: new URL("trust", localhostProductSite).href,
   },
@@ -200,8 +205,7 @@ export const siteContent: Record<Locale, SiteContent> = {
               "A tester retries a payment and checks for duplicate orders.",
               "Send results and open questions to the release owner.",
             ],
-            outcome: "Hold release until the team rules out duplicate orders on retry.",
-            resource: { label: "Browse workflow examples", href: evidenceLinks.agentCoach.recipes },
+            outcome: "Delay release until a test confirms that retrying a payment creates only one order.",
           },
           task: { label: "Browse workflows", href: evidenceLinks.agentCoach.recipes },
           href: companyLinks.agentCoach,
@@ -240,8 +244,9 @@ export const siteContent: Record<Locale, SiteContent> = {
               "A local host checks opening hours and time at each site.",
               "Draft a daily route and flag unconfirmed stops.",
             ],
-            outcome: "Day two · Visit Yungang Grottoes in the morning. Check opening hours before adding a second stop.",
-            resource: { label: "Explore routes on Localhost", href: evidenceLinks.localhost.routes },
+            outcome: "Day two in Datong. Visit Yungang Grottoes in the morning. Check opening hours and travel time before adding a second stop.",
+            task: { label: "Plan a Shanxi trip", href: evidenceLinks.localhost.shanxiInquiry },
+            resource: { label: "View route", href: evidenceLinks.localhost.shanxi },
           },
           task: { label: "Plan a private trip", href: evidenceLinks.localhost.inquiry },
           href: companyLinks.localhost,
@@ -280,8 +285,8 @@ export const siteContent: Record<Locale, SiteContent> = {
               "The buyer checks pack sizes with the supplier.",
               "Separate confirmed unit prices from open questions.",
             ],
-            outcome: "Quote B · Units per carton unknown. Leave the unit price blank pending confirmation.",
-            resource: { label: "Check availability on BioAxis", href: evidenceLinks.bioaxis.readySupply },
+            outcome: "Quote B omits the number of units per carton. Confirm the pack size before comparing unit prices.",
+            resource: { label: "Check supply", href: evidenceLinks.bioaxis.readySupply },
           },
           task: { label: "Request a quote", href: evidenceLinks.bioaxis.quote },
           href: companyLinks.bioaxis,
@@ -330,6 +335,8 @@ export const siteContent: Record<Locale, SiteContent> = {
       chooserLabel: "Explore the process by company",
       steps: ["Structure", "Reason", "Verify", "Deliver"],
       outcomeLabel: "Sample output",
+      chapterLabel: "About",
+      destinationLanguage: "",
     },
     directions: {
       eyebrow: "New Directions",
@@ -446,8 +453,7 @@ export const siteContent: Record<Locale, SiteContent> = {
               "测试人员模拟支付中断，重试后核对是否重复下单。",
               "列出测试结果和待确认项，交给发布负责人。",
             ],
-            outcome: "支付重试 · 重复下单风险尚待复核，建议暂缓发布。",
-            resource: { label: "浏览工作流示例（英文）", href: evidenceLinks.agentCoach.recipes },
+            outcome: "建议暂缓上线。先确认支付中断后重试只会生成一笔订单。",
           },
           task: { label: "查看工作流示例", href: evidenceLinks.agentCoach.recipes },
           href: companyLinks.agentCoach,
@@ -478,8 +484,9 @@ export const siteContent: Record<Locale, SiteContent> = {
               "请当地主理人核实开放时间和车程，确认每一站能停留多久。",
               "整理成逐日路线，单独列出仍待确认的安排。",
             ],
-            outcome: "第二天 · 上午留给云冈石窟，核实开放时间后再决定下午是否加一站。",
-            resource: { label: "查看 Localhost 公开路线（英文）", href: evidenceLinks.localhost.routes },
+            outcome: "第二天在大同，上午留给云冈石窟。下午能否再加一站，要先核实开放时间和车程。",
+            task: { label: "咨询山西行程", href: evidenceLinks.localhost.shanxiInquiry },
+            resource: { label: "查看路线", href: evidenceLinks.localhost.shanxi },
           },
           task: { label: "说明旅行需求", href: evidenceLinks.localhost.inquiry },
           href: companyLinks.localhost,
@@ -503,15 +510,15 @@ export const siteContent: Record<Locale, SiteContent> = {
           status: "供货情况与替代方案需逐项核查。",
           example: {
             linkLabel: "看采购比价示例",
-            question: "两份耗材报价能直接比吗？",
+            question: "耗材报价能直接比吗？",
             steps: [
               "列出两份报价中的货号、包装单位和采购数量。",
               "用 AI 标出计价单位不一致和供应文件缺失的地方。",
               "采购人员对照原始报价核实每箱数量，向供应商确认缺项。",
               "交付比价表，分开列出已核实的单价和待确认的问题。",
             ],
-            outcome: "报价 B · 缺少每箱数量，暂不填写单件价格，待供应商确认。",
-            resource: { label: "在 BioAxis 核查供货情况（英文）", href: evidenceLinks.bioaxis.readySupply },
+            outcome: "报价 B 缺少每箱件数。等供应商确认后，再换算成单价比较。",
+            resource: { label: "核查供货", href: evidenceLinks.bioaxis.readySupply },
           },
           task: { label: "填写采购需求", href: evidenceLinks.bioaxis.quote },
           href: companyLinks.bioaxis,
@@ -551,6 +558,8 @@ export const siteContent: Record<Locale, SiteContent> = {
       chooserLabel: "选择公司，查看运营示例",
       steps: ["整理", "判断", "验证", "交付"],
       outcomeLabel: "交付示例",
+      chapterLabel: "了解",
+      destinationLanguage: "英文",
     },
     directions: {
       eyebrow: "新业务方向",

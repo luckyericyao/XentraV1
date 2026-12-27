@@ -21,7 +21,9 @@ export function OperatingFlow({ companies, copy, externalLinkLabel }: OperatingF
           ))}
         </nav>
       </div>
-      {companies.map(({ slug, title, example }) => {
+      {companies.map(({ slug, title, example, task }) => {
+        const primary = example.task ?? task;
+        const actions = example.resource ? [primary, example.resource] : [primary];
         const tone = getCompanyTone(slug);
         const id = `model-${slug}`;
         return (
@@ -37,7 +39,31 @@ export function OperatingFlow({ companies, copy, externalLinkLabel }: OperatingF
                 <span className="sr-only">{title} · </span>
                 {example.question}
               </h3>
-              <ol className="mt-4 grid gap-x-7 sm:mt-8 md:grid-cols-4">
+              <div className="model-result">
+                <div className={`border-l-2 pl-4 sm:pl-5 ${tone.border}`}>
+                  <p className={`eyebrow mb-2 ${tone.label}`}>{copy.outcomeLabel}</p>
+                  <p className="max-w-2xl text-pretty text-base leading-7 text-[#d8d4ca] sm:text-lg">{example.outcome}</p>
+                </div>
+                <div className="model-actions">
+                  {actions.map(({ href, label }, index) => (
+                    <a
+                      key={href}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={index === 0
+                        ? `rounded-sm border px-3 font-medium hover:bg-surface-elevated sm:px-5 ${tone.border} ${tone.label} ${tone.hover}`
+                        : "text-ivory hover:text-brass"}
+                    >
+                      <span>{label}</span>
+                      {copy.destinationLanguage && <span className="text-xs text-muted">{copy.destinationLanguage}</span>}
+                      <span aria-hidden="true">↗</span>
+                      <span className="sr-only">{title} · {externalLinkLabel}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <ol className="mt-5 grid gap-x-7 sm:mt-8 md:grid-cols-4">
                 {example.steps.map((body, index) => (
                   <li key={copy.steps[index]} className="model-step">
                     <div className="flex items-baseline gap-2 sm:gap-3">
@@ -48,21 +74,12 @@ export function OperatingFlow({ companies, copy, externalLinkLabel }: OperatingF
                   </li>
                 ))}
               </ol>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-[#3b3b39] pt-5 sm:mt-6">
-                <div className="max-w-2xl">
-                  <p className={`eyebrow mb-2 ${tone.label}`}>{copy.outcomeLabel}</p>
-                  <p className="text-pretty text-base leading-7">{example.outcome}</p>
-                </div>
-                <a
-                  href={example.resource.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 text-sm text-ivory underline decoration-[#77684e] underline-offset-8 hover:text-brass"
-                >
-                  {example.resource.label}<span aria-hidden="true">↗</span>
-                  <span className="sr-only">{externalLinkLabel}</span>
-                </a>
-              </div>
+              <a
+                href={`#${slug}-chapter`}
+                className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-ivory"
+              >
+                {copy.chapterLabel} {title}<span aria-hidden="true">↑</span>
+              </a>
             </div>
           </article>
         );
