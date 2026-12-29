@@ -761,3 +761,36 @@ details[open] .disclosure-icon {
     .model-case { scroll-margin-top: 0; }
   }
 }
+
+/* Large default text leaves far fewer characters per line on a phone.
+   Spend less space on gutters and keep long headings and actions intact. */
+@media (width < 19rem) {
+  main > section, #portfolio, .portfolio-chapter, body > footer { padding-inline: 5vw; }
+  main > section:is([aria-labelledby="letter-title"], [aria-labelledby="privacy-title"]) { padding-block: 2rem; }
+  #letter-title, #privacy-title { font-size: min(2.5rem, 19vw); line-height: 1.08; }
+  #hero-title { font-size: min(2.125rem, 13vw); }
+  /* Preserve the Chinese title lines at seven, six and five characters. */
+  .cjk #hero-title { font-size: min(2.35rem, 12.75vw); }
+  .cjk #letter-title { font-size: min(2.5rem, 14.75vw); }
+  .cjk #privacy-title { font-size: min(2.5rem, 17.5vw); }
+  .opening-layout .eyebrow > span { display: none; }
+  main > section:first-child .eyebrow { text-wrap: balance; }
+  .section-title, #companies-title, #letter-proof-title, #letter-closing,
+  .portfolio-chapter-copy h3 { font-size: min(1.625rem, 14vw); }
+  .portfolio-chapter-copy .tabular-nums { flex-shrink: 0; }
+  .opening-index a { gap: .5rem; }
+  .opening-index a > span:last-child { font-size: .75rem; }
+  .portfolio-chapter-copy > a, .opening-actions a, section:has(#letter-closing) a {
+    padding-inline: .5rem;
+    gap: .375rem;
+  }
+  .portfolio-chapter nav { flex-direction: column; gap: 1rem; }
+  .portfolio-chapter nav a { max-width: 100%; }
+  .portfolio-evidence li a { gap: .25rem; padding-inline: .375rem; }
+  .portfolio-evidence summary, .portfolio-evidence figcaption { padding-inline: .375rem; }
+  .portfolio-evidence figcaption { flex-direction: column; align-items: start; }
+  #directions summary { gap: .5rem; }
+  /* A rotated plus needs room for its diagonal inside the page gutter. */
+  .disclosure-icon { line-height: 1; font-size: 1.125rem; }
+  main:lang(en) p { hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+}

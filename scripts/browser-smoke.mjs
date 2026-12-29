@@ -273,6 +273,43 @@ async function verifyMobileHistory(page) {
   await waitForSection("model");
 }
 
+async function verifyLargeType(page) {
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 568 });
+    const report = await page.evaluate(() => {
+      const title = document.querySelector("main h1");
+      const lines = Math.round(title.offsetHeight / parseFloat(getComputedStyle(title).lineHeight));
+      const chineseLines = { "hero-title": 2, "letter-title": 4, "privacy-title": 1 };
+      const split = [];
+      const range = document.createRange();
+      const labels = document.querySelectorAll(
+        "main h1, main h2, main h3, main summary, .opening-index a, .portfolio-chapter nav a, " +
+        "[data-company-card] a, .portfolio-chapter-copy a, .opening-actions a",
+      );
+      for (const label of labels) {
+        const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (node.parentElement.closest('.sr-only, [aria-hidden="true"]')) continue;
+          for (const match of node.data.matchAll(/[a-z]{3,}/gi)) {
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            if (range.getClientRects().length > 1) split.push(match[0]);
+          }
+        }
+      }
+      return {
+        split, lines, expected: title.matches(":lang(zh)") ? chineseLines[title.id] : null,
+        width: document.documentElement.scrollWidth, font: getComputedStyle(document.documentElement).fontSize,
+      };
+    });
+    assert.equal(report.font, "32px");
+    assert.equal(report.width, width);
+    assert.deepEqual(report.split, [], `Split words at ${width}px`);
+    if (report.expected) assert.equal(report.lines, report.expected, `Title wrapping at ${width}px`);
+  }
+}
+
 async function verifyNarrowHeader(page) {
   const layout = await page.evaluate(() => {
     const brand = document.querySelector(".site-header nav > a");
@@ -1087,6 +1124,13 @@ async function verifyChromium() {
   }
   enlargedTextBrowser = await chromium.launch({ executablePath, args: ["--blink-settings=defaultFontSize=32"] });
   for (const path of routes) {
+    for (const suffix of ["", "/letter", "/privacy"]) {
+      const route = (path === "/" ? "" : path) + suffix || "/";
+      await visit(route, "large-text headings and navigation", {
+        reducedMotion: "reduce", viewport: { width: 320, height: 568 },
+      }, verifyLargeType, 200, enlargedTextBrowser);
+      passed += 1;
+    }
     await verifyRecoveryViewport(path, { width: 740, height: 190 }, enlargedTextBrowser);
     passed += 1;
     await visit(path, "large-text mobile menu", {
