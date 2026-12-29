@@ -67,6 +67,7 @@ export type SiteContent = {
     title: string;
     chapterLabel: string;
     visitLabel: string;
+    destinationLanguage: string;
     externalLinkLabel: string;
     items: Company[];
   };
@@ -93,7 +94,6 @@ export type SiteContent = {
     steps: [string, string, string, string];
     outcomeLabel: string;
     chapterLabel: string;
-    destinationLanguage: string;
   };
   contact: {
     eyebrow: string;
@@ -189,6 +189,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       title: "Operating companies",
       chapterLabel: "Details",
       visitLabel: "Visit site",
+      destinationLanguage: "",
       externalLinkLabel: "opens in a new tab",
       items: [
         {
@@ -196,7 +197,7 @@ export const siteContent: Record<Locale, SiteContent> = {
           title: "AI Agent Coach",
           vertical: homeIdentity.en.sectors[0],
           overview: "See which steps need human review.",
-          headline: "Explore how teams use AI for a task and where a person needs to review the result.",
+          headline: "See which steps AI can handle and where a person needs to check the work.",
           status: "Workflow previews are available. Client and coach applications are closed.",
           example: {
             linkLabel: "See a release review",
@@ -236,7 +237,7 @@ export const siteContent: Record<Locale, SiteContent> = {
           title: "Localhost",
           vertical: homeIdentity.en.sectors[1],
           overview: "Build a route with a local host.",
-          headline: "Plan a private journey through China with local hosts who know the places you want to explore.",
+          headline: "Plan a private trip in China with hosts who know the region.",
           status: "Browse routes or share your plans with Localhost Global.",
           example: {
             linkLabel: "See a route review",
@@ -278,7 +279,7 @@ export const siteContent: Record<Locale, SiteContent> = {
           title: "BioAxis",
           vertical: homeIdentity.en.sectors[2],
           overview: "Compare pack sizes and unit prices.",
-          headline: "Compare consumables, request supplier documents and put together a sourcing brief.",
+          headline: "Compare lab supplies, check alternatives and request supplier documents.",
           status: "Availability and alternatives are reviewed on request.",
           example: {
             linkLabel: "See a sourcing review",
@@ -340,7 +341,6 @@ export const siteContent: Record<Locale, SiteContent> = {
       steps: ["Structure", "Reason", "Verify", "Deliver"],
       outcomeLabel: "Sample output",
       chapterLabel: "About",
-      destinationLanguage: "",
     },
     directions: {
       eyebrow: "New Directions",
@@ -439,7 +439,8 @@ export const siteContent: Record<Locale, SiteContent> = {
     companies: {
       title: "旗下公司",
       chapterLabel: "业务详情",
-      visitLabel: "访问网站",
+      visitLabel: "访问英文站",
+      destinationLanguage: "英文",
       externalLinkLabel: "在新窗口打开",
       items: [
         {
@@ -447,7 +448,7 @@ export const siteContent: Record<Locale, SiteContent> = {
           title: "AI Agent Coach",
           vertical: homeIdentity.zh.sectors[0],
           overview: "看哪些步骤需要人工复核。",
-          headline: "为专业团队拆解任务，标明 AI 可以处理的步骤和需要人复核的部分。",
+          headline: "把工作拆成具体步骤，标出哪些交给 AI，哪些需要人来复核。",
           status: "目前提供工作流示例预览，客户与教练申请暂未开放。",
           example: {
             linkLabel: "看发布复核示例",
@@ -479,7 +480,7 @@ export const siteContent: Record<Locale, SiteContent> = {
           title: "Localhost",
           vertical: homeIdentity.zh.sectors[1],
           overview: "和当地主理人一起规划路线。",
-          headline: "为来华旅行者设计私人路线，匹配熟悉当地文化的主理人。",
+          headline: "根据来华旅行者的时间和兴趣设计路线，匹配熟悉当地的主理人。",
           status: "可浏览路线，或向 Localhost Global 说明旅行需求。",
           example: {
             linkLabel: "看路线核对示例",
@@ -513,7 +514,7 @@ export const siteContent: Record<Locale, SiteContent> = {
           title: "BioAxis",
           vertical: homeIdentity.zh.sectors[2],
           overview: "核对包装规格，比较耗材单价。",
-          headline: "为实验室和采购团队梳理耗材需求，核对替代选项和供应文件。",
+          headline: "帮实验室和采购团队核对耗材规格、替代品和供应商文件。",
           status: "供货情况与替代方案需逐项核查。",
           example: {
             linkLabel: "看采购比价示例",
@@ -566,7 +567,6 @@ export const siteContent: Record<Locale, SiteContent> = {
       steps: ["整理", "判断", "验证", "交付"],
       outcomeLabel: "交付示例",
       chapterLabel: "了解",
-      destinationLanguage: "英文",
     },
     directions: {
       eyebrow: "新业务方向",

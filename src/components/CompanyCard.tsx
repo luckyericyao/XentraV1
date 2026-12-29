@@ -6,6 +6,24 @@ type CompanyCardProps = {
   copy: SiteContent["companies"];
 };
 
+export function CompanyTaskLink({ company, copy, className }: CompanyCardProps & { className: string }) {
+  const { destinationLanguage, externalLinkLabel } = copy;
+  return (
+    <a
+      href={company.task.href}
+      hrefLang="en"
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex items-center gap-2 font-medium ${className}`}
+    >
+      <span>{company.task.label}</span>
+      {destinationLanguage && <span className="shrink-0 text-xs text-muted">{destinationLanguage}</span>}
+      <span aria-hidden="true">↗</span>
+      <span className="sr-only">{company.title} · {externalLinkLabel}</span>
+    </a>
+  );
+}
+
 export function CompanyCard({ company, copy }: CompanyCardProps) {
   const tone = getCompanyTone(company.slug);
   return (
@@ -18,15 +36,11 @@ export function CompanyCard({ company, copy }: CompanyCardProps) {
         <p className="mt-2 text-pretty text-[15px] leading-6 text-muted">{company.overview}</p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 text-sm">
-        <a
-          href={company.task.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${company.task.label} · ${company.title} (${copy.externalLinkLabel})`}
-          className={`inline-flex min-h-11 items-center gap-2 font-medium hover:underline underline-offset-4 ${tone.label}`}
-        >
-          {company.task.label}<span aria-hidden="true">↗</span>
-        </a>
+        <CompanyTaskLink
+          company={company}
+          copy={copy}
+          className={`min-h-11 hover:underline underline-offset-4 ${tone.label}`}
+        />
         <a
           href={`#${company.slug}-chapter`}
           aria-label={`${copy.chapterLabel}: ${company.title}`}

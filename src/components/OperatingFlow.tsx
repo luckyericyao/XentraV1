@@ -1,13 +1,13 @@
 import { getCompanyTone } from "@/lib/company-tone";
-import type { Company, SiteContent } from "@/lib/content";
+import type { SiteContent } from "@/lib/content";
 
 type OperatingFlowProps = {
-  companies: Company[];
   copy: SiteContent["model"];
-  externalLinkLabel: string;
+  companyCopy: SiteContent["companies"];
 };
 
-export function OperatingFlow({ companies, copy, externalLinkLabel }: OperatingFlowProps) {
+export function OperatingFlow({ copy, companyCopy }: OperatingFlowProps) {
+  const { items: companies, externalLinkLabel, destinationLanguage } = companyCopy;
   return (
     <div className="operating-examples mx-auto max-w-7xl">
       <div className="model-heading">
@@ -56,7 +56,7 @@ export function OperatingFlow({ companies, copy, externalLinkLabel }: OperatingF
                         : "text-ivory hover:text-brass"}
                     >
                       <span>{label}</span>
-                      {copy.destinationLanguage && <span className="text-xs text-muted">{copy.destinationLanguage}</span>}
+                      {destinationLanguage && <span className="text-xs text-muted">{destinationLanguage}</span>}
                       <span aria-hidden="true">↗</span>
                       <span className="sr-only">{title} · {externalLinkLabel}</span>
                     </a>

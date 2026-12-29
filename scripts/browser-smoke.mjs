@@ -933,6 +933,43 @@ async function verifyOverviewActions(page, path) {
   }
 }
 
+async function verifyChapterActions(path) {
+  for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
+    await visit(`${path}#companies`, "overview to chapter actions", {
+      viewport: { width, height }, javaScriptEnabled: width === 844, reducedMotion: "reduce",
+    }, async (page) => {
+      await page.evaluate(() => document.fonts.ready);
+      for (const { slug } of companies) {
+        const id = `${slug}-chapter`;
+        const overview = page.locator(`#${slug} a[target="_blank"]`);
+        await page.locator(`#${slug} a[href="#${id}"]`).click();
+        await verifyChapterLanding(page, id);
+        const links = `#${id} .portfolio-chapter-copy a`;
+        await assertTouchTargets(page, links, 4);
+        const task = page.locator(links).first();
+        assert.equal(await task.getAttribute("href"), await overview.getAttribute("href"));
+        for (const action of [task, overview]) {
+          assert.equal(await action.getAttribute("hreflang"), "en");
+          assert.equal((await action.innerText()).includes("英文"), path === "/zh");
+          const wrapped = await action.locator("span:not(.sr-only)").evaluateAll((nodes) =>
+            nodes.some((node) => node.offsetHeight > parseFloat(getComputedStyle(node).lineHeight) + 1));
+          assert.equal(wrapped, false, `${slug} task label wrapped`);
+        }
+        const header = await page.locator("header").boundingBox();
+        for (const link of await page.locator(links).all()) {
+          const box = await link.boundingBox();
+          assert.ok(box && box.y >= header.y + header.height && box.y + box.height <= height,
+            `${id} action off screen: ${JSON.stringify(box)}`);
+        }
+        await page.goBack();
+        await page.waitForURL(new URL(`${path}#companies`, base).href);
+        await verifyOverviewActions(page, path);
+      }
+    });
+    passed += 1;
+  }
+}
+
 async function verifyCompanyOverview(path) {
   const screens = [
     [320, 568], [320, 640], [360, 640], [375, 667], [390, 844],
@@ -974,6 +1011,12 @@ async function verifyCompanyOverview(path) {
       }
       await page.locator('.opening a[href="#companies"]').click();
       await verifyOverviewActions(page, path);
+      await page.locator("header[data-navigation-ready]").waitFor();
+      const before = await page.evaluate(() => scrollY);
+      const language = page.locator("header a[hreflang]:visible");
+      await language.focus();
+      assert.equal(await page.evaluate(() => scrollY), before, "sticky language link moved the page");
+      assert.equal(await language.getAttribute("href"), path === "/zh" ? "/#companies" : "/zh#companies");
     });
     passed += 1;
   }
@@ -1082,6 +1125,7 @@ async function verifyChromium() {
 try {
   for (const path of routes) {
     await verifyCompanyOverview(path);
+    await verifyChapterActions(path);
     await verifyBusinessLinks(path);
     await verifyOperatingExamples(path);
     await verifyExampleLanguage(path);

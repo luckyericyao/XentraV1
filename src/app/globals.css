@@ -87,6 +87,12 @@ body > footer {
   }
 }
 
+/* The page's anchor inset protects content below the sticky bar. Controls
+   inside that bar are already visible and must not recenter the page on focus. */
+.site-header :is(a, button, summary):not(.mobile-navigation-panel *) {
+  scroll-margin-top: calc(-1 * var(--site-anchor-padding));
+}
+
 .site-header {
   transition:
     background-color 500ms ease,
@@ -435,6 +441,32 @@ details[open] .disclosure-icon {
     position: sticky;
     top: 7rem;
   }
+}
+
+/* Small portraits keep the chapter actions together. In landscape, give
+   actions their own column alongside the description and availability. */
+@media (width < 64rem) and (height < 40rem) {
+  .portfolio-chapter { --portfolio-chapter-inset: 1.5rem; }
+  .portfolio-chapter-copy h3 { margin-top: 1rem; font-size: 2rem; }
+  .portfolio-chapter-copy p { margin-top: .75rem; line-height: 1.5; }
+  .portfolio-chapter-copy > a { margin-top: 1.25rem; }
+  .portfolio-chapter-copy > a + div { margin-top: .5rem; }
+}
+@media (34rem <= width < 64rem) and (height < 34rem) {
+  .portfolio-chapter { --portfolio-chapter-inset: clamp(.875rem, 5svh, 1.5rem); }
+  .portfolio-chapter-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 12.5rem;
+    column-gap: clamp(1rem, 4vw, 3rem);
+    align-content: start;
+    align-items: start;
+  }
+  .portfolio-chapter-copy > :is(div:first-child, h3, p) { grid-column: 1; }
+  .portfolio-chapter-copy h3 { font-size: clamp(1.625rem, 5vw, 2rem); margin-top: .75rem; }
+  .portfolio-chapter-copy p { margin-top: .75rem; font-size: 1rem; line-height: 1.4; }
+  .portfolio-chapter-copy h3 + p { font-size: 1.125rem; }
+  .portfolio-chapter-copy > a { grid-area: 1 / 2 / 3; margin-top: 0; padding-inline: .75rem; justify-content: space-between; }
+  .portfolio-chapter-copy > a + div { grid-area: 3 / 2 / 5; justify-content: space-between; row-gap: 0; }
 }
 
 .example-workflow {

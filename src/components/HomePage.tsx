@@ -96,11 +96,9 @@ export function HomePage({ locale }: HomePageProps) {
         </section>
 
         <PortfolioChapters
-          companies={content.companies.items}
+          companyCopy={content.companies}
           copy={content.portfolio}
           languageSwitch={content.languageSwitch}
-          visitLabel={content.companies.visitLabel}
-          externalLinkLabel={content.companies.externalLinkLabel}
         />
 
         <section
@@ -110,9 +108,8 @@ export function HomePage({ locale }: HomePageProps) {
           className="section-band bg-[#070809] px-5 text-[#F2EFE8] sm:px-8"
         >
           <OperatingFlow
-            companies={companies}
             copy={content.model}
-            externalLinkLabel={content.companies.externalLinkLabel}
+            companyCopy={content.companies}
           />
         </section>
 

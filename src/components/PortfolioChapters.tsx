@@ -1,14 +1,13 @@
 import { BusinessExample } from "@/components/BusinessExample";
+import { CompanyTaskLink } from "@/components/CompanyCard";
 import Image from "next/image";
 import { getCompanyTone } from "@/lib/company-tone";
-import type { Company, SiteContent } from "@/lib/content";
+import type { SiteContent } from "@/lib/content";
 
 type PortfolioChaptersProps = {
-  companies: Company[];
+  companyCopy: SiteContent["companies"];
   copy: SiteContent["portfolio"];
   languageSwitch: SiteContent["languageSwitch"];
-  visitLabel: string;
-  externalLinkLabel: string;
 };
 
 // Match the chapter gutters, grid gap, and capped 64% evidence column.
@@ -21,12 +20,11 @@ const evidenceSizes = [
 ].join(", ");
 
 export function PortfolioChapters({
-  companies,
+  companyCopy,
   copy,
   languageSwitch,
-  visitLabel,
-  externalLinkLabel,
 }: PortfolioChaptersProps) {
+  const { items: companies, visitLabel, externalLinkLabel } = companyCopy;
   const alternateLanguage = languageSwitch.lang === "en" ? "English" : "中文";
 
   return (
@@ -104,11 +102,11 @@ export function PortfolioChapters({
                     {company.headline}
                   </p>
                   <p className="mt-5 text-base leading-7 text-muted">{company.status}</p>
-                  <a href={company.task.href} target="_blank" rel="noopener noreferrer"
-                    aria-label={`${company.task.label} · ${company.title} (${externalLinkLabel})`}
-                    className={`mt-7 inline-flex min-h-12 items-center gap-4 rounded-sm border px-5 text-base font-medium transition hover:bg-surface-elevated ${tone.border} ${tone.label} ${tone.hover}`}>
-                    {company.task.label}<span aria-hidden="true">↗</span>
-                  </a>
+                  <CompanyTaskLink
+                    company={company}
+                    copy={companyCopy}
+                    className={`mt-7 min-h-12 rounded-sm border px-5 text-base transition hover:bg-surface-elevated ${tone.border} ${tone.label} ${tone.hover}`}
+                  />
                   <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <a href={`#model-${company.slug}`}
                       className="inline-flex min-h-11 items-center gap-2 text-sm text-ivory hover:text-brass">

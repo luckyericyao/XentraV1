@@ -118,9 +118,12 @@ keyboard focus change must highlight its corresponding diagram node.
 They also exercise a language round trip from all three
 stacked company cards using the keyboard and pointer. They verify that the
 overview links lead directly to the same tasks as the partnership section.
-All six overview actions must fit at those eight sizes. With scripts disabled,
+All six overview actions must fit at those eight sizes. Focusing the sticky
+language control must preserve the scroll position and overview target. With scripts disabled,
 switch languages at the overview and recheck all actions at 320 × 568,
-568 × 320 and 844 × 390.
+568 × 320 and 844 × 390. At the same sizes, open each chapter, check that
+all four links fit, confirm English destinations are labelled on Chinese
+pages and use browser Back to return to all six overview actions.
 At `#contact`, check that the channel status and all three business links
 are visible before the partner profiles down to 320 × 568 without scripts.
 Check the mobile menu and tablet language switch at the same destination.
