@@ -743,11 +743,56 @@ async function assertTouchTargets(page, selector, linkCount) {
   }
 }
 
+async function verifyLetterCompanies(path) {
+  const route = path === "/" ? "/letter" : "/zh/letter";
+  const other = path === "/" ? "/zh/letter" : "/letter";
+  await visit(route, "letter company language and example return", {
+    viewport: { width: 320, height: 568 }, reducedMotion: "reduce",
+  }, async (page) => {
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('.letter-contents a[href="#letter-proof-title"]').press("Enter");
+    await page.waitForURL(new URL(`${route}#letter-proof-title`, base).href);
+    for (const { slug } of companies) {
+      const row = page.locator(`#letter-${slug}`);
+      await row.evaluate((node) => node.scrollIntoView());
+      const actions = row.locator("a");
+      const links = await actions.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
+      assert.equal(links.length, 5);
+      assert.equal(links[0], `${path}#model-${slug}`);
+      assert.equal(links[1], `${path}#${slug}-chapter`);
+      assert.equal(await row.locator('a[target="_blank"][hreflang="en"]').count(), 3);
+      await page.locator(`header a[hreflang][href="${other}#letter-${slug}"]:visible`).waitFor();
+      const example = actions.first();
+      const box = await example.boundingBox();
+      assert.ok(box && box.y >= 65 && box.y + box.height <= 568, slug);
+      await example.focus();
+      await followFocusedLink(page, links[0]);
+      await verifyChapterLanding(page, `model-${slug}`);
+      assert.equal(await page.locator(".model-case:visible").getAttribute("id"), `model-${slug}`);
+      await page.goBack();
+      await page.waitForURL(new URL(`${route}#letter-proof-title`, base).href);
+      await page.waitForFunction((id) => {
+        const link = document.querySelector(`#${id} a`)?.getBoundingClientRect();
+        return link && link.top >= 65 && link.bottom <= innerHeight;
+      }, `letter-${slug}`);
+    }
+    const language = page.locator(`header a[href="${other}#letter-bioaxis"]:visible`);
+    await language.focus();
+    await followFocusedLink(page, `${other}#letter-bioaxis`);
+    await verifyChapterLanding(page, "letter-bioaxis");
+    const back = page.locator(`header a[href="${route}#letter-bioaxis"]:visible`);
+    await back.focus();
+    await followFocusedLink(page, `${route}#letter-bioaxis`);
+    await verifyChapterLanding(page, "letter-bioaxis");
+  });
+  passed += 1;
+}
+
 async function verifyTouchTargets(path) {
   const prefix = path === "/zh" ? path : "";
   for (const [destination, linkCount, evidence, evidenceCount] of [
     [path, 7, ".portfolio-evidence figcaption a[href]", 3],
-    [`${prefix}/letter`, 2, "section:has(#letter-proof-title) a[href]", 12],
+    [`${prefix}/letter`, 2, "section:has(#letter-proof-title) a[href]", 15],
     [`${prefix}/privacy`, 1],
   ]) {
     await visit(destination, "narrow script-free touch targets", {
@@ -1170,6 +1215,7 @@ try {
   for (const path of routes) {
     await verifyCompanyOverview(path);
     await verifyChapterActions(path);
+    await verifyLetterCompanies(path);
     await verifyBusinessLinks(path);
     await verifyOperatingExamples(path);
     await verifyExampleLanguage(path);

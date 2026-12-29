@@ -824,6 +824,13 @@ function verifyFounderLetter(result, locale) {
   for (const id of ["letter-judgment", "letter-delivery", "letter-group"]) {
     assertHref(result.body, `#${id}`, `${label} native contents link`);
   }
+  assertHref(result.body, "#letter-proof-title", `${label} contents link to businesses`);
+  for (const slug of portfolioSlugs) {
+    assertIncludes(result.body, `id="letter-${slug}" data-reading-stop="true"`, `${label} reading position for ${slug}`);
+    const home = isChinese ? "/zh" : "/";
+    assertHref(result.body, `${home}#model-${slug}`, `${label} example for ${slug}`);
+    assertHref(result.body, `${home}#${slug}-chapter`, `${label} chapter for ${slug}`);
+  }
   assertIncludes(result.body, proofTitle, `${label} operating proof title`);
   assertIncludes(result.body, proofBody, `${label} operating proof body`);
   assertIncludes(result.body, isChinese ? "工作流示例" : "Workflow previews", `${label} recipe preview label`);
@@ -885,7 +892,7 @@ function verifyFounderLetter(result, locale) {
     `${label}: invalid publication date`,
   );
   assert(
-    structuredData.dateModified === "2026-12-13",
+    structuredData.dateModified === "2026-12-30",
     `${label}: invalid modified date`,
   );
   assert(
@@ -1271,7 +1278,7 @@ async function run() {
   for (const path of ["/", "/zh", "/letter", "/zh/letter", "/privacy", "/zh/privacy"]) {
     const entry = sitemapEntries.find((value) => value.includes(`<loc>${canonicalUrl}${path}</loc>`));
     const modified = path.endsWith("/privacy") ? "2026-08-13"
-      : path.endsWith("/letter") ? "2026-12-13" : "2026-12-29";
+      : path.endsWith("/letter") ? "2026-12-30" : "2026-12-29";
     assert(entry, `Sitemap entry missing: ${path}`);
     assertIncludes(entry, `<lastmod>${modified}T00:00:00.000Z</lastmod>`, `Sitemap page date: ${path}`);
   }

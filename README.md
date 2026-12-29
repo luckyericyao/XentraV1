@@ -127,6 +127,8 @@ pages and use browser Back to return to all six overview actions.
 With 200% default text, Chromium checks homepage, letter and privacy headings
 and navigation for split English words, unintended Chinese title breaks and
 horizontal overflow at 320, 360 and 390 pixels.
+On the founder letter, check all three links to the localised examples,
+use browser Back to resume reading and switch languages at the third company.
 At `#contact`, check that the channel status and all three business links
 are visible before the partner profiles down to 320 × 568 without scripts.
 Check the mobile menu and tablet language switch at the same destination.

@@ -81,7 +81,7 @@ const letterCopy: Record<Locale, LetterCopy> = {
       questionLabel: "The question",
       companyCountLabel: "operating companies",
       countLabel: "public product paths",
-      chapterLabel: "Explore business",
+      chapterLabel: "Details",
       externalLinkLabel: "opens in a new tab",
     },
     closing:
@@ -159,6 +159,10 @@ type FounderLetterPageProps = {
 export function FounderLetterPage({ locale }: FounderLetterPageProps) {
   const copy = letterCopy[locale];
   const companies = siteContent[locale].companies.items;
+  const contents = [
+    ...copy.sections,
+    { id: "letter-proof-title", title: copy.proof.eyebrow },
+  ];
   const publicPathCount = companies.reduce(
     (total, company) => total + company.evidence.proof.length,
     0,
@@ -268,7 +272,7 @@ export function FounderLetterPage({ locale }: FounderLetterPageProps) {
             <nav aria-label={copy.indexLabel} className="letter-contents lg:self-start">
               <p aria-hidden="true" className="eyebrow text-[#B49459]">{copy.indexLabel}</p>
               <ol className="mt-5 divide-y divide-[#2A2D33] border-y border-[#2A2D33]">
-                {copy.sections.map((section, index) => (
+                {contents.map((section, index) => (
                   <li key={section.id}>
                     <a
                       href={`#${section.id}`}
@@ -353,18 +357,22 @@ export function FounderLetterPage({ locale }: FounderLetterPageProps) {
               {companies.map((company, index) => (
                 <li
                   key={company.slug}
-                  className="grid gap-5 border-b border-[#2A2D33] py-7 last:border-b-0 lg:grid-cols-[3rem_0.55fr_1fr] lg:items-start lg:gap-8 lg:py-9"
+                  id={`letter-${company.slug}`}
+                  data-reading-stop
+                  tabIndex={-1}
+                  aria-labelledby={`letter-${company.slug}-title`}
+                  className="letter-company grid min-[19rem]:grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-4 border-b border-[#2A2D33] py-6 last:border-b-0 lg:grid-cols-[3rem_0.55fr_1fr] lg:items-start lg:gap-8 lg:py-9"
                 >
                   <span className="eyebrow pt-1 text-[#B49459]">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <div>
                     <p className="eyebrow text-[#8D97A5]">{company.vertical}</p>
-                    <h3 className="mt-3 text-2xl font-semibold text-[#F2EFE8]">
+                    <h3 id={`letter-${company.slug}-title`} className="mt-2 text-2xl font-semibold text-[#F2EFE8]">
                       {company.title}
                     </h3>
                   </div>
-                  <div>
+                  <div className="min-w-0 col-span-full lg:col-auto">
                     <p className="eyebrow text-[#8D97A5]">
                       {copy.proof.questionLabel}
                     </p>
@@ -373,37 +381,40 @@ export function FounderLetterPage({ locale }: FounderLetterPageProps) {
                       {company.evidence.decision}
                       <span aria-hidden="true">&rdquo;</span>
                     </blockquote>
-                    <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-[#2A2D33] pt-4">
+                    <div className="mt-3 flex flex-wrap gap-x-5 text-sm font-medium">
+                      <a
+                        href={`${copy.homeHref}#model-${company.slug}`}
+                        className="inline-flex min-h-11 items-center gap-2 text-brass hover:underline underline-offset-4"
+                      >
+                        {company.example.linkLabel}
+                        <span aria-hidden="true">→</span>
+                      </a>
+                      <a
+                        href={`${copy.homeHref}#${company.slug}-chapter`}
+                        aria-label={`${copy.proof.chapterLabel} · ${company.title}`}
+                        className="inline-flex min-h-11 items-center gap-2 text-ivory hover:underline underline-offset-4"
+                      >
+                        {copy.proof.chapterLabel}
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 border-t border-[#2A2D33] pt-2 text-sm text-muted">
+                      {locale === "zh" && <span className="text-xs">英文站</span>}
                       {company.evidence.proof.map((item) => (
                         <a
                           key={item.label}
                           href={item.href}
-                          data-touch-target
+                          hrefLang="en"
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`${item.label} (${copy.proof.externalLinkLabel})`}
-                          className="inline-flex min-h-8 items-center gap-2 text-xs text-[#A6A39A] transition hover:text-[#F2EFE8]"
+                          aria-label={`${item.label} (${locale === "zh" ? "英文站，" : ""}${copy.proof.externalLinkLabel})`}
+                          className="inline-flex min-h-11 items-center gap-1.5 hover:text-ivory"
                         >
-                          <span aria-hidden="true" className="text-[#B49459]">
-                            &#8599;
-                          </span>
                           {item.label}
+                          <span aria-hidden="true" className="text-brass">↗</span>
                         </a>
                       ))}
                     </div>
-                    <a
-                      href={`${copy.homeHref}#${company.slug}-chapter`}
-                      data-touch-target
-                      className="group mt-4 inline-flex min-h-9 items-center gap-3 text-sm font-medium text-[#F2EFE8] transition hover:text-[#C6A15B]"
-                    >
-                      {copy.proof.chapterLabel}
-                      <span
-                        aria-hidden="true"
-                        className="text-[#B49459] transition group-hover:translate-x-1"
-                      >
-                        &#8594;
-                      </span>
-                    </a>
                   </div>
                 </li>
               ))}

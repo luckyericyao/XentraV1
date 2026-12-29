@@ -352,6 +352,12 @@ details[open] .disclosure-icon {
   font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
 }
 
+@media (34rem <= width < 64rem) and (height < 28rem) {
+  .letter-company { padding-block: .875rem; row-gap: .75rem; }
+  .letter-company blockquote { margin-top: .5rem; font-size: 1.125rem; line-height: 1.4; }
+  .letter-company blockquote + div { margin-top: .25rem; }
+}
+
 @media (min-width: 64rem) and (min-height: 32rem) {
   .letter-contents {
     position: sticky;
