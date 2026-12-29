@@ -115,9 +115,12 @@ end of its chapter. Both engines check that all three opening links fit at
 eight phone, tablet and desktop sizes from 320 × 568 to 1536 × 864. The
 English heading must fit in three lines and the Chinese in two. On desktop, each
 keyboard focus change must highlight its corresponding diagram node.
-They also exercise a language round trip from the second and third
+They also exercise a language round trip from all three
 stacked company cards using the keyboard and pointer. They verify that the
 overview links lead directly to the same tasks as the partnership section.
+All six overview actions must fit at those eight sizes. With scripts disabled,
+switch languages at the overview and recheck all actions at 320 × 568,
+568 × 320 and 844 × 390.
 At `#contact`, check that the channel status and all three business links
 are visible before the partner profiles down to 320 × 568 without scripts.
 Check the mobile menu and tablet language switch at the same destination.

@@ -101,21 +101,22 @@ body > footer {
   }
 }
 
-/* Preserve the example fragment before scripts load. A focused native link
+/* Preserve the overview or example fragment before scripts load. A focused native link
    remains in place until the visitor finishes using it. */
-[data-example-language] { display: none; }
-body:where(:has(#model:target)) [data-example-language="model"],
-body:where(:has(#model-ai-agent-coach:target)) [data-example-language="model-ai-agent-coach"],
-body:where(:has(#model-localhost:target)) [data-example-language="model-localhost"],
-body:where(:has(#model-bioaxis:target)) [data-example-language="model-bioaxis"] {
+[data-section-language] { display: none; }
+body:where(:has(#companies:target)) [data-section-language="companies"],
+body:where(:has(#model:target)) [data-section-language="model"],
+body:where(:has(#model-ai-agent-coach:target)) [data-section-language="model-ai-agent-coach"],
+body:where(:has(#model-localhost:target)) [data-section-language="model-localhost"],
+body:where(:has(#model-bioaxis:target)) [data-section-language="model-bioaxis"] {
   display: inline-flex;
 }
-.site-header[data-navigation-ready] [data-example-language]:not(:focus) {
+.site-header[data-navigation-ready] [data-section-language]:not(:focus) {
   display: none;
 }
-body:has(#model:target, .model-case:target)
-  .site-header:is(:not([data-navigation-ready]), :has([data-example-language]:focus))
-  a[hreflang]:not([data-example-language]) {
+body:has(#companies:target, #model:target, .model-case:target)
+  .site-header:is(:not([data-navigation-ready]), :has([data-section-language]:focus))
+  a[hreflang]:not([data-section-language]) {
   display: none;
 }
 
@@ -509,6 +510,26 @@ details[open] .disclosure-icon {
 [data-company-card]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 #thesis { --section-band-inset: 4rem; }
 #companies { --section-band-inset: 2rem; }
+/* Keep all three choices together on smaller screens. */
+@media (width < 64rem) and (height < 48rem) {
+  #companies { --section-band-inset: 1rem; }
+  #companies-title { font-size: clamp(1.625rem, 8vw, 2rem); }
+  #companies-title + div { margin-top: 1rem; }
+  [data-company-card] { gap: .25rem; padding-block: clamp(.75rem, 2.25svh, 1.25rem) .5rem; }
+  [data-company-card] h3 { margin-top: .375rem; font-size: 1.375rem; line-height: 1.2; }
+  [data-company-card] h3 + p { margin-top: .25rem; line-height: 1.4; }
+}
+@media (34rem <= width < 64rem) and (height < 40rem) {
+  [data-company-card] { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
+  [data-company-card] > div + div { column-gap: 1.5rem; }
+}
+@media (34rem <= width < 64rem) and (height < 28rem) {
+  #companies { --section-band-inset: .75rem; }
+  #companies-title { font-size: 1.5rem; }
+  #companies-title + div { margin-top: .875rem; }
+  [data-company-card] { padding-block: clamp(.375rem, calc(12svh - 2rem), 1.125rem); }
+  [data-company-card] h3 + p { display: none; }
+}
 #portfolio { --section-band-inset: 3.5rem; }
 .founder-quote { font-family: var(--font-newsreader), Georgia, serif; }
 .cjk .founder-quote { font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif; }

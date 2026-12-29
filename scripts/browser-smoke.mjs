@@ -537,7 +537,7 @@ async function verifyReadingLanguage(page, zh, suffix, section, expanded = false
     return bounds && header && bounds.top < innerHeight && bounds.bottom > header.bottom;
   }, section);
   if (expanded) await page.locator("#directions[open]").waitFor({ state: "attached" });
-  if (section === "localhost" || section === "bioaxis") {
+  if (companies.some(({ slug }) => slug === section)) {
     const original = `${zh ? "/zh" : "/"}#${section}`;
     const back = page.locator(`header a[hreflang][href="${original}"]:visible`);
     await back.waitFor();
@@ -779,8 +779,11 @@ async function verifyExampleLanguage(path) {
     viewport: { width: 390, height: 844 }, scriptDelivery: "delayed", reducedMotion: "reduce",
   }, async (page, { resumeScripts }) => {
     const switcher = page.locator("header a[hreflang]:visible");
-    await page.locator("#model-localhost:target").waitFor();
+    // :target can match before the browser scrolls and focuses the fragment.
+    // Begin the handoff only after native navigation has finished.
+    await verifyChapterLanding(page, "model-localhost");
     await switcher.focus();
+    assert.equal(await switcher.evaluate((link) => document.activeElement === link), true);
     resumeScripts();
     await page.locator("header[data-navigation-ready]").waitFor();
     assert.equal(await switcher.evaluate((link) => document.activeElement === link), true);
@@ -911,6 +914,25 @@ async function verifyBusinessLinks(path) {
   }
 }
 
+async function verifyOverviewActions(page, path) {
+  await verifyChapterLanding(page, "companies", "h2");
+  const destination = path === "/zh" ? "/#companies" : "/zh#companies";
+  await page.locator(`header a[hreflang][href="${destination}"]:visible`).waitFor();
+  await assertTouchTargets(page, "[data-company-card] a", 6);
+  const header = await page.locator("header").boundingBox();
+  for (const { slug } of companies) {
+    const task = page.locator(`[data-company-task="${slug}"]`);
+    const expected = [await task.getAttribute("href"), `#${slug}-chapter`];
+    const actions = page.locator(`#${slug} a`);
+    assert.deepEqual(await actions.evaluateAll((links) => links.map((a) => a.getAttribute("href"))), expected);
+    for (const link of await actions.all()) {
+      const box = await link.boundingBox();
+      assert.ok(box && box.y >= header.y + header.height && box.y + box.height <= page.viewportSize().height,
+        `${slug} action off screen: ${JSON.stringify(box)}`);
+    }
+  }
+}
+
 async function verifyCompanyOverview(path) {
   const screens = [
     [320, 568], [320, 640], [360, 640], [375, 667], [390, 844],
@@ -950,21 +972,26 @@ async function verifyCompanyOverview(path) {
           await expectNode(i);
         }
       }
-      // The full overview has separate phone and desktop layouts.
-      if (width !== 390 && width !== 1280) return;
       await page.locator('.opening a[href="#companies"]').click();
-      await verifyChapterLanding(page, "companies", "h2");
-      for (const { slug } of companies) {
-        const action = page.locator(`#${slug} a[target="_blank"]`);
-        const task = page.locator(`[data-company-task="${slug}"]`);
-        assert.equal(await action.getAttribute("href"), await task.getAttribute("href"));
-        const box = await action.boundingBox();
-        assert.ok(box && box.y >= 64 && box.y + box.height <= viewport.height, `${slug} action off screen: ${JSON.stringify(box)}`);
-      }
+      await verifyOverviewActions(page, path);
     });
     passed += 1;
   }
-  for (const section of ["localhost", "bioaxis"]) {
+  for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
+    await visit(`${path}#companies`, "native overview language switch", {
+      viewport: { width, height }, javaScriptEnabled: false, reducedMotion: "reduce",
+    }, async (page) => {
+      await page.evaluate(() => document.fonts.ready);
+      await verifyOverviewActions(page, path);
+      const alternate = path === "/zh" ? "/" : "/zh";
+      await page.locator("header a[hreflang]:visible").focus();
+      await followFocusedLink(page, `${alternate}#companies`);
+      await page.evaluate(() => document.fonts.ready);
+      await verifyOverviewActions(page, alternate);
+    });
+    passed += 1;
+  }
+  for (const section of ["ai-agent-coach", "localhost", "bioaxis"]) {
     await visit(path, `${section} card language round trip`, {
       reducedMotion: "reduce", viewport: { width: 390, height: 844 },
     }, (page) => verifyReadingLanguage(page, path === "/zh", "", section));

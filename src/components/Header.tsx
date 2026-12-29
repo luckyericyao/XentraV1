@@ -86,6 +86,7 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
     const readingSections = Array.from(document.querySelectorAll<HTMLElement>(
       "main section[id], main [data-company-card][id], main .portfolio-chapter[id], main [data-reading-stop][id]",
     ));
+    const overviewHeading = document.getElementById("companies-title");
     const contactHeading = document.getElementById("contact-title");
     const stackedCards = window.matchMedia("(width < 64rem)");
     const disclosures = readingSections.filter((section) => section instanceof HTMLDetailsElement);
@@ -139,10 +140,13 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
         const bounds = section.getBoundingClientRect();
         return bounds.top < window.innerHeight && bounds.bottom > (anchorInset || 0);
       });
+      // A card below a visible overview title is part of the group, even
+      // when the first row crosses the reading marker on a tall phone.
+      const readingOverview = overviewHeading && overviewHeading.getBoundingClientRect().top >= anchorInset - 1;
       const selectedHash = focusedDisclosure
         ? `#${readId(focusedDisclosure)}`
         : readingSections.length ? getReadingHash(readingSections.flatMap((section) => {
-            if (section.hasAttribute("data-company-card") && !stackedCards.matches) return [];
+            if (section.hasAttribute("data-company-card") && (readingOverview || !stackedCards.matches)) return [];
             // A tall screen can show the whole contact section at the scroll limit.
             // Its closed disclosure should not take over a language switch there.
             if (section.id === "directions" && section instanceof HTMLDetailsElement &&
@@ -182,7 +186,7 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
   }, [homeHref, navItems]);
 
   const languageTargets = exampleSlugs
-    ? ["", "model", ...exampleSlugs.map((slug) => `model-${slug}`)]
+    ? ["", "companies", "model", ...exampleSlugs.map((slug) => `model-${slug}`)]
     : [""];
 
   return (
@@ -246,7 +250,7 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
             <a
               key={target}
               href={`${languageSwitch.href}${target ? `#${target}` : readingHash}`}
-              data-example-language={target || undefined}
+              data-section-language={target || undefined}
               data-navigation-background
               hrefLang={languageSwitch.lang}
               lang={languageSwitch.lang}

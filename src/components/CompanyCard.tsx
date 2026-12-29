@@ -15,7 +15,7 @@ export function CompanyCard({ company, copy }: CompanyCardProps) {
       <div>
         <p className={`eyebrow ${tone.label}`}>{company.vertical}</p>
         <h3 id={`${company.slug}-title`} className="mt-3 text-2xl font-medium lg:text-3xl">{company.title}</h3>
-        <p className="mt-2 text-pretty text-[15px] leading-6 text-muted">{company.headline}</p>
+        <p className="mt-2 text-pretty text-[15px] leading-6 text-muted">{company.overview}</p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 text-sm">
         <a
