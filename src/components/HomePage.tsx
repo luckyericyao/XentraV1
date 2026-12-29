@@ -23,6 +23,7 @@ export function HomePage({ locale }: HomePageProps) {
       <StructuredData locale={locale} />
       <Header
         skipTargetId="hero-title"
+        exampleSlugs={companies.map(({ slug }) => slug)}
         navItems={content.navItems}
         languageSwitch={content.languageSwitch}
       />

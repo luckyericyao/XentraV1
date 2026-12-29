@@ -101,6 +101,24 @@ body > footer {
   }
 }
 
+/* Preserve the example fragment before scripts load. A focused native link
+   remains in place until the visitor finishes using it. */
+[data-example-language] { display: none; }
+body:where(:has(#model:target)) [data-example-language="model"],
+body:where(:has(#model-ai-agent-coach:target)) [data-example-language="model-ai-agent-coach"],
+body:where(:has(#model-localhost:target)) [data-example-language="model-localhost"],
+body:where(:has(#model-bioaxis:target)) [data-example-language="model-bioaxis"] {
+  display: inline-flex;
+}
+.site-header[data-navigation-ready] [data-example-language]:not(:focus) {
+  display: none;
+}
+body:has(#model:target, .model-case:target)
+  .site-header:is(:not([data-navigation-ready]), :has([data-example-language]:focus))
+  a[hreflang]:not([data-example-language]) {
+  display: none;
+}
+
 /* Keep the native menu in place if a visitor started using it before hydration. */
 .site-header[data-navigation-ready] .mobile-navigation-fallback:not([open], :focus-within),
 .site-header:not([data-navigation-ready]) .mobile-navigation-trigger,
@@ -649,10 +667,22 @@ details[open] .disclosure-icon {
     border-bottom-color: var(--accent);
   }
 }
-/* The selected article shares the heading row so fragment links land at
-   the same point as #model, including when the heading wraps. */
+@media (width < 40rem) {
+  .model-links { justify-content: space-between; }
+}
+@media (height < 34rem) {
+  .model-heading { gap: 1.25rem; }
+  .model-case { scroll-margin-top: min(3rem, 48px); }
+  .model-case > div { padding-top: .75rem; }
+  .model-result { margin-top: .875rem; gap: .75rem; }
+  .model-result p:last-child { line-height: 1.5; }
+}
+
+/* The example fragment shares its first row with the heading. In short
+   windows with stacked headings, anchor to the chooser itself so that all
+   its lines remain visible even when the visitor enlarges the text. */
 @supports selector(:has(*)) and (grid-template-rows: subgrid) {
-  @media (height >= 34rem) {
+  @media (height >= 10rem) {
     .operating-examples {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -667,10 +697,14 @@ details[open] .disclosure-icon {
     }
     .model-case > div { grid-row: 2; }
   }
-}
-@media (width < 40rem) {
-  .model-links { justify-content: space-between; }
-}
-@media (max-height: 260px) {
-  .model-case { scroll-margin-top: 0; }
+  @media (10rem <= height < 34rem) and (width < 64rem) {
+    .operating-examples { grid-template-rows: auto auto auto; }
+    .model-heading { grid-area: 1 / 1 / 3; grid-template-rows: subgrid; gap: 0; }
+    .model-heading > div { margin-bottom: 1.25rem; }
+    .model-links a { min-height: min(3rem, 64px); }
+    .model-case { grid-area: 2 / 1 / 4; scroll-margin-top: 0; }
+  }
+  @media (10rem <= height < 34rem) and (width >= 64rem) {
+    .model-case { scroll-margin-top: 0; }
+  }
 }

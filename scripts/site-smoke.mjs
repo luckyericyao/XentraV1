@@ -644,7 +644,7 @@ function verifyPage(result, locale) {
   }
   assert(webpage?.inLanguage === expectedLang, `${label}: invalid page language`);
   assert(
-    webpage?.dateModified === "2026-12-27",
+    webpage?.dateModified === "2026-12-29",
     `${label}: missing page-modification date`,
   );
   assert(
@@ -1271,7 +1271,7 @@ async function run() {
   for (const path of ["/", "/zh", "/letter", "/zh/letter", "/privacy", "/zh/privacy"]) {
     const entry = sitemapEntries.find((value) => value.includes(`<loc>${canonicalUrl}${path}</loc>`));
     const modified = path.endsWith("/privacy") ? "2026-08-13"
-      : path.endsWith("/letter") ? "2026-12-13" : "2026-12-27";
+      : path.endsWith("/letter") ? "2026-12-13" : "2026-12-29";
     assert(entry, `Sitemap entry missing: ${path}`);
     assertIncludes(entry, `<lastmod>${modified}T00:00:00.000Z</lastmod>`, `Sitemap page date: ${path}`);
   }

@@ -8,6 +8,7 @@ import { getReadingHash, getReadingMarker } from "@/lib/reading-position";
 type HeaderProps = {
   homeHref?: string;
   skipTargetId: string;
+  exampleSlugs?: string[];
   navItems: { label: string; href: string }[];
   languageSwitch: { label: string; href: string; lang: string };
 };
@@ -32,7 +33,7 @@ function MenuIcon({ open = false }: { open?: boolean }) {
   );
 }
 
-export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwitch }: HeaderProps) {
+export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwitch, exampleSlugs }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState("");
   const [readingHash, setReadingHash] = useState("");
@@ -180,7 +181,9 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
     };
   }, [homeHref, navItems]);
 
-  const languageHref = `${languageSwitch.href}${readingHash}`;
+  const languageTargets = exampleSlugs
+    ? ["", "model", ...exampleSlugs.map((slug) => `model-${slug}`)]
+    : [""];
 
   return (
     <>
@@ -218,47 +221,41 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
         >
           Xentra
         </a>
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="ml-auto mr-8 hidden items-center gap-8 md:flex">
           {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
               aria-current={activeHref === item.href ? "location" : undefined}
-              className={`relative text-sm transition hover:text-[#F2EFE8] ${
+              className={`relative inline-flex min-h-11 min-w-11 items-center justify-center text-sm transition hover:text-[#F2EFE8] ${
                 activeHref === item.href ? "text-[#F2EFE8]" : "text-[#A6A39A]"
               }`}
             >
               {item.label}
               {activeHref === item.href ? (
                 <span
-                  className="absolute -bottom-2 left-0 h-px w-5 bg-[#C6A15B]"
+                  className="absolute bottom-1 left-1/2 h-px w-5 -translate-x-1/2 bg-[#C6A15B]"
                   aria-hidden="true"
                 />
               ) : null}
             </a>
           ))}
-          <a
-            href={languageHref}
-            data-navigation-background
-            hrefLang={languageSwitch.lang}
-            lang={languageSwitch.lang}
-            aria-label={languageName}
-            className="inline-flex min-h-9 items-center rounded-md border border-[rgba(198,161,91,0.18)] px-3 text-xs font-medium text-[#F2EFE8] transition hover:border-[#C6A15B] hover:text-[#C6A15B]"
-          >
-            {languageSwitch.label}
-          </a>
         </div>
-        <div className="mobile-header-actions flex items-center gap-2 md:hidden">
-          <a
-            href={languageHref}
-            data-navigation-background
-            hrefLang={languageSwitch.lang}
-            lang={languageSwitch.lang}
-            aria-label={languageName}
-            className="inline-flex min-h-11 items-center rounded-md border border-[rgba(198,161,91,0.18)] px-3 text-xs font-medium text-[#F2EFE8] transition hover:border-[#C6A15B] hover:text-[#C6A15B]"
-          >
-            {languageSwitch.label}
-          </a>
+        <div className="mobile-header-actions flex items-center gap-2">
+          {languageTargets.map((target) => (
+            <a
+              key={target}
+              href={`${languageSwitch.href}${target ? `#${target}` : readingHash}`}
+              data-example-language={target || undefined}
+              data-navigation-background
+              hrefLang={languageSwitch.lang}
+              lang={languageSwitch.lang}
+              aria-label={languageName}
+              className="inline-flex min-h-11 min-w-[44px] items-center justify-center rounded-md border border-[rgba(198,161,91,0.18)] px-3 text-xs font-medium text-[#F2EFE8] transition hover:border-[#C6A15B] hover:text-[#C6A15B]"
+            >
+              {languageSwitch.label}
+            </a>
+          ))}
           <button
             type="button"
             ref={menuButtonRef}
@@ -273,12 +270,12 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
                 setMenuOpen(true);
               }
             }}
-            className={`mobile-navigation-trigger ${triggerClass}`}
+            className={`mobile-navigation-trigger md:hidden ${triggerClass}`}
           >
             <MenuIcon open={menuOpen} />
           </button>
           <details
-            className="mobile-navigation-fallback"
+            className="mobile-navigation-fallback md:hidden"
             suppressHydrationWarning
             onKeyDown={(event) => {
               const disclosure = event.currentTarget;

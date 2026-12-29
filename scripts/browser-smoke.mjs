@@ -165,7 +165,7 @@ async function startNavigationHandoff(page, { resumeScripts, scriptRequests }) {
 
 async function verifyNavigationHandoff(page, delivery) {
   const { native, summary, button, mainTop, before } = await startNavigationHandoff(page, delivery);
-  const language = page.locator(".mobile-header-actions a[hreflang]");
+  const language = page.locator(".mobile-header-actions a[hreflang]:visible");
   await page.keyboard.press("Escape");
   await native.locator("a").first().waitFor({ state: "hidden" });
   assert.equal(await summary.evaluate((node) => node === document.activeElement), true);
@@ -470,7 +470,7 @@ function verifyFocusedDisclosureLanguage(path) {
     const alternate = path === "/zh" ? "/" : "/zh";
     const directions = page.locator("#directions");
     const summary = directions.locator("summary");
-    const switcher = page.locator(".mobile-header-actions a[hreflang]");
+    const switcher = page.locator(".mobile-header-actions a[hreflang]:visible");
     await page.locator("header[data-navigation-ready]").waitFor();
     await summary.evaluate((element) => scrollTo({
       top: scrollY + element.getBoundingClientRect().top - 440, behavior: "instant",
@@ -750,6 +750,46 @@ async function verifyArchiveLanguage(path) {
   passed += 1;
 }
 
+async function verifyExampleLanguage(path) {
+  const alternate = path === "/zh" ? "/" : "/zh";
+  for (const [width, height] of [[320, 568], [740, 190], [844, 390]]) {
+    await visit(`${path}#model-localhost`, "native example language round trip", {
+      viewport: { width, height }, javaScriptEnabled: false, reducedMotion: "reduce",
+    }, async (page) => {
+      const switcher = page.locator("header a[hreflang]:visible");
+      for (const [destination, slug] of [[alternate, "localhost"], [path, "bioaxis"]]) {
+        const id = `model-${slug}`;
+        if (slug === "bioaxis") await page.locator(`.model-links a[href="#${id}"]`).click();
+        const url = `${destination}#${id}`;
+        assert.equal(await switcher.getAttribute("href"), url);
+        await assertTouchTargets(page, "header a[hreflang]:visible", 1);
+        await switcher.focus();
+        await followFocusedLink(page, url);
+        await verifyChapterLanding(page, id);
+        assert.equal(await page.locator(".model-case:visible").getAttribute("id"), id);
+        const header = await page.locator("header").boundingBox();
+        const chooser = await page.locator(".model-links").boundingBox();
+        assert.ok(chooser.y >= header.y + header.height && chooser.y + chooser.height <= height,
+          `chooser clipped at ${width}: ${JSON.stringify(chooser)}`);
+      }
+    });
+    passed += 1;
+  }
+  await visit(`${path}#model-localhost`, "example switch while scripts resume", {
+    viewport: { width: 390, height: 844 }, scriptDelivery: "delayed", reducedMotion: "reduce",
+  }, async (page, { resumeScripts }) => {
+    const switcher = page.locator("header a[hreflang]:visible");
+    await page.locator("#model-localhost:target").waitFor();
+    await switcher.focus();
+    resumeScripts();
+    await page.locator("header[data-navigation-ready]").waitFor();
+    assert.equal(await switcher.evaluate((link) => document.activeElement === link), true);
+    await followFocusedLink(page, `${alternate}#model-localhost`);
+    await verifyChapterLanding(page, "model-localhost");
+  });
+  passed += 1;
+}
+
 async function verifyOperatingExamples(path) {
   const otherPath = path === "/zh" ? "/" : "/zh";
   for (const javaScriptEnabled of [false, true]) {
@@ -796,7 +836,7 @@ async function verifyOperatingExamples(path) {
       });
     passed += 1;
   }
-  for (const [width, height] of [[320, 568], [390, 844], [1280, 720]]) {
+  for (const [width, height] of [[320, 568], [390, 844], [568, 320], [844, 390], [1280, 720]]) {
     await visit(`${path}#model`, "example outcomes, actions and chapter return", {
       viewport: { width, height }, javaScriptEnabled: width !== 320, reducedMotion: "reduce",
     }, async (page) => {
@@ -993,6 +1033,16 @@ async function verifyChromium() {
       await verifyNativeShortMenu(page, path, 32);
     }, 200, enlargedTextBrowser);
     passed += 1;
+    await visit(`${path}#model-localhost`, "large-text example chooser", {
+      reducedMotion: "reduce", viewport: { width: 320, height: 568 },
+    }, async (page) => {
+      await verifyChapterLanding(page, "model-localhost");
+      const header = await page.locator("header").boundingBox();
+      const chooser = await page.locator(".model-links").boundingBox();
+      assert.ok(chooser.y >= header.y + header.height && chooser.y + chooser.height <= 568);
+      await assertTouchTargets(page, ".model-links a", 3);
+    }, 200, enlargedTextBrowser);
+    passed += 1;
     await visit(path, "large-text narrow header", {
       forcedColors: "active", reducedMotion: "reduce", viewport: { width: 320, height: 568 },
     }, verifyNarrowHeader, 200, enlargedTextBrowser);
@@ -1007,6 +1057,7 @@ try {
     await verifyCompanyOverview(path);
     await verifyBusinessLinks(path);
     await verifyOperatingExamples(path);
+    await verifyExampleLanguage(path);
     await verifyArchiveLanguage(path);
   }
   if (webkitOnly) {

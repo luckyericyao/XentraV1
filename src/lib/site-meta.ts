@@ -35,7 +35,7 @@ export const letterShareImages = {
 
 // Page edits do not renew screenshot or privacy-review dates.
 export const sitePageDates = {
-  home: "2026-12-27",
+  home: "2026-12-29",
   letter: "2026-12-13",
   privacy: "2026-08-13",
 } as const;

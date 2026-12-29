@@ -126,7 +126,9 @@ language changes. The sample output and its actions precede the four steps.
 Each example links back to its own chapter. The Shanxi example opens the
 specific route and a traveler inquiry with Shanxi selected. General company
 links still open the unselected traveler form. Test the action links and
-chapter round trip down to 320 × 568 with scripts disabled.
+chapter round trip down to 320 × 568 with scripts disabled. Both engines
+also check the landscape chooser and direct example language switching
+without scripts, including focus while delayed scripts resume.
 The selected example and open company archive both have
 shareable fragment URLs. Both engines check footer touch targets without scripts
 and verify that direct company and language-switch links keep chapter titles
