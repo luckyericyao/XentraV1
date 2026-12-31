@@ -929,14 +929,26 @@ async function verifyOperatingExamples(path) {
     passed += 1;
   }
   for (const [width, height] of [[320, 568], [390, 844], [568, 320], [844, 390], [1280, 720]]) {
-    await visit(`${path}#model`, "example outcomes, actions and chapter return", {
-      viewport: { width, height }, javaScriptEnabled: width !== 320, reducedMotion: "reduce",
+    const fromOpening = width === 568 || width === 844;
+    await visit(fromOpening ? path : `${path}#model`, "example outcomes, actions and chapter return", {
+      viewport: { width, height }, javaScriptEnabled: width !== 320 && width !== 568, reducedMotion: "reduce",
     }, async (page) => {
       await page.evaluate(() => document.fonts.ready);
+      if (fromOpening) {
+        await page.locator('.opening-actions a[href="#model"]').click();
+        await page.waitForURL(new URL(`${path}#model`, base).href);
+        await verifyChapterLanding(page, "model", "h2");
+        const initialAction = await page.locator(".model-case:visible .model-actions a").first().boundingBox();
+        assert.ok(initialAction && initialAction.y >= 65 && initialAction.y + initialAction.height <= height,
+          `First example action off screen: ${JSON.stringify(initialAction)}`);
+      }
+      const initialTop = (await page.locator(".model-links").boundingBox()).y;
       for (const { slug } of companies) {
         const id = `model-${slug}`;
         await page.locator(`.model-links a[href="#${id}"]`).click();
         await verifyChapterLanding(page, id);
+        const top = (await page.locator(".model-links").boundingBox()).y;
+        assert.ok(Math.abs(initialTop - top) <= 2, `selector jumped from ${initialTop} to ${top}`);
         const panel = page.locator(`#${id}`);
         const links = panel.locator(".model-actions a");
         const count = slug === "ai-agent-coach" ? 1 : 2;
@@ -1062,7 +1074,8 @@ async function verifyChapterActions(path) {
 async function verifyCompanyOverview(path) {
   const screens = [
     [320, 568], [320, 640], [360, 640], [375, 667], [390, 844],
-    [568, 320], [667, 375], [844, 390], [768, 1024], [1280, 720], [1536, 864],
+    [568, 320], [667, 375], [844, 390], [768, 1024],
+    [1024, 600], [1280, 650], [1280, 720], [1536, 864],
   ];
   for (const [width, height] of screens) {
     const viewport = { width, height };

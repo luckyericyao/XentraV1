@@ -112,13 +112,13 @@ directions links land with both title and body visible on mobile, that short
 viewports keep directly linked section headings visible, and that company
 context remains visible while scrolling through evidence and releases at the
 end of its chapter. Both engines check that all three company links and both opening actions fit at
-eleven phone, tablet and desktop sizes from 320 × 568 to 1536 × 864. The
+thirteen phone, tablet and desktop sizes from 320 × 568 to 1536 × 864. The
 English heading must fit in three lines and the Chinese in two. On desktop, each
 keyboard focus change must highlight its corresponding diagram node.
 They also exercise a language round trip from all three
 stacked company cards using the keyboard and pointer. They verify that the
 overview links lead directly to the same tasks as the partnership section.
-All six overview actions must fit at those eleven sizes. Focusing the sticky
+All six overview actions must fit at those thirteen sizes. Focusing the sticky
 language control must preserve the scroll position and overview target. With scripts disabled,
 switch languages at the overview and recheck all actions at 320 × 568,
 568 × 320 and 844 × 390. At the same sizes, open each chapter, check that
@@ -135,6 +135,8 @@ are visible before the partner profiles down to 320 × 568 without scripts.
 Check the mobile menu, tablet language switch, and short landscape phones
 from 568 × 320 to 844 × 390. The language link must retain the business
 section even if scripts do not load.
+On landscape phones, follow the opening link to the operating model, check
+the first action is on screen and confirm the company selector stays in place.
 Example checks cover keyboard selection, history, stable positioning and
 language changes. The sample output and its actions precede the four steps.
 Each example links back to its own chapter. The Shanxi example opens the
