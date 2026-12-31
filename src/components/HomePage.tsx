@@ -35,7 +35,7 @@ export function HomePage({ locale }: HomePageProps) {
       >
         <section aria-labelledby="hero-title" className="opening relative isolate overflow-hidden bg-background px-5 sm:px-8">
           <div className="hero-color-field" aria-hidden="true" />
-          <div className="relative mx-auto max-w-7xl">
+          <div className="opening-content relative mx-auto max-w-7xl">
             <div className="opening-layout">
               <div className="min-w-0">
                 <p className="eyebrow mb-6 flex items-center gap-3 text-brass">
@@ -182,7 +182,7 @@ export function HomePage({ locale }: HomePageProps) {
           className="section-band border-t border-[rgba(198,161,91,0.24)] bg-[#101214] px-5 text-[#F2EFE8] sm:px-8"
         >
           <div className="mx-auto max-w-7xl">
-            <div className="grid gap-7 md:grid-cols-2 md:gap-12 lg:gap-20">
+            <div className="business-inquiries grid gap-7 md:grid-cols-2 md:gap-12 lg:gap-20">
               <div className="min-w-0">
                 <p className="eyebrow mb-5 text-brass">{content.contact.eyebrow}</p>
                 <h2 id="contact-title" className="section-title w-fit text-pretty">

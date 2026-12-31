@@ -107,9 +107,11 @@ body > footer {
   }
 }
 
-/* Preserve the overview or example fragment before scripts load. A focused native link
+/* Preserve the main navigation or example fragment before scripts load. A focused native link
    remains in place until the visitor finishes using it. */
 [data-section-language] { display: none; }
+body:where(:has(#thesis:target)) [data-section-language="thesis"],
+body:where(:has(#contact:target)) [data-section-language="contact"],
 body:where(:has(#companies:target)) [data-section-language="companies"],
 body:where(:has(#model:target)) [data-section-language="model"],
 body:where(:has(#model-ai-agent-coach:target)) [data-section-language="model-ai-agent-coach"],
@@ -120,7 +122,7 @@ body:where(:has(#model-bioaxis:target)) [data-section-language="model-bioaxis"] 
 .site-header[data-navigation-ready] [data-section-language]:not(:focus) {
   display: none;
 }
-body:has(#companies:target, #model:target, .model-case:target)
+body:has(#thesis:target, #companies:target, #model:target, #contact:target, .model-case:target)
   .site-header:is(:not([data-navigation-ready]), :has([data-section-language]:focus))
   a[hreflang]:not([data-section-language]) {
   display: none;
@@ -766,6 +768,51 @@ details[open] .disclosure-icon {
   @media (10rem <= height < 34rem) and (width >= 64rem) {
     .model-case { scroll-margin-top: 0; }
   }
+}
+
+/* Let landscape phones reach all three companies beside the introduction. */
+@media (35rem <= width < 64rem) and (height < 34rem) {
+  .opening-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 4vw;
+    min-height: calc(100svh - var(--site-header-height) - 1px);
+    padding-block: .75rem;
+  }
+  .opening-layout { grid-template-columns: 1fr; min-height: 0; padding: 0; isolation: isolate; }
+  .decision-graph {
+    position: absolute;
+    width: 55vw;
+    max-height: none;
+    top: 0;
+    right: -1.5rem;
+    z-index: -1;
+    opacity: .13;
+    pointer-events: none;
+  }
+  .decision-graph text { display: none; }
+  .opening-layout .eyebrow { margin-bottom: .5rem; }
+  .hero-title { font-size: clamp(1.75rem, 4.95vw, 2.8rem); }
+  .cjk .hero-title { font-size: clamp(2rem, 5.2vw, 3.5rem); }
+  .opening-layout .hero-title + p { font-size: clamp(.875rem, 2vw, 1rem); margin-top: .625rem; line-height: 1.4; }
+  .opening-actions { margin-top: .75rem; column-gap: .875rem; }
+  .opening a[href="#companies"] { padding-inline: .75rem; gap: .5rem; }
+  .opening-index { grid-template-columns: 1fr; gap: 0; border-bottom: 1px solid var(--border); }
+  .opening-index a { gap: .5rem; min-height: 4.25rem; padding-block: .5rem; }
+  .opening-index a + a { border-top: 1px solid var(--border); }
+  .opening-index .text-muted { font-size: .8125rem; }
+}
+
+/* Keep direct services alongside the group channel on short phones. */
+@media (34rem <= width < 64rem) and (height < 34rem) {
+  #contact { --section-band-inset: clamp(1rem, 5svh, 1.75rem); }
+  .business-inquiries { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 1.5rem; }
+  .business-inquiries .eyebrow { margin-bottom: 1rem; }
+  #contact-title { font-size: clamp(1.5rem, 4vw, 2rem); }
+  #contact-status { line-height: 1.5; }
+  [data-company-task] { min-height: 3.5rem; padding-block: .5rem; }
+  [data-company-task] .font-medium { font-size: 1rem; }
 }
 
 /* Large default text leaves far fewer characters per line on a phone.

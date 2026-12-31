@@ -1,3 +1,4 @@
+import { LetterCompanyLink } from "@/components/LetterCompanyLink";
 import { Header } from "@/components/Header";
 import { siteContent } from "@/lib/content";
 import type { Locale } from "@/lib/content";
@@ -382,21 +383,21 @@ export function FounderLetterPage({ locale }: FounderLetterPageProps) {
                       <span aria-hidden="true">&rdquo;</span>
                     </blockquote>
                     <div className="mt-3 flex flex-wrap gap-x-5 text-sm font-medium">
-                      <a
+                      <LetterCompanyLink
                         href={`${copy.homeHref}#model-${company.slug}`}
                         className="inline-flex min-h-11 items-center gap-2 text-brass hover:underline underline-offset-4"
                       >
                         {company.example.linkLabel}
                         <span aria-hidden="true">→</span>
-                      </a>
-                      <a
+                      </LetterCompanyLink>
+                      <LetterCompanyLink
                         href={`${copy.homeHref}#${company.slug}-chapter`}
                         aria-label={`${copy.proof.chapterLabel} · ${company.title}`}
                         className="inline-flex min-h-11 items-center gap-2 text-ivory hover:underline underline-offset-4"
                       >
                         {copy.proof.chapterLabel}
                         <span aria-hidden="true">→</span>
-                      </a>
+                      </LetterCompanyLink>
                     </div>
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 border-t border-[#2A2D33] pt-2 text-sm text-muted">
                       {locale === "zh" && <span className="text-xs">英文站</span>}

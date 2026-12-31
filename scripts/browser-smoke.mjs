@@ -770,12 +770,19 @@ async function verifyLetterCompanies(path) {
       await verifyChapterLanding(page, `model-${slug}`);
       assert.equal(await page.locator(".model-case:visible").getAttribute("id"), `model-${slug}`);
       await page.goBack();
-      await page.waitForURL(new URL(`${route}#letter-proof-title`, base).href);
+      await page.waitForURL(new URL(`${route}#letter-${slug}`, base).href);
       await page.waitForFunction((id) => {
         const link = document.querySelector(`#${id} a`)?.getBoundingClientRect();
         return link && link.top >= 65 && link.bottom <= innerHeight;
       }, `letter-${slug}`);
     }
+    const details = page.locator('#letter-localhost a[href$="#localhost-chapter"]');
+    await details.click();
+    await page.waitForURL(new URL(`${path}#localhost-chapter`, base).href);
+    await verifyChapterLanding(page, "localhost-chapter");
+    await page.goBack();
+    await page.waitForURL(new URL(`${route}#letter-localhost`, base).href);
+    await page.locator("#letter-bioaxis").evaluate((node) => node.scrollIntoView());
     const language = page.locator(`header a[href="${other}#letter-bioaxis"]:visible`);
     await language.focus();
     await followFocusedLink(page, `${other}#letter-bioaxis`);
@@ -961,9 +968,9 @@ async function verifyOperatingExamples(path) {
 }
 
 async function verifyBusinessLinks(path) {
-  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 720]]) {
+  for (const [width, height] of [[320, 568], [390, 844], [568, 320], [667, 375], [844, 390], [768, 1024], [1280, 720]]) {
     const fromMenu = width === 390;
-    const javaScriptEnabled = width !== 320;
+    const javaScriptEnabled = width !== 320 && width !== 568;
     await visit(fromMenu ? path : `${path}#contact`, "business links before partner profiles", {
       viewport: { width, height }, reducedMotion: "reduce", javaScriptEnabled,
     }, async (page) => {
@@ -981,15 +988,15 @@ async function verifyBusinessLinks(path) {
         assert.ok(box && box.y >= header.y + header.height && box.y + box.height <= height,
           `Business link or status off screen at ${width}px: ${JSON.stringify(box)}`);
       }
-      if (javaScriptEnabled) {
-        const alternate = path === "/zh" ? "/" : "/zh";
-        const switcher = page.locator(`header a[hreflang][href="${alternate}#contact"]:visible`);
-        await switcher.waitFor();
-        if (width === 768) {
-          await switcher.click();
-          await page.waitForURL(new URL(`${alternate}#contact`, base).href);
-          await verifyChapterLanding(page, "contact", "h2");
-        }
+      const alternate = path === "/zh" ? "/" : "/zh";
+      const switcher = page.locator(`header a[hreflang][href="${alternate}#contact"]:visible`);
+      await switcher.waitFor();
+      if (width === 768 || !javaScriptEnabled) {
+        await switcher.click();
+        await page.waitForURL(new URL(`${alternate}#contact`, base).href);
+        await verifyChapterLanding(page, "contact", "h2");
+        await assertTouchTargets(page, "[data-company-task]", 3);
+        await page.locator(`header a[hreflang][href="${path}#contact"]:visible`).waitFor();
       }
     });
     passed += 1;
@@ -1055,7 +1062,7 @@ async function verifyChapterActions(path) {
 async function verifyCompanyOverview(path) {
   const screens = [
     [320, 568], [320, 640], [360, 640], [375, 667], [390, 844],
-    [768, 1024], [1280, 720], [1536, 864],
+    [568, 320], [667, 375], [844, 390], [768, 1024], [1280, 720], [1536, 864],
   ];
   for (const [width, height] of screens) {
     const viewport = { width, height };
@@ -1063,9 +1070,10 @@ async function verifyCompanyOverview(path) {
       await page.evaluate(() => document.fonts.ready);
       const links = page.locator(".opening-index a");
       assert.equal(await links.count(), 3);
-      for (const link of await links.all()) {
+      const header = await page.locator("header").boundingBox();
+      for (const link of await page.locator(".opening-index a, .opening-actions a").all()) {
         const box = await link.boundingBox();
-        assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, JSON.stringify(box));
+        assert.ok(box && box.y >= header.y + header.height && box.y + box.height <= viewport.height, JSON.stringify(box));
       }
       await assertTouchTargets(page, ".opening-index a, [data-company-card] a, [data-company-task]", 12);
       await assertTouchTargets(page, ".opening-actions a", 2);

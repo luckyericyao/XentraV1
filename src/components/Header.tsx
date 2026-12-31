@@ -186,7 +186,7 @@ export function Header({ homeHref = "#top", skipTargetId, navItems, languageSwit
   }, [homeHref, navItems]);
 
   const languageTargets = exampleSlugs
-    ? ["", "companies", "model", ...exampleSlugs.map((slug) => `model-${slug}`)]
+    ? ["", "thesis", "companies", "model", "contact", ...exampleSlugs.map((slug) => `model-${slug}`)]
     : [""];
 
   return (

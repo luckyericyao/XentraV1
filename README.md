@@ -111,14 +111,14 @@ disclosure preserves its location when switching languages, that expanded
 directions links land with both title and body visible on mobile, that short
 viewports keep directly linked section headings visible, and that company
 context remains visible while scrolling through evidence and releases at the
-end of its chapter. Both engines check that all three opening links fit at
-eight phone, tablet and desktop sizes from 320 × 568 to 1536 × 864. The
+end of its chapter. Both engines check that all three company links and both opening actions fit at
+eleven phone, tablet and desktop sizes from 320 × 568 to 1536 × 864. The
 English heading must fit in three lines and the Chinese in two. On desktop, each
 keyboard focus change must highlight its corresponding diagram node.
 They also exercise a language round trip from all three
 stacked company cards using the keyboard and pointer. They verify that the
 overview links lead directly to the same tasks as the partnership section.
-All six overview actions must fit at those eight sizes. Focusing the sticky
+All six overview actions must fit at those eleven sizes. Focusing the sticky
 language control must preserve the scroll position and overview target. With scripts disabled,
 switch languages at the overview and recheck all actions at 320 × 568,
 568 × 320 and 844 × 390. At the same sizes, open each chapter, check that
@@ -128,10 +128,13 @@ With 200% default text, Chromium checks homepage, letter and privacy headings
 and navigation for split English words, unintended Chinese title breaks and
 horizontal overflow at 320, 360 and 390 pixels.
 On the founder letter, check all three links to the localised examples,
-use browser Back to resume reading and switch languages at the third company.
+use browser Back from an example and a company chapter to resume at that
+company, then switch languages at the third company.
 At `#contact`, check that the channel status and all three business links
 are visible before the partner profiles down to 320 × 568 without scripts.
-Check the mobile menu and tablet language switch at the same destination.
+Check the mobile menu, tablet language switch, and short landscape phones
+from 568 × 320 to 844 × 390. The language link must retain the business
+section even if scripts do not load.
 Example checks cover keyboard selection, history, stable positioning and
 language changes. The sample output and its actions precede the four steps.
 Each example links back to its own chapter. The Shanxi example opens the
